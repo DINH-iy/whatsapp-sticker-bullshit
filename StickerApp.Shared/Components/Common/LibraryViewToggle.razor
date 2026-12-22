@@ -1,7 +1,9 @@
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @inject IJSRuntime JS
-<button disabled="@(!ready)" class="button view-toggle" type="button" role="switch" aria-checked="@(list ? "true" : "false")" aria-label="@L["List view"]" title="@L[list ? "Tile view" : "List view"]" @onclick="() => Change(!list)">
-    <span class="view-toggle-label">@L[list ? "List view" : "Tile view"]</span>
+@* One switch named "List view", drawn as a Grid | List segmented control. *@
+<button disabled="@(!ready)" class="view-toggle view-segmented" type="button" role="switch" aria-checked="@(list ? "true" : "false")" aria-label="@L["List view"]" @onclick="() => Change(!list)">
+    <span class="view-segment @(list ? "" : "is-on")" aria-hidden="true">@L["Grid"]</span>
+    <span class="view-segment @(list ? "is-on" : "")" aria-hidden="true">@L["List"]</span>
 </button>
 @code {
     [Parameter] public string PreferenceKey { get; set; } = "library";

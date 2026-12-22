@@ -1,19 +1,26 @@
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @inject IJSRuntime JS
-
-<dialog @ref="dialog" class="folder-dialog browse-options-popup" aria-labelledby="browse-options-title" @onkeydown="HandleKey" @onclose="Close" @oncancel="Close">
-    <div class="folder-dialog-heading">
+@* "Sort and filter": a bottom sheet on phones, a centred card on wide screens. *@
+<dialog @ref="dialog" class="folder-dialog bottom-sheet browse-options-popup" aria-labelledby="browse-options-title" @onkeydown="HandleKey" @onclose="Close" @oncancel="Close">
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
         <h2 id="browse-options-title">@L[Title]</h2>
         <button class="button icon-button" type="button" @onclick="Close" aria-label="@L["Close options"]"><Icon Name="close" /></button>
     </div>
-    @ChildContent
-    <div class="dialog-actions"><button type="button" class="button primary" @onclick="Close">@L["Done"]</button></div>
+    <div class="bottom-sheet-body browse-options-body">@ChildContent</div>
+    <div class="bottom-sheet-actions">
+        @if (OnReset.HasDelegate) { <button type="button" class="button" @onclick="OnReset">@L["Reset"]</button> }
+        <button type="button" class="button primary" @onclick="Close">@(ResultCount is { } count ? L.Format("Show {0}", count) : L["Done"])</button>
+    </div>
 </dialog>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnReset { get; set; }
+    /// <summary>How many items the current choices show; the main button reads "Show N".</summary>
+    [Parameter] public int? ResultCount { get; set; }
     private ElementReference dialog;
     private IJSObjectReference? helper;
 
