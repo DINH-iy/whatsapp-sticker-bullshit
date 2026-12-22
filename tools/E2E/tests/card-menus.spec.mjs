@@ -26,7 +26,7 @@ async function compactMenu(menu) {
 }
 
 for (const list of [false, true]) {
-    test(`${list ? 'list' : 'tile'} cards use options menus for library, pack stickers and packs`, async ({ page, app }) => {
+    test(`${list ? 'list' : 'tile'} cards open sticker details for library, pack stickers and packs use options menus`, async ({ page, app }) => {
         await openLibrary(page, app);
         const name = await importImage(page, app, { buffer: png() }); await waitReady(page, app, name);
         const library = await app.library(), packId = randomUUID();
@@ -35,36 +35,42 @@ for (const list of [false, true]) {
         await page.reload();
         if (list) { await page.getByRole('switch', { name: 'List view', exact: true }).click(); await expect(page.getByRole('switch', { name: 'List view', exact: true })).toHaveAttribute('aria-checked', 'true'); }
         for (const url of [app.url + '/library', `${app.url}/packs/${packId}`]) {
+            const inPack = url.includes('/packs/');
             await page.goto(url);
             if (list) await expect(page.locator('.image-grid')).toHaveClass(/library-list-view/);
-            const card = page.locator('.image-card').filter({ has: page.getByRole('button', { name: `Sticker options for ${name}`, exact: true }) }).first();
+            const card = page.locator('.image-card').filter({ has: page.getByText(name, { exact: true }) }).first();
             await expect(card.getByRole('button', { name: `Remove ${name}`, exact: true })).not.toBeVisible();
-            const options = card.getByRole('button', { name: `Sticker options for ${name}`, exact: true });
-            await options.click();
-            const menu = card.locator('.toolbar-dropdown');
-            await compactMenu(menu); await assertNoOverflow(page, menu);
-            // Opening the menu must not activate the image or editor.
-            await expect(page.getByRole('dialog')).toHaveCount(0);
-            await menu.getByRole('button', { name: `Details for ${name}`, exact: true }).click();
-            const details = page.getByRole('dialog', { name: 'Sticker details', exact: true });
-            await expect(details).toBeVisible();
+            await assertNoOverflow(page, card);
+            // Library: a tap opens details. Pack: a tap picks the sticker for the send bar, which links to details.
+            const openDetails = async () => {
+                if (inPack) {
+                    const details = page.getByRole('button', { name: `Details for ${name}`, exact: true });
+                    if (!await details.isVisible()) await card.getByRole('button', { name, exact: true }).click();
+                    await expect(card.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+                    await details.click();
+                } else await card.getByRole('button', { name: `Details for ${name}`, exact: true }).click();
+                const sheet = page.getByRole('dialog', { name, exact: true });
+                await expect(sheet).toBeVisible();
+                return sheet;
+            };
+            let details = await openDetails();
+            // Opening details must not open the editor.
+            await expect(page.getByRole('dialog', { name: /Edit (image|GIF|animated image)/ })).toHaveCount(0);
+            await expect(details.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
+            await expect(details.getByRole('button', { name: 'Remove from pack', exact: true })).toHaveCount(inPack ? 1 : 0);
+            await assertNoOverflow(page, details);
             await details.getByRole('button', { name: 'Close sticker details', exact: true }).click();
-            await options.click();
-            await menu.getByRole('button', { name: `Add ${name} to pack`, exact: true }).click();
+            await expect(details).toHaveCount(0);
+            details = await openDetails();
+            await details.getByRole('button', { name: 'Add to pack', exact: true }).click();
             await page.getByRole('button', { name: 'Close pack picker', exact: true }).click();
-            await options.click();
-            await menu.getByRole('button', { name: `Remove ${name}`, exact: true }).click();
+            details = await openDetails();
+            await details.getByRole('button', { name: 'Delete sticker', exact: true }).click();
             const deletion = page.getByRole('dialog', { name: 'Delete sticker?', exact: true });
             await expect(deletion).toBeVisible();
-            await deletion.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await deletion.getByRole('button', { name: 'Keep it', exact: true }).click();
             await expect(deletion).not.toBeVisible();
-            await assertNoOverflow(page, card);
-            if (list) {
-                const metadata = await card.locator('.sticker-row-details').boundingBox(), action = await options.boundingBox();
-                expect(action.x).toBeGreaterThan(metadata.x + metadata.width - 1);
-                expect(action.y).toBeLessThan(metadata.y + metadata.height);
-            }
-            await page.screenshot({ path: `test-results/${list ? 'list' : 'tile'}-sticker-menu-${page.viewportSize().width}.png` });
+            await page.screenshot({ path: `test-results/${list ? 'list' : 'tile'}-sticker-details-${page.viewportSize().width}.png` });
         }
         await page.goto(app.url + '/');
         if (list) { await page.getByRole('switch', { name: 'List view', exact: true }).click(); await expect(page.getByRole('switch', { name: 'List view', exact: true })).toHaveAttribute('aria-checked', 'true'); }
@@ -84,8 +90,10 @@ for (const list of [false, true]) {
         await page.getByRole('button', { name: 'Close sharing', exact: true }).click();
         await options.click();
         await menu.getByRole('button', { name: 'Delete pack Menu pack', exact: true }).click();
-        const deletion = page.getByRole('dialog', { name: 'Delete pack?', exact: true });
-        await deletion.getByRole('button', { name: 'Cancel', exact: true }).click();
+        const deletion = page.getByRole('dialog', { name: 'Delete Menu pack?', exact: true });
+        await expect(deletion.getByRole('switch', { name: /Also delete the 1 sticker/ })).not.toBeChecked();
+        await deletion.getByRole('button', { name: 'Keep pack', exact: true }).click();
+        await expect(deletion).not.toBeVisible();
         expect((await app.library()).Stickers).toHaveLength(1);
         expect((await app.library()).Packs).toHaveLength(1);
     });

@@ -2,46 +2,46 @@
 @inject LibraryStore Store
 @inject IJSRuntime JS
 
-<dialog @ref="dialog" class="folder-dialog create-pack-dialog" aria-labelledby="new-pack-title" @onkeydown="HandleKey" @onkeydown:preventDefault="saving">
-    <div class="folder-dialog-heading">
+<dialog @ref="dialog" class="folder-dialog bottom-sheet create-pack-dialog" aria-labelledby="new-pack-title" @onkeydown="HandleKey" @onkeydown:preventDefault="saving">
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
         <h2 id="new-pack-title">@L[Pack is null ? "New pack" : "Edit pack details"]</h2>
         <button class="button icon-button" type="button" aria-label="@L["Close pack details"]" @onclick="Cancel" disabled="@(saving || preparingCover)"><Icon Name="close" /></button>
     </div>
-    <p class="helper">@L["The publisher appears with your pack in exports and WhatsApp."]</p>
-    <form @onsubmit="CreatePack" @onsubmit:preventDefault>
-        <label for="new-pack-name">@L["Pack name"]</label>
-        <input id="new-pack-name" class="new-pack-name" @bind="name" @bind:event="oninput" maxlength="128" required autofocus placeholder="@L["e.g. Everyday reactions"]" disabled="@(saving || preparingCover)" />
-        <label for="new-pack-publisher" class="settings-field-label">@L["Publisher"]</label>
-        <input id="new-pack-publisher" class="new-pack-name" @bind="publisher" @bind:event="oninput" maxlength="128" required placeholder="@L["Your name or brand"]" disabled="@(saving || preparingCover)" />
-        @if (Pack is not null)
-        {
-            <section class="pack-details-cover" aria-label="@L["Pack cover"]">
-                <label>@L["Pack cover"]</label>
-                <div class="pack-details-cover-controls">
-                    @if (coverPreview is not null)
-                    {
-                        <img src="@coverPreview" alt="@L["Pack cover preview"]" />
-                    }
+    <form class="bottom-sheet-body sheet-form" @onsubmit="CreatePack" @onsubmit:preventDefault>
+        <section class="pack-details-cover" aria-label="@L["Pack cover"]">
+            <span class="pack-cover-tile" aria-hidden="@(coverPreview is null ? "true" : null)">
+                @if (coverPreview is not null) { <img src="@coverPreview" alt="@L["Pack cover preview"]" /> }
+                else { <Icon Name="image-plus" /> }
+            </span>
+            <div class="pack-details-cover-controls">
+                <span class="pack-cover-buttons">
                     <label class="button file-button">
-                        <Icon Name="image-plus" /><span>@L[coverPreview is null ? "Choose cover" : "Change cover"]</span>
+                        <span>@L[coverPreview is null ? "Choose cover" : "Change cover"]</span>
                         <input type="file" accept="image/*" @ref="coverInput" @onchange="ChooseCover" disabled="@(saving || preparingCover)" aria-label="@L["Choose pack cover"]" />
                     </label>
                     @if (coverPreview is not null)
                     {
-                        <button class="button icon-button danger" type="button" @onclick="RemoveCover" disabled="@(saving || preparingCover)" aria-label="@L["Remove cover"]" title="@L["Remove cover"]"><Icon Name="trash" /></button>
+                        <button class="button icon-button" type="button" @onclick="RemoveCover" disabled="@(saving || preparingCover)" aria-label="@L["Remove cover"]" title="@L["Remove cover"]"><Icon Name="trash" /></button>
                     }
-                </div>
-                <small class="helper">@L["Without a custom cover, the first sticker is used."]</small>
-            </section>
-        }
-        <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" @bind="nsfw" disabled="@(saving || preparingCover)" />@L["NSFW spoiler"]</label>
+                </span>
+                <small class="helper">@L["Without one, we use the first sticker."]</small>
+            </div>
+        </section>
+        <label for="new-pack-name">@L["Pack name"]
+            <input id="new-pack-name" class="new-pack-name" @bind="name" @bind:event="oninput" maxlength="128" required autofocus placeholder="@L["e.g. Everyday reactions"]" disabled="@(saving || preparingCover)" /></label>
+        <label for="new-pack-publisher">@L["Publisher"]
+            <input id="new-pack-publisher" class="new-pack-name" @bind="publisher" @bind:event="oninput" maxlength="128" required placeholder="@L["Your name or brand"]" disabled="@(saving || preparingCover)" /></label>
+        <p class="helper">@L["Shows with your pack in WhatsApp."]</p>
+        <div class="row-list">
+            <label class="row-item row-switch"><span><strong>@L["Blur as NSFW"]</strong><small>@L["Hides previews until you tap them"]</small></span>
+                <input type="checkbox" role="switch" @bind="nsfw" disabled="@(saving || preparingCover)" /></label>
+        </div>
         @if (error is not null)
         {
             <p class="error" role="alert">@L.Error(error)</p>
         }
-        <div class="dialog-actions">
-            <button class="button" type="button" @onclick="Cancel" disabled="@(saving || preparingCover)">@L["Cancel"]</button>
-            <button class="button primary" type="submit" disabled="@(saving || preparingCover || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(publisher))">@L[saving ? "Saving…" : Pack is null ? "Create pack" : "Save details"]</button>
-        </div>
+        <button class="button primary create-pack-button" type="submit" disabled="@(saving || preparingCover || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(publisher))">@L[saving ? "Saving…" : Pack is null ? "Create pack" : "Save details"]</button>
+        <button class="link-button" type="button" @onclick="Cancel" disabled="@(saving || preparingCover)">@L["Cancel"]</button>
     </form>
 </dialog>

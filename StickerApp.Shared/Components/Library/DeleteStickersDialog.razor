@@ -1,16 +1,22 @@
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @inject IJSRuntime JS
-<dialog @ref="dialog" class="folder-dialog" aria-labelledby="delete-stickers-title" @oncancel="OnCancel" @oncancel:preventDefault>
-    <h2 id="delete-stickers-title">@L[Images.Count == 1 ? "Delete sticker?" : "Delete selected stickers?"]</h2>
-    <p>@(Images.Count == 1 ? L["This sticker will be deleted from My Library and every pack that uses it."] : L.Format("{0} stickers will be deleted from My Library and every pack that uses them.", Images.Count))</p>
-    <p class="helper">@L["Their processing will stop. Saved originals and editable layers will also be deleted. This cannot be undone."]</p>
-    <ul class="delete-stickers-list">
-        @foreach (var image in Images.Take(6)) { <li>@image.Name</li> }
-        @if (Images.Count > 6) { <li>@L.Format("And {0} more…", Images.Count - 6)</li> }
-    </ul>
-    <div class="dialog-actions">
-        <button class="button" type="button" @onclick="OnCancel" disabled="@Busy">@L["Cancel"]</button>
-        <button class="button danger" type="button" @onclick="OnConfirm" disabled="@(Busy || Images.Count == 0)"><Icon Name="trash" />@(Images.Count == 1 ? L["Delete sticker"] : L.Format("Delete {0} stickers", Images.Count))</button>
+<dialog @ref="dialog" class="folder-dialog bottom-sheet delete-sheet" aria-labelledby="delete-stickers-title" @oncancel="OnCancel" @oncancel:preventDefault>
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
+        <h2 id="delete-stickers-title">@(Images.Count == 1 ? L["Delete sticker?"] : L.Format("Delete {0} stickers?", Images.Count))</h2>
+        <button class="button icon-button" type="button" @onclick="OnCancel" disabled="@Busy" aria-label="@L["Close"]"><Icon Name="close" /></button>
+    </div>
+    <div class="bottom-sheet-body">
+        <ul class="delete-sheet-tiles" aria-label="@L["Stickers to delete"]">
+            @foreach (var image in Images.Take(3)) { <li><StickerTile><LibraryThumbnail @key="image.FileName" Image="image" Alt="@image.Name" /></StickerTile></li> }
+            @if (Images.Count > 3) { <li class="delete-sheet-more">@L.Format("+{0}", Images.Count - 3)</li> }
+        </ul>
+        <p>@L[Images.Count == 1 ? "It leaves your library and every pack that uses it, together with its layers and original. You can't undo this." : "They leave your library and every pack that uses them, together with their layers and originals. You can't undo this."]</p>
+        <p class="helper">@L["Their processing will stop."]</p>
+    </div>
+    <div class="bottom-sheet-actions sheet-stacked-actions">
+        <button class="button danger-button" type="button" @onclick="OnConfirm" disabled="@(Busy || Images.Count == 0)">@(Images.Count == 1 ? L["Delete sticker"] : L.Format("Delete {0} stickers", Images.Count))</button>
+        <button class="button" type="button" @onclick="OnCancel" disabled="@Busy">@L[Images.Count == 1 ? "Keep it" : "Keep them"]</button>
     </div>
 </dialog>
 @code {

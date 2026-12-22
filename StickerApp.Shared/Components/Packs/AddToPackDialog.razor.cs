@@ -11,7 +11,7 @@ public partial class AddToPackDialog
     [Parameter] public EventCallback<string> OnAdded { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
-    [Parameter] public string Title { get; set; } = "Add to pack";
+    [Parameter] public string Title { get; set; } = "Add to a pack";
     [Parameter] public string CancelLabel { get; set; } = "Cancel";
     [Parameter] public string? Description { get; set; }
 

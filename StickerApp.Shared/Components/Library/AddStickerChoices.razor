@@ -1,49 +1,54 @@
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
 @using Microsoft.AspNetCore.Components.Forms
 
-<p class="toolbar-menu-heading">@L[PackName is null ? "Add to your library" : $"Add to {PackName}"]</p>
-<label class="toolbar-menu-option file-button">
-    <Icon Name="image-plus" /><span>@L["Image from device"]<small>@L["Choose PNG, JPG, or WebP images."]</small></span>
-    <InputFile OnChange="OnImport" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple disabled="@StickerImportsDisabled" aria-label="@L["Choose image files"]" />
-</label>
-<label class="toolbar-menu-option file-button">
-    <Icon Name="image" /><span>@L["GIF from device"]<small>@L["Choose saved animated GIF files."]</small></span>
-    <InputFile OnChange="OnImport" accept="image/gif,.gif" multiple disabled="@StickerImportsDisabled" aria-label="@L["Choose GIF files"]" />
-</label>
-<VideoDevicePicker Disabled="@StickerImportsDisabled" OnPicked="OnVideo" />
-<button class="toolbar-menu-option" type="button" @onclick="OnLayers" disabled="@StickerImportsDisabled">
-    <Icon Name="edit" /><span>@L["Layered image"]<small>@L["Combine images in the layer editor."]</small></span>
-</button>
-<OnlineOnly><button class="toolbar-menu-option" type="button" @onclick="OnGifSearch" disabled="@StickerImportsDisabled">
-    <Icon Name="search" /><span>@L["Find a GIF"]<small>@L["Search and preview GIFs in a popup."]</small></span>
-</button>
-</OnlineOnly><OnlineOnly><a class="toolbar-menu-option" href="@ImportHref("pinterest")">
-    <Icon Name="link" /><span>@L["Import from Pinterest"]<small>@L["Choose photos and videos from a shared board or selection."]</small></span>
+<div class="add-tiles">
+    <VideoDevicePicker Disabled="@StickerImportsDisabled" OnPicked="OnVideo" Class="add-tile add-tile-video">
+        <Icon Name="animation" /><span><strong>@L["Video"]</strong><small>@L["Turn a clip into a sticker"]</small></span>
+    </VideoDevicePicker>
+    <label class="add-tile add-tile-photo file-button">
+        <Icon Name="image-plus" /><span><strong>@L["Photo"]</strong><small>@L["PNG, JPG or WebP"]</small></span>
+        <InputFile OnChange="OnImport" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple disabled="@StickerImportsDisabled" aria-label="@L["Choose image files"]" />
+    </label>
+    <label class="add-tile add-tile-gif file-button">
+        <Icon Name="image" /><span><strong>@L["GIF"]</strong><small>@L["From this device"]</small></span>
+        <InputFile OnChange="OnImport" accept="image/gif,.gif" multiple disabled="@StickerImportsDisabled" aria-label="@L["Choose GIF files"]" />
+    </label>
+    <button class="add-tile add-tile-layers" type="button" @onclick="OnLayers" disabled="@StickerImportsDisabled">
+        <Icon Name="layers" /><span><strong>@L["Layers"]</strong><small>@L["Combine images and text"]</small></span>
+    </button>
+</div>
+<h3 class="sheet-subheading">@L["Bring in from"]</h3>
+<div class="row-list add-sources">
+<OnlineOnly><button class="row-item" type="button" @onclick="OnGifSearch" disabled="@StickerImportsDisabled">
+    <Icon Name="search" /><span><strong>@L["GIF search"]</strong><small>@L["Find one without leaving the app"]</small></span><Icon Name="right" />
+</button></OnlineOnly>
+<OnlineOnly><a class="row-item" href="@ImportHref("pinterest")">
+    <Icon Name="link" /><span><strong>@L["Pinterest"]</strong><small>@L["Paste or share a board or selection"]</small></span><Icon Name="right" />
 </a></OnlineOnly>
-<OnlineOnly><a class="toolbar-menu-option" href="@ImportHref("imgur")">
-    <Icon Name="link" /><span>@L["Import from Imgur"]<small>@L["Import an image, GIF, video or album link."]</small></span>
+<OnlineOnly><a class="row-item" href="@ImportHref("imgur")">
+    <Icon Name="image" /><span><strong>@L["Imgur"]</strong><small>@L["Paste an image, GIF, video or album link"]</small></span><Icon Name="right" />
 </a></OnlineOnly>
 @if (Disabled)
 {
-    <span class="toolbar-menu-option" role="link" aria-disabled="true"><Icon Name="folder-import" /><span>@L["Discord favourites"]<small>@L["Choose your Discord data ZIP, then select saved GIFs."]</small></span></span>
+    <span class="row-item" role="link" aria-disabled="true"><Icon Name="folder-import" /><span><strong>@L["Discord favourites"]</strong><small>@L["Pick GIFs from your Discord data ZIP"]</small></span></span>
 }
 else
 {
-    <a class="toolbar-menu-option" href="@ImportHref("discord")">
-        <Icon Name="folder-import" /><span>@L["Discord favourites"]<small>@L["Choose your Discord data ZIP, then select saved GIFs."]</small></span>
+    <a class="row-item" href="@ImportHref("discord")">
+        <Icon Name="folder-import" /><span><strong>@L["Discord favourites"]</strong><small>@L["Pick GIFs from your Discord data ZIP"]</small></span><Icon Name="right" />
     </a>
 }
 @if (CanImportFolder)
 {
-    <button class="toolbar-menu-option" type="button" @onclick="OnImportFolder" disabled="@StickerImportsDisabled">
-        <Icon Name="folder-import" /><span>@FolderImportLabel<small>@L["Add supported images from a device folder."]</small></span>
+    <button class="row-item" type="button" @onclick="OnImportFolder" disabled="@StickerImportsDisabled">
+        <Icon Name="folder-import" /><span><strong>@FolderImportLabel</strong><small>@L["Add supported images from a device folder."]</small></span><Icon Name="right" />
     </button>
 }
-<div class="toolbar-menu-divider"></div>
-<label class="toolbar-menu-option file-button">
-    <Icon Name="folder-import" /><span>@L["Import a pack file"]<small>@L[PackId is null ? "Open a .wastickers pack file as a new pack." : $"Add to {PackName}"]</small></span>
+<label class="row-item file-button">
+    <Icon Name="download" /><span><strong>@L["Pack file"]</strong><small>@(PackId is null ? L["Open a .wastickers pack file as a new pack."] : L.Format("Add its stickers to {0}", PackName ?? ""))</small></span><Icon Name="right" />
     <InputFile OnChange="OnImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@Disabled" aria-label="@L["Import pack file"]" />
 </label>
+</div>
 
 @code {
     [Parameter] public bool Disabled { get; set; }

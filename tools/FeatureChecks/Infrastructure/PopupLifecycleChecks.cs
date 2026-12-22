@@ -23,7 +23,7 @@ internal static class PopupLifecycleChecks
                 ("Gifs.GifSearchDialog", 2, null), ("Packs.DeletePackDialog", 2, null),
                 ("Packs.NewPackDialog", 2, null), ("Packs.AddToPackDialog", 2, null),
                 ("Packs.SharePackDialog", 3, null), ("Editor.VideoImportDialog", 4, null),
-                ("Editor.StickerInfoDialog", 2, null), ("Editor.ConfirmLayeringDialog", 2, null),
+                ("Common.BottomSheet", 2, "Open"), ("Editor.ConfirmLayeringDialog", 2, null),
                 ("Editor.ConfirmToolCancel", 2, null), ("Editor.Layout.EditorPopup", 2, "opening"),
                 ("Editor.ImageCustomizer", 4, null), ("Editor.Layers.LayerEditorDialog", 4, null),
                 ("Settings.ProfileEditor", 2, "Onboarding"), ("Settings.FolderPicker", 2, null),

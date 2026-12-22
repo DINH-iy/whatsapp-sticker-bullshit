@@ -1,4 +1,4 @@
-import { test, expect, openLibrary, importImage, waitReady, editImage, renameEdited, canvasBounds, assertNoOverflow } from '../fixtures.mjs';
+import { test, expect, openLibrary, importImage, waitReady, editImage, renameEdited, canvasBounds, assertNoOverflow, clickEdit, openAddSheet } from '../fixtures.mjs';
 import { png, movingGif, hash } from '../media.mjs';
 
 test('fit transparent artwork, undo/redo, save a copy, replace and reopen without changing the template', async ({ page, app }) => {
@@ -86,7 +86,7 @@ for (const placement of ['top', 'bottom', 'both']) {
         expect(hash(await app.bytes(original.FileName))).toBe(originalHash);
         await page.reload();
         // Copies are added last and appear first in the default library order.
-        await page.locator('.image-card').first().getByRole('button', { name: `Edit ${copy.Name}`, exact: true }).last().click();
+        await clickEdit(page, copy.Name);
         layers = page.getByRole('dialog', { name: 'Layer editor', exact: true });
         await expect(layers.getByRole('textbox', { name: 'Text content', exact: true })).toHaveValue('My editable caption');
         await layers.getByRole('textbox', { name: 'Text content', exact: true }).fill('Replaced caption');
@@ -102,8 +102,8 @@ for (const placement of ['top', 'bottom', 'both']) {
 
 test('load an image meme template as editable layers and reopen it', async ({ page, app }) => {
     await openLibrary(page, app);
-    await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
-    await page.getByRole('button', { name: /Layered image/ }).click();
+    await openAddSheet(page);
+    await page.getByRole('button', { name: /^Layers/ }).click();
     const layers = page.getByRole('dialog', { name: 'Layer editor', exact: true });
     await layers.locator('summary[aria-label="Add layer"]').click();
     await layers.getByLabel('Load meme template', { exact: true }).setInputFiles({ name: 'Custom-template.png', mimeType: 'image/png', buffer: png() });
@@ -113,7 +113,7 @@ test('load an image meme template as editable layers and reopen it', async ({ pa
     const saved = (await app.library()).Stickers[0], document = await app.document(saved);
     expect(document.Layers).toHaveLength(1); expect(document.Layers[0].Name).toBe('Custom-template');
     await page.reload();
-    await page.locator('.image-card').first().getByRole('button', { name: `Edit ${saved.Name}`, exact: true }).last().click();
+    await clickEdit(page, saved.Name);
     await expect(page.getByRole('dialog', { name: 'Layer editor', exact: true }).getByText('Layers (1) · top is front', { exact: true })).toBeVisible();
 });
 

@@ -1,4 +1,4 @@
-import { test, expect, openLibrary, importImage, waitReady } from '../fixtures.mjs';
+import { test, expect, openLibrary, importImage, waitReady, clickEdit } from '../fixtures.mjs';
 import { noisyGif, movingGif } from '../media.mjs';
 
 async function watchProgress(page) {
@@ -59,7 +59,7 @@ test('animated meme copy retains the full animation and editable source on reope
     await importImage(page, app, { name: 'Animated-template.gif', mimeType: 'image/gif', buffer: movingGif() });
     await waitReady(page, app, 'Animated-template');
     const original = (await app.library()).Stickers[0];
-    await page.locator('.image-card').first().getByRole('button', { name: 'Edit Animated-template', exact: true }).last().click();
+    await clickEdit(page, 'Animated-template');
     const editor = page.getByRole('dialog', { name: /Edit (GIF|animated image)/ });
     await editor.getByRole('button', { name: 'Layers', exact: true }).click();
     await editor.getByRole('button', { name: 'Add meme template', exact: true }).click();
@@ -72,6 +72,6 @@ test('animated meme copy retains the full animation and editable source on reope
     expect(saved.Animated).toBe(true); expect(saved.DurationMs).toBe(160); expect(saved.Bytes).toBeLessThanOrEqual(500 * 1024);
     expect(document.Layers[0].GifSource).toMatch(/^data:image\/webp;base64,/);
     await page.reload();
-    await page.locator('.image-card').first().getByRole('button', { name: 'Edit Animated-template', exact: true }).last().click();
+    await clickEdit(page, 'Animated-template');
     await expect(page.getByRole('dialog', { name: 'Layer editor', exact: true }).getByText('Layers (5) · top is front', { exact: true })).toBeVisible();
 });

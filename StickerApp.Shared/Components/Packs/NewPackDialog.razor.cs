@@ -53,6 +53,7 @@ public partial class NewPackDialog
             else
             {
                 var id = await Store.CreatePackAsync(name, publisher, nsfw);
+                if (coverChanged && coverBytes is not null) await Store.UpdatePackDetailsAsync(id, name, publisher, nsfw, true, coverBytes);
                 await OnCreated.InvokeAsync(id);
             }
         }

@@ -26,7 +26,7 @@ internal static class HomeSelectionChecks
             Set(home, "Store", store); Set(home, "Preparation", preparation); Set(home, "Log", log);
             Set(home, "library", snapshot.Library); Set(home, "browse", snapshot);
             var selected = (HashSet<Guid>)Get(home, "selected")!;
-            Invoke(home, "ToggleSelectionMode");
+            Invoke(home, "StartSelecting");
             Invoke(home, "SelectAllVisible");
             Require(selected.SetEquals([first, second, outside]), "Select all did not include the library");
             await (Task)Invoke(home, "ActivateImage", snapshot.Library.Stickers.Single(image => image.Id == first))!;
@@ -42,10 +42,14 @@ internal static class HomeSelectionChecks
             Require(after.Stickers.Single().Id == outside && after.Packs.Single(item => item.Id == other).StickerIds.SequenceEqual([outside]) &&
                 after.Packs.Single(item => item.Id == pack).StickerIds.Count == 0, "Bulk confirmation deleted outside its snapshot or left pack references behind");
             Require(Get(home, "pendingBulkRemoval") is null, "Bulk deletion left a stale confirmation");
-            Invoke(home, "ToggleSelectionMode");
+            Invoke(home, "FinishSelecting");
             Require(selected.Count == 0 && Get(home, "selectionMode") is false, "Leaving select mode retained the selection");
-            Console.WriteLine("PASS library/pack/search selection never opens media; bulk deletion uses the confirmed snapshot and keeps unrelated stickers/packs");
-            return 6;
+            Set(home, "activePack", null!);
+            var kept = after.Stickers.Single();
+            await (Task)Invoke(home, "ActivateImage", kept)!;
+            Require(Get(home, "infoImageId") is Guid info && info == kept.Id && Get(home, "editing") is null && js.Calls == 0, "A library tap must open details, not the editor");
+            Console.WriteLine("PASS library/pack/search selection never opens media; bulk deletion uses the confirmed snapshot and keeps unrelated stickers/packs; a library tap opens details");
+            return 7;
         }
         finally { Directory.Delete(root, true); }
     }

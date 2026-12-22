@@ -7,7 +7,7 @@ namespace StickerApp.Shared.Pages.Library;
 
 public partial class Home
 {
-    private bool listView, folderMenuOpen;
+    private bool listView;
     private StickerLibrary library = new();
     private Dictionary<Guid, string> previews = [];
     private readonly HashSet<Guid> selected = [];
@@ -33,13 +33,11 @@ public partial class Home
     }
     private Guid? activePack;
     // Library filters and pack creation.
-    private string folderFilter = "all", folderName = "", folderDestination = "";
-    private Task CreateFolder() => Run(async () => { folderFilter = (await Store.CreateFolderAsync(folderName)).ToString(); folderName = ""; folderMenuOpen = false; });
+    private string folderFilter = "all", folderName = "";
+    private Task CreateFolder() => Run(async () => { folderFilter = (await Store.CreateFolderAsync(folderName)).ToString(); folderName = ""; });
     private Task RenameFolder() => Run(async () => { if (Guid.TryParse(folderFilter, out var id)) await Store.RenameFolderAsync(id, folderName); folderName = ""; });
-    private Task DeleteFolder() => Run(async () => { if (Guid.TryParse(folderFilter, out var id)) await Store.DeleteFolderAsync(id); folderFilter = "all"; folderMenuOpen = false; });
-    private Task MoveSelectionToFolder() => Run(async () => { await Store.MoveToFolderAsync(selected, Guid.TryParse(folderDestination, out var id) ? id : null); selected.Clear(); });
+    private Task DeleteFolder() => Run(async () => { if (Guid.TryParse(folderFilter, out var id)) await Store.DeleteFolderAsync(id); folderFilter = "all"; });
     private string search = "";
-    private string destination = "";
     private LibraryBrowseSnapshot? browse;
     private string typeFilter = "all";
     private string formatFilter = "all";
@@ -113,7 +111,6 @@ public partial class Home
             .OfType<Sticker>()
             .ToList()
         : [];
-    private string? PackHeaderCover => CurrentPack?.CoverImage;
     private IReadOnlyList<PackRules.Issue> Issues => CurrentPack is { } p ? PackRules.Inspect(p, PackImages) : [];
     private IReadOnlyList<string> Validation => CurrentPack is { } p ? PackRules.Validate(p, PackImages) : [];
     private IReadOnlyList<Sticker> Visible => browse is null ? [] : LibraryBrowsing.Images(browse,
@@ -123,7 +120,7 @@ public partial class Home
 
     private void ResetFilters()
     {
-        search = ""; folderFilter = "all";
+        search = ""; folderFilter = "all"; sort = "default";
         typeFilter = formatFilter = storageFilter = editingFilter = spoilerFilter = favoritesFilter = membershipFilter = "all";
     }
 
@@ -150,11 +147,12 @@ public partial class Home
     protected override Task OnParametersSetAsync()
     {
         // Opening or closing the add sheet (?add=1) changes only the query: keep the loaded view.
-        var addOnlyChanged = parametersSeen && parametersPackId == PackId && parametersAdd != AddRequested;
+        var addChanged = parametersAdd != AddRequested;
+        var addOnlyChanged = OnlyQueryChanged();
         parametersSeen = true;
         parametersPackId = PackId;
         parametersAdd = AddRequested;
-        if (AddRequested == 1) OpenAddSheet(); else if (addOnlyChanged) addSheetOpen = false;
+        if (AddRequested == 1) OpenAddSheet(); else if (addOnlyChanged && addChanged) addSheetOpen = false;
         return addOnlyChanged ? Task.CompletedTask : LoadLibrary();
     }
 
@@ -176,7 +174,11 @@ public partial class Home
                 renamingPack = false;
                 showGifSearch = false;
                 infoImageId = null;
+                focusedId = null;
+                showPackOptions = false;
+                selectionSheet = null;
                 await Reload(requestedPack);
+                if (PickRequested is not null && requestedPack is null) selectionMode = true;
             }, reload: false);
         }
         finally { loadingLibrary = false; }
@@ -263,12 +265,6 @@ public partial class Home
         if (!selected.Add(id))
             selected.Remove(id);
     }
-
-    private Task CopySelection() => Run(async () =>
-    {
-        await Store.AddToPackAsync(Guid.Parse(destination), selected);
-        selected.Clear();
-    });
 
     private Task RemoveSelection() => Run(async () =>
     {

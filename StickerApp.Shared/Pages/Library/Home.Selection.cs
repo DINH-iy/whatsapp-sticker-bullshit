@@ -7,17 +7,12 @@ public partial class Home
     private bool selectionMode;
     private IReadOnlyList<Sticker>? pendingBulkRemoval;
 
-    private void ToggleSelectionMode()
-    {
-        selectionMode = !selectionMode;
-        selected.Clear();
-    }
-
     private Task ActivateImage(Sticker image)
     {
         if (busy) return Task.CompletedTask;
-        if (!selectionMode) return Edit(image);
-        Toggle(image.Id);
+        if (selectionMode) Toggle(image.Id);
+        else if (CurrentPack is not null) focusedId = focusedId == image.Id ? null : image.Id;
+        else infoImageId = image.Id;
         return Task.CompletedTask;
     }
 

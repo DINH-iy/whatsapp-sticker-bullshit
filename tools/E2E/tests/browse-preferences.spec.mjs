@@ -4,16 +4,19 @@ import { writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
-async function sort(page, label, value) {
+/** Sort and filters share one sheet: open it from the toolbar, close it with its Show / Done button. */
+async function openSheet(page, label) {
     await page.getByRole('button', { name: label, exact: true }).click();
-    await page.getByRole('combobox', { name: label, exact: true }).selectOption(value);
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Sort and filter', exact: true });
+    await expect(sheet).toBeVisible();
+    return sheet;
 }
-async function filter(page, label, fields) {
-    await page.getByRole('button', { name: label, exact: true }).click();
-    for (const [name, value] of fields) await page.getByRole('combobox', { name, exact: true }).selectOption(value);
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+async function closeSheet(page) {
+    const sheet = page.getByRole('dialog', { name: 'Sort and filter', exact: true });
+    await sheet.getByRole('button', { name: /^(Show \d+|Done)$/ }).click();
+    await expect(sheet).toHaveCount(0);
 }
+const chip = (scope, group, name) => scope.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true });
 async function saved(page, scope, key, value) {
     await expect.poll(() => page.evaluate(([scope, key]) => JSON.parse(localStorage.getItem('stickers.browse.' + scope) || '{}')[key], [scope, key])).toBe(value);
 }
@@ -28,62 +31,68 @@ test('sort and filters survive reopening independently for packs, library and pa
     library.Packs = [{ Id: packId, Name: 'Remembered pack', Publisher: 'Fixture', StickerIds: [library.Stickers[0].Id] }];
     await writeFile(path.join(app.data, 'library.json'), JSON.stringify(library));
     await page.reload();
-    await sort(page, 'Sort images', 'oldest');
-    await filter(page, 'Filter images', [['Filter image type', 'still'], ['Filter image format', 'webp']]);
-    await page.getByRole('combobox', { name: 'Folder', exact: true }).selectOption(folderId);
+    await chip(page, 'Type', 'Still').click();
+    let sheet = await openSheet(page, 'Sort and filter stickers');
+    await sheet.getByRole('combobox', { name: 'Sort images', exact: true }).selectOption('oldest');
+    await sheet.locator('summary').filter({ hasText: 'File format and size' }).click();
+    await sheet.getByRole('combobox', { name: 'Filter image format', exact: true }).selectOption('webp');
+    await sheet.getByRole('combobox', { name: 'Folder', exact: true }).selectOption(folderId);
+    await closeSheet(page);
     await saved(page, 'library', 'folder', folderId);
     await reopen(page, app.url + '/library');
-    await expect(page.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue(folderId);
-    await page.getByRole('button', { name: 'Sort images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('oldest');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('button', { name: 'Filter images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Filter image type', exact: true })).toHaveValue('still');
-    await expect(page.getByRole('combobox', { name: 'Filter image format', exact: true })).toHaveValue('webp');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Stop showing only Remembered folder', exact: true })).toBeVisible();
+    await expect(chip(page, 'Type', 'Still')).toHaveAttribute('aria-pressed', 'true');
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await expect(sheet.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue(folderId);
+    await expect(sheet.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('oldest');
+    await sheet.locator('summary').filter({ hasText: 'File format and size' }).click();
+    await expect(sheet.getByRole('combobox', { name: 'Filter image format', exact: true })).toHaveValue('webp');
+    await closeSheet(page);
 
     await page.goto(app.url + '/');
-    await sort(page, 'Sort packs', 'newest');
-    await filter(page, 'Filter packs', [['Visibility', 'private'], ['Filter pack type', 'still']]);
+    sheet = await openSheet(page, 'Sort and filter packs');
+    await sheet.getByRole('combobox', { name: 'Sort packs', exact: true }).selectOption('newest');
+    await sheet.getByRole('combobox', { name: 'Visibility', exact: true }).selectOption('private');
+    await sheet.getByRole('combobox', { name: 'Filter pack type', exact: true }).selectOption('still');
+    await closeSheet(page);
     await saved(page, 'packs', 'visibility', 'private');
     await reopen(page, app.url + '/');
-    await page.getByRole('button', { name: 'Sort packs', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Sort packs', exact: true })).toHaveValue('newest');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('button', { name: 'Filter packs', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Visibility', exact: true })).toHaveValue('private');
-    await expect(page.getByRole('combobox', { name: 'Filter pack type', exact: true })).toHaveValue('still');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    sheet = await openSheet(page, 'Sort and filter packs');
+    await expect(sheet.getByRole('combobox', { name: 'Sort packs', exact: true })).toHaveValue('newest');
+    await expect(sheet.getByRole('combobox', { name: 'Visibility', exact: true })).toHaveValue('private');
+    await expect(sheet.getByRole('combobox', { name: 'Filter pack type', exact: true })).toHaveValue('still');
+    await closeSheet(page);
 
     await page.goto(`${app.url}/packs/${packId}`);
-    await sort(page, 'Sort images', 'newest');
-    await filter(page, 'Filter images', [['Favorites', 'no']]);
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await sheet.getByRole('combobox', { name: 'Sort images', exact: true }).selectOption('newest');
+    await chip(sheet, 'Favourites', 'Not favourites').click();
+    await closeSheet(page);
     await saved(page, 'pack-stickers', 'favorites', 'no');
     await reopen(page, `${app.url}/packs/${packId}`);
-    await page.getByRole('button', { name: 'Sort images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('newest');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('button', { name: 'Filter images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Favorites', exact: true })).toHaveValue('no');
-    await expect(page.getByRole('combobox', { name: 'Filter image type', exact: true })).toHaveValue('all');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await expect(sheet.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('newest');
+    await expect(chip(sheet, 'Favourites', 'Not favourites')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(sheet, 'Type', 'All')).toHaveAttribute('aria-pressed', 'true');
+    await closeSheet(page);
 
     await page.goto(app.url + '/library');
-    await page.getByRole('button', { name: 'Filter images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Filter image type', exact: true })).toHaveValue('still');
-    await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
+    await expect(chip(page, 'Type', 'Still')).toHaveAttribute('aria-pressed', 'true');
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await sheet.getByRole('button', { name: 'Reset', exact: true }).click();
     await saved(page, 'library', 'type', 'all');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await closeSheet(page);
     await reopen(page, app.url + '/library');
-    await expect(page.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue('all');
-    await page.getByRole('button', { name: 'Filter images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Filter image type', exact: true })).toHaveValue('all');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(chip(page, 'Type', 'All')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /^Stop showing only/ })).toHaveCount(0);
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await expect(sheet.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue('all');
+    await closeSheet(page);
     // An old folder filter must not leave a reopened library looking empty.
     await page.evaluate(folder => localStorage.setItem('stickers.browse.library', JSON.stringify({ folder, sort: 'obsolete-sort' })), randomUUID());
     await reopen(page, app.url + '/library');
-    await expect(page.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue('all');
     await saved(page, 'library', 'folder', 'all');
-    await page.getByRole('button', { name: 'Sort images', exact: true }).click();
-    await expect(page.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('default');
+    sheet = await openSheet(page, 'Sort and filter stickers');
+    await expect(sheet.getByRole('combobox', { name: 'Folder', exact: true })).toHaveValue('all');
+    await expect(sheet.getByRole('combobox', { name: 'Sort images', exact: true })).toHaveValue('default');
 });

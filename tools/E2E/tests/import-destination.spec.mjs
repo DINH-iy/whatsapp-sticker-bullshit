@@ -1,4 +1,4 @@
-import { test, expect, openLibrary, importImage, waitReady } from '../fixtures.mjs';
+import { test, expect, openLibrary, openAddSheet, importImage, waitReady } from '../fixtures.mjs';
 import { png, noisyGif } from '../media.mjs';
 import { writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -18,7 +18,7 @@ test('device imports use the open pack and offer a destination only in My Librar
     await expect.poll(async () => (await app.library()).Packs[0].StickerIds.length).toBe(1);
     await waitReady(page, app, 'In pack');
     await openLibrary(page, app);
-    await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
+    await openAddSheet(page);
     await page.getByLabel('Choose image files', { exact: true }).filter({ visible: true }).setInputFiles({ name: 'Chosen pack.png', mimeType: 'image/png', buffer: png() });
     await dialog.getByRole('combobox', { name: 'Destination', exact: true }).selectOption(packId);
     await dialog.getByRole('button', { name: 'Add 1 files', exact: true }).click();
@@ -64,7 +64,7 @@ test('GIF search imports straight into the open pack without a pack picker', asy
     await page.goto(`${app.url}/packs/${packId}`);
     await expectImportsTarget(page, packId, 'GIF destination');
     await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
-    await page.getByRole('button', { name: /^Find a GIF/ }).click();
+    await page.getByRole('button', { name: /^GIF search/ }).click();
     for (const count of [1, 2]) {
         if (count === 2) await page.goto(`${app.url}/gifs?pack=${packId}`);
         await page.getByRole('textbox', { name: 'Search KLIPY GIFs', exact: true }).fill('cat');
@@ -85,10 +85,10 @@ async function expectImportsTarget(page, packId, packName) {
     const sheet = page.getByRole('dialog', { name: 'New sticker', exact: true });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText(`Goes in ${packName}`);
-    for (const [name, route] of [['Import from Pinterest', 'pinterest'], ['Import from Imgur', 'imgur'], ['Discord favourites', 'discord']]) {
+    for (const [name, route] of [['Pinterest', 'pinterest'], ['Imgur', 'imgur'], ['Discord favourites', 'discord']]) {
         await expect(sheet.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', `${route}?pack=${packId}`);
     }
-    await expect(sheet.getByRole('button', { name: /^Find a GIF/ })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /^GIF search/ })).toBeVisible();
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/packs/${packId}$`));

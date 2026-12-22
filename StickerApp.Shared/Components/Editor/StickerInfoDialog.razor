@@ -1,19 +1,16 @@
-@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
-@inject IJSRuntime JS
+@implements IDisposable
 @inject StickerApp.Shared.Services.StickerPreparationService Preparation
-
-<dialog @ref="dialog" class="folder-dialog sticker-info-dialog" aria-labelledby="sticker-info-title" @onkeydown="HandleKey">
-    <div class="folder-dialog-heading">
-        <h2 id="sticker-info-title">@L["Sticker details"]</h2>
-        <button class="button icon-button" type="button" @onclick="Close" aria-label="@L["Close sticker details"]"><Icon Name="close" /></button>
-    </div>
-    <h3>@Image.Name</h3>
+@inject LibraryStore Store
+@* The sticker details sheet (StickerInfo) and, when preparation failed, the problem sheet (StickerProblem). *@
+<BottomSheet Open="true" Title="@(State?.Error is not null ? L.Format("{0} needs a fix", Image.Name) : Image.Name)" CloseLabel="Close sticker details" Class="sticker-info-dialog" OnClose="Close">
     @if (State?.Error is { } error)
     {
         var problem = StickerApp.Shared.Services.PreparationProblem.Describe(Image, error);
         <section class="sticker-problem-panel" role="alert" aria-label="@L["Problem and fixes"]">
-            <div class="problem-heading"><span class="problem-mark" aria-hidden="true">!</span><strong>@L[problem.Summary]</strong></div>
-            <p>@L[problem.Recovery]</p>
+            <div class="sticker-info-top">
+                <StickerTile><LibraryThumbnail Image="Image" Alt="@Image.Name" /></StickerTile>
+                <div class="problem-text"><strong>@L[problem.Summary]</strong><p>@L[problem.Recovery]</p></div>
+            </div>
             <div class="problem-actions">
                 <button class="button primary" type="button" @onclick="() => OnEdit.InvokeAsync()">@L[problem.EditLabel]</button>
                 <button class="button" type="button" @onclick="() => Preparation.Retry(Image.Id)">@L["Try again"]</button>
@@ -24,61 +21,89 @@
     }
     else
     {
+        <div class="sticker-info-top">
+            <StickerTile><LibraryThumbnail Image="Image" Alt="@Image.Name" /></StickerTile>
+            <div class="sticker-info-actions">
+                <button class="button" type="button" @onclick="() => OnEdit.InvokeAsync()" aria-label="@L.Format("Edit {0}", Image.Name)" disabled="@(State?.Working == true || (State?.Cancelled != true && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)))">@L["Edit image"]</button>
+                <button class="button" type="button" aria-pressed="@(Image.Favorite ? "true" : "false")" @onclick="ToggleFavorite" disabled="@busy">@L[Image.Favorite ? "Favourite ★" : "Favourite"]</button>
+                <button class="button" type="button" @onclick="() => OnAddToPack.InvokeAsync()" disabled="@busy">@L["Add to pack"]</button>
+            </div>
+        </div>
         <p class="helper" role="status">@L.Message(StatusText)</p>
         @if (State?.Cancelled == true)
         {
             <button class="button" type="button" @onclick="() => Preparation.Retry(Image.Id)">@L["Resume processing"]</button>
         }
     }
-    <dl class="sticker-detail-list">
-        <dt>@L["Dimensions"]</dt><dd>@Image.Width × @Image.Height @L["pixels"]</dd>
-        <dt>@L["File size"]</dt><dd>@(Math.Ceiling(Image.Bytes / 1024d)) KB</dd>
-        <dt>@L["Format"]</dt><dd>@Image.MimeType.Replace("image/", "").ToUpperInvariant()</dd>
-        <dt>@L["Appearance"]</dt><dd>@L[Image.Animated ? "Animated" : "Still image"]</dd>
+    <dl class="row-list sticker-detail-list">
         @if (Image.Animated && Image.DurationMs > 0)
         {
-            <dt>@L["Duration"]</dt><dd>@(Image.DurationMs / 1000d) @L["seconds"]</dd>
+            <div class="row-item"><dt>@L["Animation"]</dt><dd>@string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Image.DurationMs / 1000d:0.#} s")</dd></div>
         }
-        <dt>@L["Original"]</dt><dd>@L[Image.OriginalFileName is not null ? "Original file kept" : Image.OriginalDiscarded ? "Not kept — edits use the current sticker" : "Current image is the original"]</dd>
+        else
+        {
+            <div class="row-item"><dt>@L["Appearance"]</dt><dd>@L["Still image"]</dd></div>
+        }
+        <div class="row-item"><dt>@L["Size"]</dt><dd>@L.Format(Image.Animated ? "{0} of 500 KB" : "{0} of 100 KB", Math.Ceiling(Image.Bytes / 1024d))</dd></div>
+        <div class="row-item"><dt>@L["Picture"]</dt><dd>@Image.Width × @Image.Height @Image.MimeType.Replace("image/", "").ToUpperInvariant()</dd></div>
+        <div class="row-item"><dt>@L["Original"]</dt><dd>@L[Image.OriginalFileName is not null ? "Kept" : Image.OriginalDiscarded ? "Not kept — edits use the current sticker" : "Current image is the original"]</dd></div>
+        @if (Library is not null)
+        {
+            var packs = Library.Packs.Where(pack => pack.StickerIds.Contains(Image.Id)).Select(pack => pack.Name).ToList();
+            <div class="row-item"><dt>@L["In packs"]</dt><dd>@(packs.Count == 0 ? L["None yet"] : string.Join(", ", packs))</dd></div>
+        }
     </dl>
+    <div class="row-list">
+        <label class="row-item row-switch"><span><strong>@L["Blur as NSFW"]</strong></span>
+            <input type="checkbox" role="switch" checked="@Image.Nsfw" disabled="@busy" @onchange="ToggleNsfw" /></label>
+    </div>
     <HelpDisclosure Summary="@L["About sticker preparation"]"><p class="helper">@L["Images are fitted into 512 × 512 WebP automatically without cropping or stretching. Still pictures stay visually still when exported in an animated pack."]</p></HelpDisclosure>
-    @if (State?.Error is null) {
-        <div class="dialog-actions">
-            <button class="button" type="button" @onclick="() => OnEdit.InvokeAsync()" disabled="@(State?.Working == true || (State?.Cancelled != true && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)))">@L["Edit image"]</button>
-            <button class="button primary" type="button" @onclick="Close">@L["Done"]</button>
-        </div>
-    }
-
-</dialog>
+    <div class="sheet-footer-actions">
+        @if (PackId is not null && OnRemoveFromPack.HasDelegate)
+        {
+            <button class="link-button" type="button" @onclick="() => OnRemoveFromPack.InvokeAsync()" disabled="@busy">@L["Remove from pack"]</button>
+        }
+        @if (OnDelete.HasDelegate)
+        {
+            <button class="link-button link-danger" type="button" @onclick="() => OnDelete.InvokeAsync()" disabled="@busy">@L["Delete sticker"]</button>
+        }
+    </div>
+</BottomSheet>
 
 @code {
     [Parameter, EditorRequired] public Sticker Image { get; set; } = default!;
+    [Parameter] public StickerLibrary? Library { get; set; }
+    [Parameter] public Guid? PackId { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnAddToPack { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnRemoveFromPack { get; set; }
+    /// <summary>Raised after favourite or NSFW changed, so the page reloads its copy of the library.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool busy, disposed;
     protected override void OnInitialized() => Preparation.Changed += PreparationChanged;
-    private void PreparationChanged(bool mediaChanged) { if (!IsDisposed) _ = InvokeAsync(() => { if (!IsDisposed) StateHasChanged(); }); }
-    private ElementReference dialog;
-    private IJSObjectReference? helper;
+    private void PreparationChanged(bool mediaChanged) { if (!disposed) _ = InvokeAsync(() => { if (!disposed) StateHasChanged(); }); }
     private StickerApp.Shared.Services.StickerPreparationService.Status? State => Preparation.GetStatus(Image);
     private string StatusText => !StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)
         ? "Ready for WhatsApp."
         : State?.Cancelled == true ? "Processing stopped. Resume when you are ready, or remove this sticker." : State?.Working == true ? "Preparing in the background…" : State?.Error is not null ? "Needs attention. Your image is kept." : "Queued for automatic preparation…";
-    protected override void OnRemoving() => Preparation.Changed -= PreparationChanged;
-    protected override async Task OnAfterRenderInteropAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        helper = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/dialog.js");
-        if (IsDisposed) return;
-        await helper.InvokeVoidAsync("open", dialog);
-        if (IsDisposed) return;
-    }
     private Task Close() => OnClose.InvokeAsync();
-    private Task HandleKey(KeyboardEventArgs args) => args.Key == "Escape" ? Close() : Task.CompletedTask;
-    protected override async ValueTask DisposeInteropAsync()
+    private Task ToggleFavorite() => Change(() => Store.FavoriteAsync(Image.Id));
+    private Task ToggleNsfw() => Change(() => Store.SetStickerNsfwAsync(Image.Id, !Image.Nsfw));
+
+    private async Task Change(Func<Task> action)
     {
+        if (busy) return;
+        busy = true;
+        try { await action(); await OnChanged.InvokeAsync(); }
+        finally { busy = false; }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
         Preparation.Changed -= PreparationChanged;
-        if (helper is null) return;
-        try { await helper.DisposeAsync(); }
-        catch (JSDisconnectedException) { }
     }
 }

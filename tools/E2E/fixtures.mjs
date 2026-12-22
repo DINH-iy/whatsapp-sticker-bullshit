@@ -67,11 +67,16 @@ export { expect };
 
 export async function openLibrary(page, app) {
     await page.goto(app.url + '/library');
-    await expect(page.getByRole('heading', { name: 'My Library', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add stickers', exact: true })).toBeEnabled();
+    await expect(page.getByRole('heading', { name: 'Library', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Folders', exact: true })).toBeVisible();
+}
+/** Opens the New sticker sheet the way people do: the tab bar + on phones, the sidebar button on wide screens. */
+export async function openAddSheet(page) {
+    await page.locator('a.app-tab-add:visible, a.app-sidebar-add:visible').first().click();
+    await expect(page.getByRole('dialog', { name: 'New sticker', exact: true })).toBeVisible();
 }
 export async function importImage(page, app, { name = 'Artwork.png', mimeType = 'image/png', buffer }) {
-    await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
+    await openAddSheet(page);
     const label = mimeType === 'image/gif' ? 'Choose GIF files' : 'Choose image files';
     await page.getByLabel(label, { exact: true }).setInputFiles({ name, mimeType, buffer });
     const originals = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
@@ -92,9 +97,14 @@ export async function waitReady(page, app, name) {
     }, { timeout: 120_000, message: `${name} finishes actual WebP preparation` }).toBe(true);
     await expect(page.locator('.sticker-processing-overlay')).toHaveCount(0, { timeout: 120_000 });
 }
+/** Opens the editor from a sticker: tap the tile (details in the library, the send bar in a pack), then Edit. */
+export async function clickEdit(page, name) {
+    const edit = page.getByRole('button', { name: `Edit ${name}`, exact: true }).last();
+    if (!await edit.isVisible()) await page.locator('.image-card').filter({ has: page.getByText(name, { exact: true }) }).first().locator('.image-preview').click();
+    await edit.click();
+}
 export async function editImage(page, name) {
-    await page.locator('.image-card').filter({ has: page.getByText(name, { exact: true }) }).first()
-        .getByRole('button', { name: `Edit ${name}`, exact: true }).last().click();
+    await clickEdit(page, name);
     const dialog = page.getByRole('dialog', { name: /Edit (image|GIF|animated image)/ });
     await expect(dialog.getByRole('button', { name: 'Fit artwork to maximum', exact: true })).toBeEnabled();
     return dialog;

@@ -1,16 +1,26 @@
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @inject IJSRuntime JS
-<dialog @ref="dialog" class="folder-dialog" aria-labelledby="delete-pack-title" @oncancel="OnCancel" @oncancel:preventDefault>
-    <h2 id="delete-pack-title">@L["Delete pack?"]</h2>
-    <p><strong>@Pack.Name</strong></p>
-    <p>@L[deleteStickers ? "The pack and its stickers will be deleted from this app." : "Only this pack will be deleted. Its stickers will remain in My Library."]</p>
-    <label class="toggle-row"><input type="checkbox" @bind="deleteStickers" disabled="@Busy" />@L["Also delete these stickers from My Library"]</label>
-    @if (deleteStickers)
-    {
-        <p class="error" role="note">@L["These stickers will also be removed from any other packs that use them. This cannot be undone."]</p>
-    }
-    @if(Error is not null){<p class="error" role="alert">@L.Error(Error)</p>}
-    <div class="dialog-actions"><button class="button" type="button" @onclick="OnCancel" disabled="@Busy">@L["Cancel"]</button><button class="button danger" type="button" @onclick="() => OnConfirm.InvokeAsync(deleteStickers)" disabled="@Busy"><Icon Name="trash" />@L[deleteStickers ? "Delete pack and stickers" : "Delete pack"]</button></div>
+<dialog @ref="dialog" class="folder-dialog bottom-sheet delete-sheet" aria-labelledby="delete-pack-title" @oncancel="OnCancel" @oncancel:preventDefault>
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
+        <h2 id="delete-pack-title">@L.Format("Delete {0}?", Pack.Name)</h2>
+        <button class="button icon-button" type="button" @onclick="OnCancel" disabled="@Busy" aria-label="@L["Close"]"><Icon Name="close" /></button>
+    </div>
+    <div class="bottom-sheet-body">
+        <p>@L.Format(Pack.StickerIds.Count == 1 ? "The pack goes. Its {0} sticker stays in your library unless you delete it too." : "The pack goes. Its {0} stickers stay in your library unless you delete those too.", Pack.StickerIds.Count)</p>
+        @if (Pack.StickerIds.Count > 0)
+        {
+            <div class="row-list">
+                <label class="row-item row-switch"><span><strong>@L.Format(Pack.StickerIds.Count == 1 ? "Also delete the {0} sticker" : "Also delete the {0} stickers", Pack.StickerIds.Count)</strong><small>@L["They also vanish from other packs, and you can't undo it"]</small></span>
+                    <input type="checkbox" role="switch" @bind="deleteStickers" disabled="@Busy" /></label>
+            </div>
+        }
+        @if(Error is not null){<p class="error" role="alert">@L.Error(Error)</p>}
+    </div>
+    <div class="bottom-sheet-actions sheet-stacked-actions">
+        <button class="button danger-button" type="button" @onclick="() => OnConfirm.InvokeAsync(deleteStickers)" disabled="@Busy">@L[deleteStickers ? "Delete pack and stickers" : "Delete pack"]</button>
+        <button class="button" type="button" @onclick="OnCancel" disabled="@Busy">@L["Keep pack"]</button>
+    </div>
 </dialog>
 @code {
     [Parameter,EditorRequired] public StickerPack Pack {get;set;}=default!;

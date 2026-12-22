@@ -3,44 +3,55 @@
 @inject StickerApp.Shared.Services.PackSharingService Sharing
 @inject IJSRuntime JS
 
-<dialog @ref="dialog" class="folder-dialog" aria-labelledby="share-pack-title"
+<dialog @ref="dialog" class="folder-dialog bottom-sheet share-pack-sheet" aria-labelledby="share-pack-title"
         @onkeydown="HandleKey" @onkeydown:preventDefault="isWorking">
-    <div class="folder-dialog-heading">
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
         <h2 id="share-pack-title">@L["Share pack"]</h2>
         <button class="button icon-button" type="button" @onclick="Close" disabled="@isWorking" title="@L["Close"]" aria-label="@L["Close sharing"]">
             <Icon Name="close" />
         </button>
     </div>
-    <p class="helper">@Pack.Name · @L.Format("By {0}", Pack.Publisher) · @Pack.StickerIds.Count @L[Pack.StickerIds.Count == 1 ? "image" : "images"]</p>
-    <label>@L["File format"]
-        <select @bind="format" disabled="@isWorking">
-            <option value="wastickers">@L["Sticker pack (.wastickers)"]</option>
-            <option value="zip">@L["Editable backup (.zip)"]</option>
-        </select>
-    </label>
-    <p class="helper">@L[".wastickers contains WebP stickers, a cover, and the pack name. Images are prepared automatically. Editable backup keeps current sticker files, names, tags, spoiler flags and editable layers, including animation sources, text and embedded fonts."]</p>
-    <p class="helper">@L["Still images and GIFs can share one .wastickers pack. Still images are exported with two identical frames, so they keep looking still."]</p>
-    @if (WaitingForPreparation)
-    {
-        <p class="helper" role="status">@L["Waiting for automatic preparation. If a sticker needs attention, open its info button and edit it. You can save an editable backup at any time."]</p>
-    }
-    <div class="settings-actions">
+    <div class="bottom-sheet-body">
+    <div class="segmented-choice" role="radiogroup" aria-label="@L["File format"]">
+        <label class="@(format == "wastickers" ? "is-on" : null)"><input type="radio" name="share-format" value="wastickers" checked="@(format == "wastickers")" disabled="@isWorking" @onchange='() => format = "wastickers"' /><span>@L["Sticker pack"]</span></label>
+        <label class="@(format == "zip" ? "is-on" : null)"><input type="radio" name="share-format" value="zip" checked="@(format == "zip")" disabled="@isWorking" @onchange='() => format = "zip"' /><span>@L["Editable backup"]</span></label>
+    </div>
+    <section class="share-card">
+        <div class="share-file">
+            <span class="share-file-tile" style="@PackPalette.Style(Pack.Id)" aria-hidden="true"><Icon Name="@(format == "zip" ? "layers" : "share")" /></span>
+            <span><strong>@Pack.Name@(format == "zip" ? ".zip" : ".wastickers")</strong>
+                <small>@L.Format(format == "zip" ? (Pack.StickerIds.Count == 1 ? "{0} sticker with layers and originals" : "{0} stickers with layers and originals") : (Pack.StickerIds.Count == 1 ? "{0} sticker for other sticker apps" : "{0} stickers for other sticker apps"), Pack.StickerIds.Count) · @L.Format("By {0}", Pack.Publisher)</small></span>
+        </div>
+        <p class="share-note">@L[format == "zip" ? "Editable backup keeps current sticker files, names, tags, spoiler flags and editable layers, including animation sources, text and embedded fonts." : ".wastickers contains WebP stickers, a cover, and the pack name. Images are prepared automatically. Choose Editable backup to keep layers and originals."]</p>
+        @if (WaitingForPreparation)
+        {
+            <p class="helper" role="status">@L["Waiting for automatic preparation. If a sticker needs attention, open its info button and edit it. You can save an editable backup at any time."]</p>
+        }
         <button class="button primary" type="button" @onclick="SaveFile" disabled="@(!isReady || isWorking || WaitingForPreparation)">
             <Icon Name="download" /> @Sharing.FileActionLabel
         </button>
-<OnlineOnly>        <button class="button" type="button" @onclick="PublishLink" disabled="@(!isReady || isWorking || !canPublish || WaitingForPreparation)">
+        <p class="helper">@L["Send the pack file through chat, email, or Drive. The recipient imports it with Import pack in the Stickers app."]</p>
+        <AppDisclosure Class="share-more"><Header>@L["Still images and GIFs together"]</Header><ChildContent>
+            <p class="helper">@L["Still images and GIFs can share one .wastickers pack. Still images are exported with two identical frames, so they keep looking still."]</p>
+        </ChildContent></AppDisclosure>
+    </section>
+<OnlineOnly>
+    <section class="share-card">
+        <h3 class="sheet-subheading">@L["Or send a link"]</h3>
+        @if (canPublish)
+        {
+            <p class="helper">@L["Creating a link uploads this pack to your server. Anyone with the link can download it."]</p>
+        }
+        else if (isReady)
+        {
+            <p class="helper">@L["To create links, add your sharing server in"] <a href="settings?tab=developer#pack-sharing">@L["Settings → Developer → Pack sharing"]</a>.</p>
+        }
+        <button class="button" type="button" @onclick="PublishLink" disabled="@(!isReady || isWorking || !canPublish || WaitingForPreparation)">
             <Icon Name="link" /> @L["Create share link"]
-        </button></OnlineOnly>
-    </div>
-    <p class="helper">@L["Send the pack file through chat, email, or Drive. The recipient imports it with Import pack in the Stickers app."]</p>
-    @if (canPublish)
-    {
-        <p class="helper">@L["Creating a link uploads this pack to your server. Anyone with the link can download it."]</p>
-    }
-    else if (isReady)
-    {
-        <p class="helper">@L["To create links, add your sharing server in"] <a href="settings?tab=developer#pack-sharing">@L["Settings → Developer → Pack sharing"]</a>.</p>
-    }
+        </button>
+    </section>
+</OnlineOnly>
 
     @if (isWorking)
     {
@@ -48,14 +59,15 @@
     }
     @if (result is not null)
     {
-        <p class="settings-success" role="status">@L[result.Url is null ? "Pack file prepared. Check your downloads or share sheet." : "Pack link created."]</p>
+        <section class="share-card share-result">
+        <p class="share-ready" role="status"><span class="share-ready-mark" aria-hidden="true"><Icon Name="check" /></span>@L[result.Url is null ? "Pack file prepared. Check your downloads or share sheet." : "Pack link created."]</p>
         @if (result.Url is not null)
         {
             <label for="shared-pack-link">@L["Pack link"]</label>
-            <div class="folder-input-row">
+            <div class="share-link-row">
                 <input id="shared-pack-link" class="folder-input" value="@result.Url" readonly />
-                <button class="button icon-button" type="button" title="@L["Copy pack link"]" aria-label="@L["Copy pack link"]" @onclick="CopyLink">
-                    <Icon Name="copy" />
+                <button class="button" type="button" title="@L["Copy pack link"]" aria-label="@L["Copy pack link"]" @onclick="CopyLink">
+                    @L["Copy"]
                 </button>
             </div>
             @if (copyNotice is not null)
@@ -67,9 +79,11 @@
             <code>@result.Sha256</code>
             <p class="helper">@L["This identifies the complete exported file. It detects changes, but does not verify the sender’s identity."]</p>
         </ChildContent></AppDisclosure>
+        </section>
     }
     @if (error is not null)
     {
         <p class="error" role="alert">@L.Error(error)</p>
     }
+    </div>
 </dialog>

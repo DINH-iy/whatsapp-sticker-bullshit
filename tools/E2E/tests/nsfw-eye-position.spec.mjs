@@ -25,8 +25,15 @@ for (const list of [false, true]) {
             const eye = preview.locator('.spoiler-eye');
             await expect(eye).toBeVisible();
             const art = await content.boundingBox(), control = await eye.boundingBox();
-            expect(control.x).toBeGreaterThanOrEqual(art.x + art.width + 4);
-            expect(Math.abs((control.y + control.height / 2) - (art.y + art.height / 2))).toBeLessThan(2);
+            if (url.endsWith('/')) {
+                // Pack cards: the eye sits beside the previews.
+                expect(control.x).toBeGreaterThanOrEqual(art.x + art.width + 4);
+                expect(Math.abs((control.y + control.height / 2) - (art.y + art.height / 2))).toBeLessThan(2);
+            } else {
+                // Sticker tiles (Blurred design): the eye sits in the middle of the blurred tile.
+                expect(Math.abs((control.x + control.width / 2) - (art.x + art.width / 2))).toBeLessThan(2);
+                expect(Math.abs((control.y + control.height / 2) - (art.y + art.height / 2))).toBeLessThan(2);
+            }
             await assertNoOverflow(page, preview.locator('..'));
             await expect(preview).toHaveClass(/spoiler-hidden/);
             await eye.click();
@@ -35,8 +42,8 @@ for (const list of [false, true]) {
             await expect(preview).toHaveClass(/spoiler-hidden/);
             await expect(page.getByRole('dialog')).toHaveCount(0);
         }
-        const heading = page.locator('.pack-heading-name h1');
-        // Keep the eye beside the cover without crushing the name into fragments.
+        const heading = page.locator('.pack-hero h1');
+        // The NSFW tag must not crush the pack name into fragments.
         expect(await heading.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(100);
         await page.screenshot({ path: `test-results/nsfw-eye-${list ? 'list' : 'tile'}-${page.viewportSize().width}.png` });
     });
