@@ -30,7 +30,7 @@ public sealed partial class LibraryStore
                     {
                         var library = System.Text.Json.JsonSerializer.Deserialize<StickerLibrary>(await File.ReadAllTextAsync(index), Json)
                             ?? throw new InvalidDataException("The library index could not be read. No reset was completed.");
-                        foreach (var name in library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(font => font.FileName)))
+                        foreach (var name in library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)))
                         {
                             if (name != Path.GetFileName(name)) throw new InvalidDataException("The library contains an invalid filename.");
                             names.Add(name);

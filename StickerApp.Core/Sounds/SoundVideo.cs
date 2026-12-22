@@ -16,6 +16,31 @@ public static class SoundRules
     public const int MaxPackSoundBytes = 256 * 1024;
     public const int MaxVideoFrames = 1000;
     public const int MaxFrameBytes = 4 * 1024 * 1024;
+    /// <summary>A stored sticker sound: 5 seconds of mono 16-bit audio at up to 48 kHz, plus headers.</summary>
+    public const int MaxSoundFileBytes = 512 * 1024;
+    /// <summary>The untrimmed sound a sticker sound was cut from, kept so the trim can change later.</summary>
+    public const int MaxSourceSoundMs = 30_000;
+    public const int MaxSourceFileBytes = 3 * 1024 * 1024;
+    public const int MaxSavedSounds = 200;
+
+    /// <summary>Checks a finished sticker sound and returns its length in milliseconds.</summary>
+    public static int ValidateSound(byte[] wav)
+    {
+        if (wav.Length > MaxSoundFileBytes) throw new InvalidDataException("The sound is too large.");
+        var pcm = WavReader.Read(wav);
+        if (pcm.Samples.Length == 0) throw new InvalidDataException("The sound is empty.");
+        // A few milliseconds of rounding from the trim are fine; more is a sound that WhatsApp would cut.
+        if (pcm.DurationMs > MaxSoundMs + 20) throw new InvalidDataException("Sounds can be up to 5 seconds long.");
+        return Math.Min(pcm.DurationMs, MaxSoundMs);
+    }
+
+    public static int ValidateSource(byte[] wav)
+    {
+        if (wav.Length > MaxSourceFileBytes) throw new InvalidDataException("The sound is too large.");
+        var pcm = WavReader.Read(wav);
+        if (pcm.DurationMs > MaxSourceSoundMs + 20) throw new InvalidDataException("Choose a sound up to 30 seconds long.");
+        return pcm.DurationMs;
+    }
 }
 
 /// <summary>One picture of a sticker, already drawn on the video background, shown for <paramref name="DurationMs"/>.</summary>
@@ -157,5 +182,47 @@ public static class WavFile
         "data"u8.CopyTo(span[36..]); BinaryPrimitives.WriteInt32LittleEndian(span[40..], data);
         for (var i = 0; i < samples.Length; i++) BinaryPrimitives.WriteInt16LittleEndian(span[(44 + i * 2)..], samples[i]);
         return bytes;
+    }
+}
+
+/// <summary>Reads the mono 16-bit PCM WAV files the app stores for sticker sounds.</summary>
+public static class WavReader
+{
+    public sealed record Pcm(short[] Samples, int SampleRate)
+    {
+        public int DurationMs => (int)Math.Round(Samples.Length * 1000.0 / SampleRate);
+    }
+
+    /// <summary>Parses and validates a sound file: RIFF/WAVE, PCM, one channel, 16 bits, 8–48 kHz. Other chunks are skipped.</summary>
+    public static Pcm Read(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 44 || !data[..4].SequenceEqual("RIFF"u8) || !data[8..12].SequenceEqual("WAVE"u8))
+            throw new InvalidDataException("This sound is not a WAV file.");
+        int? sampleRate = null;
+        var offset = 12;
+        while (offset + 8 <= data.Length)
+        {
+            var id = data.Slice(offset, 4);
+            var size = BinaryPrimitives.ReadInt32LittleEndian(data[(offset + 4)..]);
+            if (size < 0 || offset + 8 + (long)size > data.Length) throw new InvalidDataException("The sound file is damaged.");
+            var body = data.Slice(offset + 8, size);
+            if (id.SequenceEqual("fmt "u8))
+            {
+                if (size < 16 || BinaryPrimitives.ReadInt16LittleEndian(body) != 1 || BinaryPrimitives.ReadInt16LittleEndian(body[2..]) != 1 ||
+                    BinaryPrimitives.ReadInt16LittleEndian(body[14..]) != 16)
+                    throw new InvalidDataException("Sounds must be mono 16-bit PCM.");
+                sampleRate = BinaryPrimitives.ReadInt32LittleEndian(body[4..]);
+                if (sampleRate is < 8000 or > 48000) throw new InvalidDataException("The sound has an unsupported sample rate.");
+            }
+            else if (id.SequenceEqual("data"u8))
+            {
+                if (sampleRate is null) throw new InvalidDataException("The sound file is damaged.");
+                var samples = new short[size / 2];
+                for (var i = 0; i < samples.Length; i++) samples[i] = BinaryPrimitives.ReadInt16LittleEndian(body[(i * 2)..]);
+                return new Pcm(samples, sampleRate.Value);
+            }
+            offset += 8 + size + (size & 1);
+        }
+        throw new InvalidDataException("The sound file has no audio.");
     }
 }

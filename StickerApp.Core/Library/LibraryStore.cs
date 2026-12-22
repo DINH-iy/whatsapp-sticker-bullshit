@@ -518,7 +518,7 @@ public sealed partial class LibraryStore
                 await MutateInternalAsync(l =>
                 {
                     var sticker = l.Stickers.Single(s => s.Id == id);
-                    obsoleteFiles = ImageFiles(sticker).Where(file => file != sticker.CompositionFileName).ToList();
+                    obsoleteFiles = ImageFiles(sticker).Where(file => file != sticker.CompositionFileName).Except(SoundFiles(sticker)).ToList();
                     if (keepOriginal.HasValue) sticker.KeepOriginalOverride = keepOriginal;
                     var retainOriginal = sticker.KeepOriginalOverride ??
                         (sticker.Animated || info.Animated ? KeepOriginalAnimations : KeepOriginalStillImages);
@@ -538,7 +538,7 @@ public sealed partial class LibraryStore
                     sticker.MinimumFrameMs = info.MinimumFrameMs;
                     foreach (var pack in l.Packs.Where(p => p.StickerIds.Contains(id)))
                         Touch(pack);
-                    retainedFiles = l.Stickers.SelectMany(ImageFiles).ToHashSet();
+                    retainedFiles = l.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(l)).ToHashSet();
                 });
             }
             catch
@@ -612,8 +612,7 @@ public sealed partial class LibraryStore
     private static List<string> RemoveStickers(StickerLibrary library, HashSet<Guid> remove)
     {
         var files = library.Stickers.Where(sticker => remove.Contains(sticker.Id))
-            .SelectMany(sticker => new[] { sticker.FileName, sticker.OriginalFileName, sticker.CompositionFileName })
-            .OfType<string>().Distinct().ToList();
+            .SelectMany(ImageFiles).Distinct().ToList();
         library.Stickers.RemoveAll(sticker => remove.Contains(sticker.Id));
         foreach (var pack in library.Packs.Where(pack => pack.StickerIds.Any(remove.Contains)))
         {
@@ -635,7 +634,7 @@ public sealed partial class LibraryStore
                 ?? throw new InvalidDataException("A pack image is missing from the library.")).ToList();
             return whatsAppCover is null
                 ? await PackArchive.WriteAsync(destination, pack, images, image => File.OpenRead(MediaPath(image.FileName)),
-                    image => File.OpenRead(MediaPath(image.CompositionFileName!)))
+                    image => File.OpenRead(MediaPath(image.CompositionFileName!)), image => File.OpenRead(MediaPath(image.SoundFileName!)))
                 : await WhatsAppArchive.WriteAsync(destination, pack, images, image => File.OpenRead(MediaPath(image.FileName)), whatsAppCover);
         }
         finally
@@ -705,6 +704,16 @@ public sealed partial class LibraryStore
                     await using var output = new FileStream(compositionPath, FileMode.CreateNew, FileAccess.Write);
                     createdFiles.Add(compositionPath);
                     await output.WriteAsync(image.CompositionBytes);
+                }
+                if (image.SoundBytes is not null)
+                {
+                    sticker.SoundFileName = $"{Guid.NewGuid():N}.sound.wav";
+                    sticker.SoundDurationMs = SoundRules.ValidateSound(image.SoundBytes);
+                    sticker.SoundName = string.IsNullOrWhiteSpace(image.SoundName) ? "Sound" : image.SoundName;
+                    var soundPath = MediaPath(sticker.SoundFileName);
+                    await using var output = new FileStream(soundPath, FileMode.CreateNew, FileAccess.Write);
+                    createdFiles.Add(soundPath);
+                    await output.WriteAsync(image.SoundBytes);
                 }
                 images.Add(sticker);
                 pack.StickerIds.Add(sticker.Id);

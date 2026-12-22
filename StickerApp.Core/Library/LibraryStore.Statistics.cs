@@ -8,6 +8,9 @@ public sealed record LibraryStatistics(int Images, int AnimatedImages, int Packs
     IReadOnlyList<PackStorageStatistics> PackStorage, IReadOnlyList<LibraryStorageSegment> StorageSegments)
 {
     public long FontBytes { get; init; }
+    /// <summary>Sticker sounds, their untrimmed sources and saved sounds.</summary>
+    public long SoundBytes { get; init; }
+    public int StickersWithSound { get; init; }
     public IReadOnlyList<FontStorageStatistics> Fonts { get; init; } = [];
 }
 public sealed record FontStorageStatistics(string Name, long Bytes);
@@ -88,7 +91,7 @@ public sealed partial class LibraryStore
             var removedFiles = library.Stickers.Where(image => removals.Contains(image.Id)).SelectMany(ImageFiles).ToHashSet();
             library.Stickers.RemoveAll(image => removals.Contains(image.Id));
             await SaveLibrarySnapshotAsync(library);
-            var retainedFiles = library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(f => f.FileName)).ToHashSet();
+            var retainedFiles = library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)).ToHashSet();
             foreach (var file in removedFiles.Except(retainedFiles)) TryDeleteMedia(file);
             return removals.Count;
         }
@@ -135,7 +138,7 @@ public sealed partial class LibraryStore
             }
             if (affected.Count == 0) return 0;
             await SaveLibrarySnapshotAsync(library);
-            var retained = library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(f => f.FileName)).ToHashSet();
+            var retained = library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)).ToHashSet();
             long freed = 0;
             foreach (var file in files.Except(retained))
             {
@@ -179,7 +182,7 @@ public sealed partial class LibraryStore
                 memberships.Add(packIndex);
             }
         }
-        var referenced = library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(f => f.FileName)).ToHashSet();
+        var referenced = library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)).ToHashSet();
         var unusedSet = unused.ToHashSet();
         var segmentBytes = new Dictionary<int, long>();
         foreach (var file in files)
@@ -207,12 +210,12 @@ public sealed partial class LibraryStore
         if (indexBytes > 0) segments.Add(new("Library index", indexBytes, "storage-color-index"));
         return new(library.Stickers.Count, library.Stickers.Count(image => image.Animated), library.Packs.Count,
             Size(current), Size(originals), Size(layers), Size(unused), unused.Count,
-            indexBytes, files.Values.Sum(), Root, Size(removable), removable.Count, packs, segments) { FontBytes = Size(library.Fonts.Select(f => f.FileName)), Fonts = library.Fonts.Select(f => new FontStorageStatistics(f.Name, files.GetValueOrDefault(f.FileName))).ToList() };
+            indexBytes, files.Values.Sum(), Root, Size(removable), removable.Count, packs, segments) { SoundBytes = Size(library.Stickers.SelectMany(SoundFiles).Concat(library.Sounds.Select(sound => sound.FileName).OfType<string>()).Distinct()), StickersWithSound = library.Stickers.Count(image => image.HasSound), FontBytes = Size(library.Fonts.Select(f => f.FileName)), Fonts = library.Fonts.Select(f => new FontStorageStatistics(f.Name, files.GetValueOrDefault(f.FileName))).ToList() };
     }
 
     private List<string> FindUnusedFiles(StickerLibrary library)
     {
-        var referenced = library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(f => f.FileName)).ToHashSet();
+        var referenced = library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)).ToHashSet();
         return Directory.EnumerateFiles(Path.Combine(Root, "media")).Select(Path.GetFileName).OfType<string>()
             .Where(file => !referenced.Contains(file) && IsGeneratedMediaFile(file)).ToList();
     }
@@ -221,11 +224,19 @@ public sealed partial class LibraryStore
     {
         var token = file.Split('.')[0];
         var suffix = file[token.Length..].ToLowerInvariant();
-        return Guid.TryParseExact(token, "N", out _) && suffix is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".layers.json";
+        return Guid.TryParseExact(token, "N", out _) && suffix is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".layers.json" or ".sound.wav" or ".sound-source.wav";
     }
 
     private static IEnumerable<string> ImageFiles(Sticker image) =>
-        new[] { image.FileName, image.OriginalFileName, image.CompositionFileName }.OfType<string>();
+        new[] { image.FileName, image.OriginalFileName, image.CompositionFileName, image.SoundFileName, image.SoundSourceFileName }.OfType<string>();
+
+    /// <summary>A sticker's sound files, which survive picture edits.</summary>
+    private static IEnumerable<string> SoundFiles(Sticker image) =>
+        new[] { image.SoundFileName, image.SoundSourceFileName }.OfType<string>();
+
+    /// <summary>Media files the library owns apart from stickers: custom fonts and saved sounds.</summary>
+    private static IEnumerable<string> OwnedFiles(StickerLibrary library) =>
+        library.Fonts.Select(font => font.FileName).Concat(library.Sounds.Select(sound => sound.FileName).OfType<string>());
 
     private static bool IsPreparedSticker(Sticker image) => image.MimeType == "image/webp" && image.Width == 512 &&
         image.Height == 512 && image.Bytes > 0 && image.Bytes <= (image.Animated ? 500 : 100) * 1024 &&
@@ -239,7 +250,7 @@ public sealed partial class LibraryStore
             await using var stream = File.OpenRead(MediaPath(file));
             return Convert.ToHexString(await SHA256.HashDataAsync(stream));
         }
-        return $"{await Hash(image.FileName)}:{await Hash(image.OriginalFileName)}:{await Hash(image.CompositionFileName)}";
+        return $"{await Hash(image.FileName)}:{await Hash(image.OriginalFileName)}:{await Hash(image.CompositionFileName)}:{await Hash(image.SoundFileName)}";
     }
 
     private async Task SaveLibrarySnapshotAsync(StickerLibrary library)
@@ -251,8 +262,8 @@ public sealed partial class LibraryStore
         var json = System.Text.Json.JsonSerializer.Serialize(library, Json);
         if (StorageLimitBytes is { } limit)
         {
-            var oldFiles = previous.Stickers.SelectMany(ImageFiles).Concat(previous.Fonts.Select(f => f.FileName)).ToHashSet();
-            var newFiles = library.Stickers.SelectMany(ImageFiles).Concat(library.Fonts.Select(f => f.FileName)).ToHashSet();
+            var oldFiles = previous.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(previous)).ToHashSet();
+            var newFiles = library.Stickers.SelectMany(ImageFiles).Concat(OwnedFiles(library)).ToHashSet();
             var media = Directory.EnumerateFiles(Path.Combine(Root, "media")).Select(path => new FileInfo(path))
                 .ToDictionary(file => file.Name, file => file.Length);
             long Size(IEnumerable<string> names) => names.Sum(name => media.GetValueOrDefault(name));

@@ -21,6 +21,40 @@ public sealed class Sticker
     public Guid? FolderId { get; set; }
     public bool Favorite { get; set; }
     public string Tags { get; set; } = "";
+    /// <summary>The sticker's sound: a mono 16-bit WAV in the media folder, at most 5 seconds. Null for a silent sticker.</summary>
+    public string? SoundFileName { get; set; }
+    public int SoundDurationMs { get; set; }
+    /// <summary>What the sound is called, such as a meme sound's name or "Recording".</summary>
+    public string? SoundName { get; set; }
+    /// <summary>The untrimmed sound the edit was made from, kept so the trim can be changed later.</summary>
+    public string? SoundSourceFileName { get; set; }
+    public SoundEdit? SoundEdit { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HasSound => SoundFileName is not null;
+}
+
+/// <summary>How a sticker's sound was cut from its source.</summary>
+public sealed class SoundEdit
+{
+    /// <summary>original (from the video), library, recording, file, video or saved.</summary>
+    public string Source { get; set; } = "file";
+    /// <summary>The meme sound or saved sound id when the source is library or saved.</summary>
+    public string? SourceId { get; set; }
+    public int StartMs { get; set; }
+    public int EndMs { get; set; }
+    public double Volume { get; set; } = 1;
+    public bool FadeOut { get; set; }
+}
+
+/// <summary>A sound kept for reuse: a hearted meme sound (BundledId) or one the user made (FileName).</summary>
+public sealed class SavedSound
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+    public string? BundledId { get; set; }
+    public string? FileName { get; set; }
+    public int DurationMs { get; set; }
+    public DateTimeOffset SavedUtc { get; set; } = DateTimeOffset.UtcNow;
 }
 
 public sealed record GroupCollectionLink(string ServerUrl, Guid CollectionId, int Revision);
@@ -54,6 +88,7 @@ public sealed class StickerLibrary
     public List<StickerPack> Packs { get; set; } = [];
     public List<CustomFont> Fonts { get; set; } = [];
     public List<LibraryFolder> Folders { get; set; } = [];
+    public List<SavedSound> Sounds { get; set; } = [];
     public bool IsNsfw(Sticker sticker) => sticker.Nsfw || Packs.Any(pack => pack.Nsfw && pack.StickerIds.Contains(sticker.Id));
     public bool IsNsfw(StickerPack pack) => pack.Nsfw || Stickers.Any(sticker => pack.StickerIds.Contains(sticker.Id) && IsNsfw(sticker));
 }

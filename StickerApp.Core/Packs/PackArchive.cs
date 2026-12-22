@@ -39,14 +39,21 @@ public static partial class PackArchive
         public string? CompositionFile { get; set; }
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string? CompositionSha256 { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? SoundFile { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? SoundSha256 { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? SoundName { get; set; }
     }
 
-    public sealed record ImportedImage(string Name, string Tags, byte[] Bytes, MediaInfo Info, bool Nsfw = false, byte[]? CompositionBytes = null, Guid? SourceId = null);
+    public sealed record ImportedImage(string Name, string Tags, byte[] Bytes, MediaInfo Info, bool Nsfw = false, byte[]? CompositionBytes = null, Guid? SourceId = null, byte[]? SoundBytes = null, string? SoundName = null);
     public sealed record ImportedPack(string Name, bool Animated, IReadOnlyList<ImportedImage> Images, string? CoverImage = null, string Publisher = "Sticker Studio", bool IsWhatsAppFormat = false, bool Nsfw = false, bool Public = false);
     public sealed record ExportInfo(string FileName, string Sha256);
 
     public static async Task<ExportInfo> WriteAsync(
-        Stream destination, StickerPack pack, IReadOnlyList<Sticker> images, Func<Sticker, Stream> openImage, Func<Sticker, Stream>? openComposition = null)
+        Stream destination, StickerPack pack, IReadOnlyList<Sticker> images, Func<Sticker, Stream> openImage, Func<Sticker, Stream>? openComposition = null,
+        Func<Sticker, Stream>? openSound = null)
     {
         if (!destination.CanSeek)
             throw new ArgumentException("Pack export requires a seekable stream.", nameof(destination));
@@ -55,7 +62,8 @@ public static partial class PackArchive
 
         if (pack.CoverImage is not null) PackCover.ReadBytes(pack.CoverImage);
         var manifest = new Manifest { Name = pack.Name, Animated = pack.Animated, CoverImage = pack.CoverImage, Publisher = pack.Publisher, Nsfw = pack.Nsfw, Public = pack.Public };
-        manifest.Version = images.Any(image => image.CompositionFileName is not null) ? 2 : 1;
+        // Version 3 only when a sticker has sound, so older app versions still open every other backup.
+        manifest.Version = images.Any(image => image.SoundFileName is not null) ? 3 : images.Any(image => image.CompositionFileName is not null) ? 2 : 1;
         long totalBytes = 0;
 
         using (var archive = new ZipArchive(destination, ZipArchiveMode.Create, leaveOpen: true))
@@ -94,6 +102,19 @@ public static partial class PackArchive
                     metadata.CompositionSha256 = Convert.ToHexString(SHA256.HashData(composition));
                     await WriteEntryAsync(archive, metadata.CompositionFile, composition);
                 }
+                if (image.SoundFileName is not null)
+                {
+                    if (openSound is null) throw new InvalidDataException("The sticker sound is unavailable for this backup.");
+                    await using var soundSource = openSound(image);
+                    var sound = await ReadBoundedAsync(soundSource, SoundRules.MaxSoundFileBytes);
+                    SoundRules.ValidateSound(sound);
+                    totalBytes += sound.Length;
+                    if (totalBytes > MaxArchiveBytes) throw new InvalidDataException("Choose a pack smaller than 100 MB to export.");
+                    metadata.SoundFile = $"sounds/{index:D2}.wav";
+                    metadata.SoundSha256 = Convert.ToHexString(SHA256.HashData(sound));
+                    metadata.SoundName = image.SoundName;
+                    await WriteEntryAsync(archive, metadata.SoundFile, sound);
+                }
                 manifest.Images.Add(metadata);
             }
 
@@ -124,7 +145,7 @@ public static partial class PackArchive
         temporary.Position = 0;
 
         using var archive = new ZipArchive(temporary, ZipArchiveMode.Read, leaveOpen: true);
-        if (archive.Entries.Count is < 1 or > 61 ||
+        if (archive.Entries.Count is < 1 or > 91 ||
             archive.Entries.Select(entry => entry.FullName).Distinct(StringComparer.Ordinal).Count() != archive.Entries.Count)
             throw new InvalidDataException("The pack archive contains unexpected or repeated files.");
 
@@ -139,7 +160,8 @@ public static partial class PackArchive
             ?? throw new InvalidDataException("The pack metadata is empty.");
         ValidateManifest(manifest);
 
-        if (archive.Entries.Count != manifest.Images.Count + manifest.Images.Count(image => image.CompositionFile is not null) + 1)
+        if (archive.Entries.Count != manifest.Images.Count + manifest.Images.Count(image => image.CompositionFile is not null) +
+            manifest.Images.Count(image => image.SoundFile is not null) + 1)
             throw new InvalidDataException("The pack archive contains unlisted files.");
 
         List<ImportedImage> images = [];
@@ -183,7 +205,23 @@ public static partial class PackArchive
                     throw new InvalidDataException($"The editable layers for “{image.Name}” failed their checksum. Download the pack again.");
                 ValidateComposition(composition);
             }
-            images.Add(new ImportedImage(image.Name.Trim(), image.Tags.Trim(), bytes, info, image.Nsfw, composition, image.StickerId));
+
+            byte[]? sound = null;
+            if (image.SoundFile is not null)
+            {
+                var soundEntry = archive.GetEntry(image.SoundFile)
+                    ?? throw new InvalidDataException($"The sound for “{image.Name}” is missing.");
+                if (soundEntry.Length > SoundRules.MaxSoundFileBytes) throw new InvalidDataException("A sticker sound is too large.");
+                totalBytes += soundEntry.Length;
+                if (totalBytes > MaxArchiveBytes) throw new InvalidDataException("The unpacked pack exceeds the 100 MB pack limit.");
+                await using var soundStream = soundEntry.Open();
+                sound = await ReadBoundedAsync(soundStream, SoundRules.MaxSoundFileBytes);
+                if (sound.LongLength != soundEntry.Length ||
+                    !string.Equals(Convert.ToHexString(SHA256.HashData(sound)), image.SoundSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"The sound for “{image.Name}” failed its checksum. Download the pack again.");
+                SoundRules.ValidateSound(sound);
+            }
+            images.Add(new ImportedImage(image.Name.Trim(), image.Tags.Trim(), bytes, info, image.Nsfw, composition, image.StickerId, sound, image.SoundName?.Trim()));
         }
 
         return new ImportedPack(manifest.Name.Trim(), images.Any(image => image.Info.Animated), images, manifest.CoverImage, manifest.Publisher, Nsfw: manifest.Nsfw, Public: manifest.Public);
@@ -197,7 +235,7 @@ public static partial class PackArchive
 
     private static void ValidateManifest(Manifest manifest)
     {
-        if (manifest.Format != FormatName || manifest.Version is not (1 or 2))
+        if (manifest.Format != FormatName || manifest.Version is not (1 or 2 or 3))
             throw new InvalidDataException("This is not a supported sticker pack version.");
         if (string.IsNullOrWhiteSpace(manifest.Name) || manifest.Name.Trim().Length > 128 ||
             manifest.Images is null || manifest.Images.Count > 30 ||
@@ -215,10 +253,16 @@ public static partial class PackArchive
                 string.IsNullOrEmpty(image.File) || !paths.Add(image.File))
                 throw new InvalidDataException("The pack contains invalid image metadata.");
             if ((image.CompositionFile is null) != (image.CompositionSha256 is null) ||
-                (image.CompositionFile is not null && (manifest.Version != 2 ||
+                (image.CompositionFile is not null && (manifest.Version < 2 ||
                     image.CompositionFile != $"layers/{index:D2}.layers.json" || !paths.Add(image.CompositionFile) ||
                     image.CompositionSha256!.Length != 64 || !image.CompositionSha256.All(Uri.IsHexDigit))))
                 throw new InvalidDataException("The pack contains invalid editable layer metadata.");
+            if ((image.SoundFile is null) != (image.SoundSha256 is null) ||
+                (image.SoundFile is not null && (manifest.Version != 3 ||
+                    image.SoundFile != $"sounds/{index:D2}.wav" || !paths.Add(image.SoundFile) ||
+                    image.SoundSha256!.Length != 64 || !image.SoundSha256.All(Uri.IsHexDigit))) ||
+                image.SoundName is { Length: > 64 })
+                throw new InvalidDataException("The pack contains invalid sound metadata.");
         }
     }
 

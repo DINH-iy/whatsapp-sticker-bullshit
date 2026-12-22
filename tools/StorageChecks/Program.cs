@@ -842,6 +842,7 @@ try
     });
     checks += await EditableBackupChecks.RunAsync(root, png, webp, animated);
     checks += await SoundVideoChecks.RunAsync(png);
+    checks += await SoundStorageChecks.RunAsync(root, png, webp);
     Console.WriteLine($"Passed {checks} storage checks.");
 }
 finally
