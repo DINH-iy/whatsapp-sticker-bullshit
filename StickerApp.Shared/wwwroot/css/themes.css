@@ -1,147 +1,163 @@
-/* Shared palette tokens. theme.js chooses data-theme and data-color before first paint. */
+/* Shared palette tokens. theme.js chooses data-theme and data-color before first paint.
+   Look: a playful sticker sheet. Flat colour, thick ink lines, white die-cut edges, no gradients or shadows. */
+
+@font-face {
+    font-family: 'Gabarito';
+    src: url('../fonts/Gabarito-Variable.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/InstrumentSans-Variable.ttf') format('truetype');
+    font-weight: 400 700;
+    font-stretch: 75% 100%;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'StikSticker';
+    src: url('../fonts/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
 
 :root {
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: 'Instrument Sans', system-ui, sans-serif;
     color-scheme: light;
     color: var(--text);
     background: var(--background);
-    --text: #243b32;
-    --background: #f8f9f5;
-    --surface: #fff;
-    --soft: #edf2e8;
-    --accent: #155e49;
-    --button-background: #155e49;
-    --line: #e1e6df;
-    --muted: #627068;
-    --danger: #a33e46;
-    --notice: #eaf1e4;
-    --notice-line: #cfdec3;
-    --warning: #faf5e8;
-    --warning-line: #e7d7b0;
-    --checker: #f3f4ee;
+
+    /* Type */
+    --font-body: var(--app-font-family, 'Instrument Sans', system-ui, sans-serif);
+    --font-heading: var(--app-heading-family, 'Gabarito', 'Instrument Sans', system-ui, sans-serif);
+    --font-sticker: 'StikSticker', Anton, Impact, sans-serif;
+
+    /* Fixed brand and sticker colours: the same in light and dark. */
+    --ink: #151719;
+    --mint: #71d9ad;
+    --mint-soft: #e8fff4;
+    --sound: #ff7a3d;
+    --sound-flap: #ffd3bf;
+    --on-sound: #151719;
+    --pack-1: #71d9ad;
+    --pack-2: #ffd65c;
+    --pack-3: #c5b0ff;
+    --pack-4: #8ec5ff;
+    --pack-5: #ffa9c3;
+    --pack-6: #ff9c6e;
+    --on-pack: #151719;
+
+    /* Surfaces and text */
+    --text: #151719;
+    --background: #eef2f0;
+    --surface: #ffffff;
+    --tile: #ffffff;
+    --control: #eef2f0;
+    --soft: #eef2f0;
+    --line: #dbe2de;
+    --line-strong: #151719;
+    --muted: #59635e;
+    --muted-strong: #4d5752;
+    --checker: #e4e9e6;
+
+    /* Links, switches, selection. Accent choices change this colour. */
+    --accent: #0b6b4a;
+    --accent-hover: #074a33;
+    --on-accent: #ffffff;
+
+    /* Main button: ink in light, accent in dark. */
+    --primary-background: #151719;
+    --primary-text: #ffffff;
+    --button-background: #151719;
+
+    /* Tab bar */
+    --bar-background: #ffffff;
+    --bar-line: #dbe2de;
+    --bar-idle: #59635e;
+
+    --danger: #b92f26;
+    --on-danger: #ffffff;
+    --notice: #e8fff4;
+    --notice-line: #b6ead2;
+    --warning: #fff6d6;
+    --warning-line: #f0d77a;
+
+    /* Shape */
+    --radius-control: 14px;
+    --radius-card: 22px;
+    --radius-sheet: 28px;
+    --control-radius: var(--radius-control);
+    --tab-bar-height: 72px;
 }
 
+/* Accent choices only change links, switches and selection (and the main button in dark).
+   Every value keeps at least 4.5:1 contrast on both the page background and white. */
+:root[data-color="blue"] { --accent: #2458a8; --accent-hover: #1a4180; }
+:root[data-color="purple"] { --accent: #6a3f9e; --accent-hover: #4f2d78; }
+:root[data-color="rose"] { --accent: #a13362; --accent-hover: #7c244a; }
+:root[data-color="amber"] { --accent: #7a4a00; --accent-hover: #5a3600; }
 
-:root[data-color="blue"] {
-    --accent: #2458a8;
-    --button-background: #2458a8;
-    --text: #26374e;
-    --background: #f6f8fc;
-    --surface: #fff;
-    --soft: #eaf0fa;
-    --line: #dce3f0;
-    --muted: #5e6f87;
-    --notice: #e8effb;
-    --notice-line: #c4d5f0;
-    --checker: #edf1f8;
-}
-
-
-:root[data-color="purple"] {
-    --accent: #7043a4;
-    --button-background: #7043a4;
-    --text: #3c2c4e;
-    --background: #faf7fc;
-    --surface: #fff;
-    --soft: #f0eafa;
-    --line: #e5ddef;
-    --muted: #796786;
-    --notice: #efe8f8;
-    --notice-line: #d9c8ed;
-    --checker: #f2edf7;
-}
-
-
-:root[data-color="rose"] {
-    --accent: #a13362;
-    --button-background: #a13362;
-    --text: #4c2e3b;
-    --background: #fcf7f9;
-    --surface: #fff;
-    --soft: #f8e9ef;
-    --line: #eedce4;
-    --muted: #856674;
-    --notice: #f9e7ee;
-    --notice-line: #e9c4d3;
-    --checker: #f6edf1;
-}
-
-
-:root[data-color="amber"] {
-    --accent: #875100;
-    --button-background: #875100;
-    --text: #493a23;
-    --background: #fcf9f3;
-    --surface: #fff;
-    --soft: #f6edda;
-    --line: #eadfca;
-    --muted: #7c6c50;
-    --notice: #f6edda;
-    --notice-line: #e7d3ab;
-    --checker: #f5f0e5;
-}
-
-
-
-/* Dark surfaces stay neutral for every accent, just as light surfaces stay understated. */
+/* Dark: neutral surfaces for every accent. */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --text: #e7e9ee;
-    --background: #101114;
-    --surface: #191b20;
-    --soft: #24272e;
-    --line: #383c46;
-    --muted: #a8aebc;
-    --danger: #ff9ea5;
-    --notice: #24272e;
-    --notice-line: #444a56;
-    --warning: #302b20;
-    --warning-line: #736239;
-    --checker: #292d35;
-    --accent: #80d6af;
-    --button-background: #226448;
+    --text: #f1f5f3;
+    --background: #151719;
+    --surface: #1f2426;
+    --tile: #2b3134;
+    --control: #343b3f;
+    --soft: #2b3134;
+    --line: #3a4246;
+    --line-strong: #f1f5f3;
+    --muted: #a9b2ae;
+    --muted-strong: #a9b2ae;
+    --checker: #2b3134;
+    --accent: #71d9ad;
+    --accent-hover: #9ae6c5;
+    --on-accent: #151719;
+    --primary-background: var(--accent);
+    --primary-text: #151719;
+    --button-background: #71d9ad;
+    --bar-background: #1d2022;
+    --bar-line: #33383b;
+    --bar-idle: #a9b2ae;
+    --danger: #ff8f84;
+    --on-danger: #151719;
+    --notice: #1d3a2e;
+    --notice-line: #2f6b52;
+    --warning: #3a321a;
+    --warning-line: #7a6630;
 }
 
-:root[data-theme="dark"][data-color="blue"] {
-    --accent: #91bcff;
-    --button-background: #2c5896;
-}
+:root[data-theme="dark"][data-color="blue"] { --accent: #91bcff; --accent-hover: #b6d2ff; --button-background: #91bcff; }
+:root[data-theme="dark"][data-color="purple"] { --accent: #cfabff; --accent-hover: #e0c8ff; --button-background: #cfabff; }
+:root[data-theme="dark"][data-color="rose"] { --accent: #ffa2c4; --accent-hover: #ffc2d8; --button-background: #ffa2c4; }
+:root[data-theme="dark"][data-color="amber"] { --accent: #f4c56b; --accent-hover: #f8d898; --button-background: #f4c56b; }
 
-:root[data-theme="dark"][data-color="purple"] {
-    --accent: #cfabff;
-    --button-background: #70449e;
-}
-
-:root[data-theme="dark"][data-color="rose"] {
-    --accent: #ffa2c4;
-    --button-background: #943659;
-}
-
-:root[data-theme="dark"][data-color="amber"] {
-    --accent: #f4c56b;
-    --button-background: #805411;
-}
-
-/* Status colors describe outcomes and stay independent of the chosen accent. */
+/* Status colours describe outcomes and stay independent of the chosen accent. */
 :root {
-    --success-text: #17603c;
-    --success-background: #eaf7ef;
-    --success-border: #80bd98;
-    --error-text: #9e2937;
-    --error-background: #fff0f1;
-    --error-border: #d99099;
-    --info-text: #215a98;
-    --info-background: #edf5ff;
-    --info-border: #9abce2;
+    --success-text: #0b6b4a;
+    --success-background: #e8fff4;
+    --success-border: #71d9ad;
+    --error-text: #b92f26;
+    --error-background: #fff0ee;
+    --error-border: #f0a59d;
+    --info-text: #1f5596;
+    --info-background: #eaf4ff;
+    --info-border: #8ec5ff;
 }
 
 :root[data-theme="dark"] {
-    --success-text: #9ce5b8;
-    --success-background: #172d23;
-    --success-border: #3b7855;
-    --error-text: #ffb0b8;
-    --error-background: #351e25;
-    --error-border: #a95866;
+    --success-text: #9ae6c5;
+    --success-background: #18322a;
+    --success-border: #2f6b52;
+    --error-text: #ffb0a8;
+    --error-background: #3a1f1d;
+    --error-border: #8c3d36;
     --info-text: #a9ceff;
     --info-background: #1b2a40;
     --info-border: #486c9c;
@@ -149,4 +165,4 @@
 
 /* Position-aware shades are applied to individual controls by rainbow-theme.js. */
 :root[data-color="rainbow"] { --accent: #a72b2b; --button-background: #943333; }
-:root[data-theme="dark"][data-color="rainbow"] { --accent: #f89e9e; --button-background: #943333; }
+:root[data-theme="dark"][data-color="rainbow"] { --accent: #f89e9e; --button-background: #f89e9e; }

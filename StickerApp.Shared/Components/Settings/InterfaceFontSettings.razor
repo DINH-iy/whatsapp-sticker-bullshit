@@ -4,7 +4,7 @@
 <section class="settings-card" aria-labelledby="interface-font-title">
     <h2 id="interface-font-title">@L["App font"]</h2>
     <label>@L["Interface font"]<select aria-label="@L["App interface font"]" @bind="value.Font" @bind:after="Preview" disabled="@(!ready || saving)">
-        <option value="system">@L["System default"]</option><option value="sans">@L["Sans serif"]</option><option value="serif">@L["Serif"]</option><option value="mono">@L["Monospace"]</option><option value="meme">@L["Meme · Anton"]</option>
+        <option value="system">@L["Default (Instrument Sans)"]</option><option value="sans">@L["Sans serif"]</option><option value="serif">@L["Serif"]</option><option value="mono">@L["Monospace"]</option><option value="meme">@L["Meme · Anton"]</option>
         @if(value.Font.StartsWith("custom-") && !fonts.Any(font => font.Id == value.Font)) { <option value="@value.Font">@L["Saved custom font"]</option> }
         @foreach(var font in fonts){<option value="@font.Id">@font.Name</option>}
     </select></label>

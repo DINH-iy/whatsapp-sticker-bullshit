@@ -6,7 +6,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
 #if IOS
-        BackgroundColor = Color.FromArgb(Preferences.Default.Get("native.background", "#f8f9f5"));
+        BackgroundColor = Color.FromArgb(Preferences.Default.Get("native.background", "#eef2f0"));
         blazorWebView.BlazorWebViewInitialized += (_, args) => EnableBackGesture(args.WebView);
 #endif
 #if ANDROID || IOS

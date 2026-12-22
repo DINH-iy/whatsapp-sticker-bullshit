@@ -95,7 +95,7 @@
     const key='stickers.typography';
     const mediaModule=new URL('../media/layers/text-layers.js',document.currentScript.src).href;
     const defaults={font:'system',scale:100,bold:false,spacing:0,lineSpacing:100};
-    const families={system:"'Segoe UI', Arial, sans-serif",sans:'sans-serif',serif:'serif',mono:'monospace',meme:'StikMeme, Impact, sans-serif'};
+    const families={system:"'Instrument Sans', system-ui, sans-serif",sans:'sans-serif',serif:'serif',mono:'monospace',meme:'StikMeme, Impact, sans-serif'};
     let current={...defaults},customFace=null,revision=0,previewIndex=0;
     const validFont=font=>Object.hasOwn(families,font)||/^custom-[a-f0-9]{32}$/.test(font);
     function normalize(value){
@@ -105,6 +105,9 @@
     function apply(value,fontReady=false){
         const root=document.documentElement;
         root.style.setProperty('--app-font-family',families[value.font]??(fontReady?'StikInterfaceCustom':families.system));
+        // Headings use Gabarito with the default font; a chosen interface font applies to headings too.
+        if(value.font==='system')root.style.removeProperty('--app-heading-family');
+        else root.style.setProperty('--app-heading-family',families[value.font]??(fontReady?'StikInterfaceCustom':families.system));
         root.style.setProperty('--app-font-scale',String(value.scale/100));
         root.style.setProperty('--app-letter-spacing',`${value.spacing}px`);
         root.style.setProperty('--app-line-spacing',String(value.lineSpacing/100));
