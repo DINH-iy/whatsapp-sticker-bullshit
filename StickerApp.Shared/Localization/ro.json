@@ -2094,5 +2094,22 @@
   "Share": "Distribuie",
   "Share pack link": "Distribuie linkul pachetului",
   "The link keeps this version. If you change the pack, make a new link.": "Linkul păstrează această versiune. Dacă schimbi pachetul, fă un link nou.",
-  "Sharing isn’t available here, so the link was copied.": "Distribuirea nu e disponibilă aici, așa că linkul a fost copiat."
+  "Sharing isn’t available here, so the link was copied.": "Distribuirea nu e disponibilă aici, așa că linkul a fost copiat.",
+  "This sound could not be played.": "Sunetul nu a putut fi redat.",
+  "All {0}": "Toate {0}",
+  "With sound {0}": "Cu sunet {0}",
+  "Silent {0}": "Fără sunet {0}",
+  "Playing {0} of {1}": "Redare {0} din {1}",
+  "{0}, tap to play": "{0}, atinge pentru redare",
+  "{0}, stop sound": "{0}, oprește sunetul",
+  "{0}, play sound": "{0}, redă sunetul",
+  "Has sound": "Are sunet",
+  "No sound yet": "Încă fără sunet",
+  "Show stickers": "Arată stickerele",
+  "Any": "Oricare",
+  "With sound": "Cu sunet",
+  "Silent": "Fără sunet",
+  "Stop": "Oprește",
+  "{0}, {1}": "{0}, {1}",
+  "Sounds": "Sunete"
 }

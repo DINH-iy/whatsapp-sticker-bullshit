@@ -2094,5 +2094,22 @@
   "Share": "Share",
   "Share pack link": "Share pack link",
   "The link keeps this version. If you change the pack, make a new link.": "The link keeps this version. If you change the pack, make a new link.",
-  "Sharing isn’t available here, so the link was copied.": "Sharing isn’t available here, so the link was copied."
+  "Sharing isn’t available here, so the link was copied.": "Sharing isn’t available here, so the link was copied.",
+  "This sound could not be played.": "This sound could not be played.",
+  "All {0}": "All {0}",
+  "With sound {0}": "With sound {0}",
+  "Silent {0}": "Silent {0}",
+  "Playing {0} of {1}": "Playing {0} of {1}",
+  "{0}, tap to play": "{0}, tap to play",
+  "{0}, stop sound": "{0}, stop sound",
+  "{0}, play sound": "{0}, play sound",
+  "Has sound": "Has sound",
+  "No sound yet": "No sound yet",
+  "Show stickers": "Show stickers",
+  "Any": "Any",
+  "With sound": "With sound",
+  "Silent": "Silent",
+  "Stop": "Stop",
+  "{0}, {1}": "{0}, {1}",
+  "Sounds": "Sounds"
 }

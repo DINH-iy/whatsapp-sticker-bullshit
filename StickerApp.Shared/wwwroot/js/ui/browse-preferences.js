@@ -1,7 +1,7 @@
 // Only known sort/filter values are stored; searches and selection state stay temporary.
 const imageSorts = ['default','oldest','name-asc','name-desc','type','favorites-first','layers-desc','groups-desc','duration-desc','duration-asc','file-desc','file-asc','storage-desc','storage-asc'];
 const images = {
-    sort: imageSorts, type: ['all','still','animated'], format: ['all','webp','png','jpeg','gif'],
+    sort: imageSorts, type: ['all','still','animated','sound'], sound: ['all','sound','silent'], format: ['all','webp','png','jpeg','gif'],
     storage: ['all','small','medium','large'], editing: ['all','flat','layered','grouped','text'],
     spoiler: ['all','nsfw','safe'], favorites: ['all','yes','no'], membership: ['all','packed','unpacked']
 };

@@ -7,13 +7,14 @@ public partial class Home
     {
         ["sort"] = sort, ["type"] = typeFilter, ["format"] = formatFilter, ["storage"] = storageFilter,
         ["editing"] = editingFilter, ["spoiler"] = spoilerFilter, ["favorites"] = favoritesFilter,
-        ["membership"] = membershipFilter, ["folder"] = folderFilter
+        ["membership"] = membershipFilter, ["folder"] = folderFilter, ["sound"] = soundFilter
     };
     private void RestoreBrowsePreferences(Dictionary<string, string> values)
     {
         sort = values["sort"]; typeFilter = values["type"]; formatFilter = values["format"];
         storageFilter = values["storage"]; editingFilter = values["editing"]; spoilerFilter = values["spoiler"];
         favoritesFilter = values["favorites"]; membershipFilter = values["membership"];
+        soundFilter = values.GetValueOrDefault("sound", "all");
         var folder = values.GetValueOrDefault("folder", "all");
         folderFilter = folder is "all" or "none" || library.Folders.Any(item => item.Id.ToString() == folder) ? folder : "all";
     }

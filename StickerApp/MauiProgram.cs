@@ -61,6 +61,7 @@ public static class MauiProgram
 #endif
         builder.Services.AddScoped<IPackFileSaver, NativePackFileSaver>();
         builder.Services.AddScoped<ILinkSharer, NativeLinkSharer>();
+        builder.Services.AddScoped<StickerApp.Shared.Services.Media.StickerSoundPlayer>();
         builder.Services.AddScoped<PackSharingService>();
         builder.Services.AddScoped<StickerApp.Shared.Services.AppLanguage>();
         builder.Services.AddSingleton(_ => new PinterestImportClient());

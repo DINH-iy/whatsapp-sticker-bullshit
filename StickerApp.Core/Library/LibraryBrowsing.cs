@@ -7,7 +7,7 @@ public sealed record ImageStorageSize(long FileBytes, long TotalBytes);
 public sealed record LibraryBrowseSnapshot(StickerLibrary Library, IReadOnlyDictionary<Guid, ImageStorageSize> ImageSizes,
     IReadOnlyDictionary<Guid, PackStorageStatistics> PackSizes, IReadOnlyDictionary<Guid, LayerBrowseInfo>? LayerDetails = null);
 public sealed record ImageBrowseOptions(string Search = "", string Type = "all", string Format = "all",
-    string Dimensions = "all", string Storage = "all", string Sort = "default", string Editing = "all", string Spoiler = "all", string Favorites = "all", string Membership = "all");
+    string Dimensions = "all", string Storage = "all", string Sort = "default", string Editing = "all", string Spoiler = "all", string Favorites = "all", string Membership = "all", string Sound = "all");
 public sealed record PackBrowseOptions(string Search = "", string Type = "all", string Count = "all",
     string Storage = "all", string Sort = "default", string Ownership = "all", string Visibility = "all", string Spoiler = "all", string Content = "all");
 
@@ -74,7 +74,8 @@ public static class LibraryBrowsing
         var matches = source.Where(image => (image.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                 image.Tags.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
             (options.Type switch { "still" => !image.Animated, "animated" => image.Animated,
-                "layered" => image.CompositionFileName is not null, _ => true }) &&
+                "layered" => image.CompositionFileName is not null, "sound" => image.HasSound, _ => true }) &&
+            (options.Sound switch { "sound" => image.HasSound, "silent" => !image.HasSound, _ => true }) &&
             MatchesEditing(image,snapshot,options.Editing) &&
             (options.Spoiler switch { "nsfw"=>snapshot.Library.IsNsfw(image), "safe"=>!snapshot.Library.IsNsfw(image), _=>true }) &&
             (options.Favorites switch { "yes"=>image.Favorite,"no"=>!image.Favorite,_=>true }) &&

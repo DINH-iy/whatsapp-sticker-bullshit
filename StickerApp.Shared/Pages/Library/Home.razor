@@ -167,6 +167,15 @@ else if (browse is not null)
             }
         </div>
     }
+    else if (PackHasSound)
+    {
+        <div class="chip-row" role="group" aria-label="@L["Show stickers"]">
+            @foreach (var (value, label, count) in PackSoundChips)
+            {
+                <button class="chip" type="button" aria-pressed="@(soundFilter == value ? "true" : "false")" @onclick="() => soundFilter = value">@L.Format(label, count)</button>
+            }
+        </div>
+    }
     <div class="browse-summary">
         <p class="browse-result" role="status">@(visibleImages.Count == scopeCount ? L.Format(scopeCount == 1 ? "{0} sticker" : "{0} stickers", scopeCount) : L.Format("Showing {0} of {1} stickers", visibleImages.Count, scopeCount))</p>
         <div class="browse-actions">
@@ -274,10 +283,10 @@ else
                 @if (failure is not null) { <button type="button" class="sticker-failure-badge" @onclick:stopPropagation @onclick="() => infoImageId = image.Id" aria-label="@L["Sticker needs attention. View problem and fixes."]">!</button> }
                 <SpoilerPreview EyeBeside="true" IsSpoiler="@library.IsNsfw(image)" Name="@image.Name">
                 <button class="image-preview" type="button" @onclick:stopPropagation aria-label="@TileLabel(image)" aria-pressed="@(CurrentPack is not null && !selectionMode ? focused ? "true" : "false" : null)" @onclick="() => ActivateImage(image)">
-                    <StickerTile Selected="@(focused || picked)"><LibraryThumbnail @key="image.FileName" Image="image" Class="spoiler-artwork" Alt="@image.Name" /></StickerTile>
+                    <StickerTile Selected="@(focused || picked)" HasSound="image.HasSound" Playing="SoundPlayer.IsPlaying(image.Id)" SoundLabel="@L["Has sound"]"><LibraryThumbnail @key="image.FileName" Image="image" Class="spoiler-artwork" Alt="@image.Name" /></StickerTile>
                 </button>
                 </SpoilerPreview>
-                <span class="sticker-caption"><strong>@image.Name</strong>@if (image.Animated && image.DurationMs > 0) { <small class="sticker-duration">@Seconds(image.DurationMs)</small> }</span>
+                <span class="sticker-caption"><strong>@image.Name</strong>@if (image.HasSound) { <small class="sticker-duration sticker-sound-duration"><span class="visually-hidden">@L["Sound"] </span>@Seconds(image.SoundDurationMs)</small> } else if (image.Animated && image.DurationMs > 0) { <small class="sticker-duration">@Seconds(image.DurationMs)</small> }</span>
                 @if (failure is not null) {
                     var problem = StickerApp.Shared.Services.PreparationProblem.Describe(image, failure);
                     <div class="sticker-problem-summary" @onclick:stopPropagation>
@@ -352,7 +361,17 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
         @if (FocusedImage is { } focus)
         {
             <div class="pack-focus">
-                <div class="pack-focus-text"><strong>@focus.Name</strong><span>@ListSummary(focus)</span></div>
+                <div class="pack-focus-text"><strong>@focus.Name</strong><span>@ListSummary(focus)</span>
+                    @if (focus.HasSound)
+                    {
+                        var playing = SoundPlayer.IsPlaying(focus.Id);
+                        <span class="pack-sound-status" role="status">
+                            <span class="sound-pips" aria-hidden="true">@for (var play = 1; play <= StickerApp.Shared.Services.Media.StickerSoundPlayer.Plays; play++) { <i class="@(playing && SoundPlayer.Play >= play ? "is-on" : "")"></i> }</span>
+                            @SoundStatus(focus)
+                        </span>
+                    }
+                    else if (PackHasSound) { <span class="pack-sound-status">@L["No sound yet"]</span> }
+                </div>
                 <button class="button" type="button" @onclick="() => infoImageId = focus.Id" aria-label="@L.Format("Details for {0}", focus.Name)">@L["Details"]</button>
                 <button class="button" type="button" @onclick="() => Edit(focus)" disabled="@busy" aria-label="@L.Format("Edit {0}", focus.Name)">@L["Edit"]</button>
             </div>

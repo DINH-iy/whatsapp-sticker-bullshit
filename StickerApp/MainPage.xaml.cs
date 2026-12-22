@@ -9,7 +9,12 @@ public partial class MainPage : ContentPage
         BackgroundColor = Color.FromArgb(Preferences.Default.Get("native.background", "#eef2f0"));
         blazorWebView.BlazorWebViewInitialized += (_, args) => EnableBackGesture(args.WebView);
         // Sound previews play inside the page instead of opening the full-screen player.
-        blazorWebView.BlazorWebViewInitializing += (_, args) => args.Configuration.AllowsInlineMediaPlayback = true;
+        // Sticker sounds start after the tap has gone through .NET, so they must not need a fresh tap.
+        blazorWebView.BlazorWebViewInitializing += (_, args) =>
+        {
+            args.Configuration.AllowsInlineMediaPlayback = true;
+            args.Configuration.MediaTypesRequiringUserActionForPlayback = WebKit.WKAudiovisualMediaTypes.None;
+        };
 #endif
 #if ANDROID || IOS
         blazorWebView.BlazorWebViewInitialized += (_, args) => PassMicrophone(args);

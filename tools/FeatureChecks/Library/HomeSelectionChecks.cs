@@ -49,7 +49,23 @@ internal static class HomeSelectionChecks
             await (Task)Invoke(home, "ActivateImage", kept)!;
             Require(Get(home, "infoImageId") is Guid info && info == kept.Id && Get(home, "editing") is null && js.Calls == 0, "A library tap must open details, not the editor");
             Console.WriteLine("PASS library/pack/search selection never opens media; bulk deletion uses the confirmed snapshot and keeps unrelated stickers/packs; a library tap opens details");
-            return 7;
+
+            // In a pack, a silent sticker is picked without media work; one with sound is picked and tries to play.
+            var soundJs = new AudioJs();
+            var player = new StickerApp.Shared.Services.Media.StickerSoundPlayer(soundJs, store, new FixtureNavigation());
+            Set(home, "SoundPlayer", player);
+            var loud = await store.ImportAsync("Loud", png, pack);
+            var quiet = await store.ImportAsync("Quiet", png, pack);
+            await store.SetStickerSoundAsync(loud, WavFile.Write(new short[4410], 44100), "Beep");
+            snapshot = await store.ReadBrowseSnapshotAsync();
+            Set(home, "library", snapshot.Library); Set(home, "browse", snapshot); Set(home, "activePack", pack);
+            await (Task)Invoke(home, "ActivateImage", snapshot.Library.Stickers.Single(image => image.Id == quiet))!;
+            Require(Get(home, "focusedId") is Guid focus && focus == quiet && soundJs.Calls == 0, "A silent pack tap must pick the sticker without touching audio");
+            await (Task)Invoke(home, "ActivateImage", snapshot.Library.Stickers.Single(image => image.Id == loud))!;
+            Require(Get(home, "focusedId") is Guid loudFocus && loudFocus == loud && soundJs.Calls > 0 && player.PlayingId is null &&
+                Get(home, "notice") is "This sound could not be played." && Get(home, "editing") is null, "A pack tap with sound must pick it, try to play once and report a failure");
+            Console.WriteLine("PASS a pack tap picks silent stickers without audio and plays stickers with sound");
+            return 8;
         }
         finally { Directory.Delete(root, true); }
     }
@@ -61,6 +77,19 @@ internal static class HomeSelectionChecks
         else target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
     }
     private static object? Invoke(object target, string name, params object[] args) => target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, args);
+    private sealed class FixtureNavigation : Microsoft.AspNetCore.Components.NavigationManager
+    {
+        public FixtureNavigation() => Initialize("http://localhost/", "http://localhost/packs");
+        protected override void NavigateToCore(string uri, bool forceLoad) { }
+    }
+    /// <summary>A page without audio: every script call fails the way a browser without Web Audio would.</summary>
+    private sealed class AudioJs : IJSRuntime
+    {
+        public int Calls;
+        public ValueTask<T> InvokeAsync<T>(string name, object?[]? args) => InvokeAsync<T>(name, default, args);
+        public ValueTask<T> InvokeAsync<T>(string name, CancellationToken token, object?[]? args)
+        { Calls++; throw new JSException("No audio in this check: " + name); }
+    }
     private sealed class RejectJs : IJSRuntime
     {
         public int Calls;

@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject StickerApp.Shared.Services.StickerPreparationService Preparation
 @inject LibraryStore Store
+@inject StickerApp.Shared.Services.Media.StickerSoundPlayer SoundPlayer
 @* The sticker details sheet (StickerInfo) and, when preparation failed, the problem sheet (StickerProblem). *@
 <BottomSheet Open="true" Title="@(State?.Error is not null ? L.Format("{0} needs a fix", Image.Name) : Image.Name)" CloseLabel="Close sticker details" Class="sticker-info-dialog" OnClose="Close">
     @if (State?.Error is { } error)
@@ -22,20 +23,27 @@
     else
     {
         <div class="sticker-info-top">
-            <StickerTile><LibraryThumbnail Image="Image" Alt="@Image.Name" /></StickerTile>
+            <StickerTile HasSound="Image.HasSound" Playing="SoundPlayer.IsPlaying(Image.Id)" SoundLabel="@L["Has sound"]"><LibraryThumbnail Image="Image" Alt="@Image.Name" /></StickerTile>
             <div class="sticker-info-actions">
+                @if (Image.HasSound)
+                {
+                    var playing = SoundPlayer.IsPlaying(Image.Id);
+                    <button class="button sound-button" type="button" aria-pressed="@(playing ? "true" : "false")" @onclick="ToggleSound"><Icon Name="@(playing ? "stop" : "play")" />@L[playing ? "Stop" : "Play"]</button>
+                }
                 <button class="button" type="button" @onclick="() => OnEdit.InvokeAsync()" aria-label="@L.Format("Edit {0}", Image.Name)" disabled="@(State?.Working == true || (State?.Cancelled != true && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)))">@L["Edit image"]</button>
                 <button class="button" type="button" aria-pressed="@(Image.Favorite ? "true" : "false")" @onclick="ToggleFavorite" disabled="@busy">@L[Image.Favorite ? "Favourite ★" : "Favourite"]</button>
                 <button class="button" type="button" @onclick="() => OnAddToPack.InvokeAsync()" disabled="@busy">@L["Add to pack"]</button>
             </div>
         </div>
         <p class="helper" role="status">@L.Message(StatusText)</p>
+        @if (soundError is not null) { <p class="helper error" role="alert">@L[soundError]</p> }
         @if (State?.Cancelled == true)
         {
             <button class="button" type="button" @onclick="() => Preparation.Retry(Image.Id)">@L["Resume processing"]</button>
         }
     }
     <dl class="row-list sticker-detail-list">
+        <div class="row-item"><dt>@L["Sound"]</dt><dd>@(Image.HasSound ? L.Format("{0}, {1}", Image.SoundName ?? L["Sound"], string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Image.SoundDurationMs / 1000d:0.#} s")) : L["No sound yet"])</dd></div>
         @if (Image.Animated && Image.DurationMs > 0)
         {
             <div class="row-item"><dt>@L["Animation"]</dt><dd>@string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Image.DurationMs / 1000d:0.#} s")</dd></div>
@@ -83,7 +91,15 @@
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private bool busy, disposed;
-    protected override void OnInitialized() => Preparation.Changed += PreparationChanged;
+    private string? soundError;
+    protected override void OnInitialized() { Preparation.Changed += PreparationChanged; SoundPlayer.Changed += SoundChanged; }
+    private void SoundChanged() { if (!disposed) _ = InvokeAsync(() => { if (!disposed) StateHasChanged(); }); }
+    private async Task ToggleSound()
+    {
+        soundError = null;
+        try { await SoundPlayer.ToggleAsync(Image); }
+        catch (InvalidOperationException) { soundError = "This sound could not be played."; }
+    }
     private void PreparationChanged(bool mediaChanged) { if (!disposed) _ = InvokeAsync(() => { if (!disposed) StateHasChanged(); }); }
     private StickerApp.Shared.Services.StickerPreparationService.Status? State => Preparation.GetStatus(Image);
     private string StatusText => !StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)
@@ -105,5 +121,7 @@
     {
         disposed = true;
         Preparation.Changed -= PreparationChanged;
+        SoundPlayer.Changed -= SoundChanged;
+        if (SoundPlayer.IsPlaying(Image.Id)) _ = SoundPlayer.StopAsync();
     }
 }

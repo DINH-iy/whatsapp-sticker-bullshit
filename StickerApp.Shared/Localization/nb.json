@@ -2094,5 +2094,22 @@
   "Share": "Del",
   "Share pack link": "Del pakkelenken",
   "The link keeps this version. If you change the pack, make a new link.": "Lenken beholder denne versjonen. Endrer du pakken, lag en ny lenke.",
-  "Sharing isn’t available here, so the link was copied.": "Deling er ikke tilgjengelig her, så lenken ble kopiert."
+  "Sharing isn’t available here, so the link was copied.": "Deling er ikke tilgjengelig her, så lenken ble kopiert.",
+  "This sound could not be played.": "Lyden kunne ikke spilles av.",
+  "All {0}": "Alle {0}",
+  "With sound {0}": "Med lyd {0}",
+  "Silent {0}": "Uten lyd {0}",
+  "Playing {0} of {1}": "Spiller {0} av {1}",
+  "{0}, tap to play": "{0}, trykk for å spille",
+  "{0}, stop sound": "{0}, stopp lyden",
+  "{0}, play sound": "{0}, spill av lyden",
+  "Has sound": "Har lyd",
+  "No sound yet": "Ingen lyd ennå",
+  "Show stickers": "Vis klistremerker",
+  "Any": "Alle",
+  "With sound": "Med lyd",
+  "Silent": "Uten lyd",
+  "Stop": "Stopp",
+  "{0}, {1}": "{0}, {1}",
+  "Sounds": "Lyder"
 }

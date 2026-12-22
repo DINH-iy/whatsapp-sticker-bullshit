@@ -2094,5 +2094,22 @@
   "Share": "Teilen",
   "Share pack link": "Paketlink teilen",
   "The link keeps this version. If you change the pack, make a new link.": "Der Link behält diese Version. Wenn du das Paket änderst, erstelle einen neuen Link.",
-  "Sharing isn’t available here, so the link was copied.": "Teilen ist hier nicht möglich, daher wurde der Link kopiert."
+  "Sharing isn’t available here, so the link was copied.": "Teilen ist hier nicht möglich, daher wurde der Link kopiert.",
+  "This sound could not be played.": "Dieser Ton konnte nicht abgespielt werden.",
+  "All {0}": "Alle {0}",
+  "With sound {0}": "Mit Ton {0}",
+  "Silent {0}": "Ohne Ton {0}",
+  "Playing {0} of {1}": "Spielt {0} von {1}",
+  "{0}, tap to play": "{0}, zum Abspielen tippen",
+  "{0}, stop sound": "{0}, Ton stoppen",
+  "{0}, play sound": "{0}, Ton abspielen",
+  "Has sound": "Hat Ton",
+  "No sound yet": "Noch kein Ton",
+  "Show stickers": "Sticker anzeigen",
+  "Any": "Alle",
+  "With sound": "Mit Ton",
+  "Silent": "Ohne Ton",
+  "Stop": "Stopp",
+  "{0}, {1}": "{0}, {1}",
+  "Sounds": "Töne"
 }

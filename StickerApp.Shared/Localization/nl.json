@@ -2094,5 +2094,22 @@
   "Share": "Delen",
   "Share pack link": "Pakketlink delen",
   "The link keeps this version. If you change the pack, make a new link.": "De link houdt deze versie. Verander je het pakket, maak dan een nieuwe link.",
-  "Sharing isn’t available here, so the link was copied.": "Delen kan hier niet, dus de link is gekopieerd."
+  "Sharing isn’t available here, so the link was copied.": "Delen kan hier niet, dus de link is gekopieerd.",
+  "This sound could not be played.": "Dit geluid kon niet worden afgespeeld.",
+  "All {0}": "Alle {0}",
+  "With sound {0}": "Met geluid {0}",
+  "Silent {0}": "Stil {0}",
+  "Playing {0} of {1}": "Speelt {0} van {1}",
+  "{0}, tap to play": "{0}, tik om af te spelen",
+  "{0}, stop sound": "{0}, geluid stoppen",
+  "{0}, play sound": "{0}, geluid afspelen",
+  "Has sound": "Heeft geluid",
+  "No sound yet": "Nog geen geluid",
+  "Show stickers": "Stickers tonen",
+  "Any": "Alle",
+  "With sound": "Met geluid",
+  "Silent": "Stil",
+  "Stop": "Stoppen",
+  "{0}, {1}": "{0}, {1}",
+  "Sounds": "Geluiden"
 }

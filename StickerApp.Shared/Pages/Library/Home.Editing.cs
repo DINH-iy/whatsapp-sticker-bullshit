@@ -11,6 +11,7 @@ public partial class Home
     private bool editorToolActive;
     protected override async Task OnAfterRenderInteropAsync(bool firstRender)
     {
+        await PrepareSoundAsync();
         if (editing is null || IsDisposed) return;
         editDialogHelper ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/dialog.js");
         if (IsDisposed || editing is null) return;

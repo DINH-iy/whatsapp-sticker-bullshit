@@ -390,3 +390,18 @@ button.pack-fix-item { cursor: pointer; }
 .share-link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .share-link-actions .button { min-height: 48px; }
 .folder-dialog.bottom-sheet .share-link-button.button { background: var(--mint); color: #151719; }
+
+/* Sticker sounds: playing status in the pack bar, the details play button and the playing tile. */
+.pack-focus-text .pack-sound-status { display: flex; align-items: center; gap: 8px; }
+.sound-pips { display: inline-flex; gap: 3px; flex: none; }
+.sound-pips i { width: 16px; height: 6px; border-radius: 3px; background: var(--line); }
+.sound-pips i.is-on { background: var(--sound); }
+.simple-app .sticker-caption .sticker-sound-duration { color: var(--muted); }
+.sound-button svg { margin-inline-end: 6px; }
+.simple-app .sticker-info-actions .sound-button[aria-pressed="true"] { background: var(--sound); color: var(--on-sound); }
+@keyframes sticker-jolt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) scale(1.04); } 75% { transform: rotate(5deg) scale(1.04); } }
+@media (prefers-reduced-motion: no-preference) {
+    .sticker-tile.is-playing { animation: sticker-jolt .32s ease-in-out infinite; }
+}
+/* The selection ring and the playing jolt reach past the tile; only a blurred NSFW preview needs clipping. */
+.simple-app .sticker-card .spoiler-preview:not(.spoiler-hidden), .simple-app .sticker-card .spoiler-preview:not(.spoiler-hidden) .spoiler-preview-content { overflow: visible; }

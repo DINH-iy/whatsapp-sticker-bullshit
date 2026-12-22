@@ -11,7 +11,7 @@ public partial class Home
     {
         if (busy) return Task.CompletedTask;
         if (selectionMode) Toggle(image.Id);
-        else if (CurrentPack is not null) focusedId = focusedId == image.Id ? null : image.Id;
+        else if (CurrentPack is not null) return ActivatePackImage(image);
         else infoImageId = image.Id;
         return Task.CompletedTask;
     }

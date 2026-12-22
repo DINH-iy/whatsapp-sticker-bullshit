@@ -20,9 +20,10 @@ public partial class MainPage
     private static void PassMicrophone(BlazorWebViewInitializedEventArgs args)
     {
 #if ANDROID
-        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
         var webView = args.WebView;
+        // Sticker sounds start after the tap has gone through .NET, so they must not need a fresh tap.
         webView.Settings.MediaPlaybackRequiresUserGesture = false;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
         if (webView.WebChromeClient is { } inner) webView.SetWebChromeClient(new MicrophoneChromeClient(inner));
 #elif IOS
         var webView = args.WebView;

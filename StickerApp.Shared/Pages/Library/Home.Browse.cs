@@ -31,7 +31,7 @@ public partial class Home
     };
 
     private static readonly (string Value, string Label)[] TypeChips =
-        [("all", "All"), ("still", "Still"), ("animated", "Animated")];
+        [("all", "All"), ("still", "Still"), ("animated", "Animated"), ("sound", "Sound")];
 
     private (string Value, string Label)[] SortOptions =>
     [
@@ -64,6 +64,7 @@ public partial class Home
                 yield return new("membership", "In a pack", [("all", "All"), ("packed", "In a pack"), ("unpacked", "Not in a pack")], () => membershipFilter, value => membershipFilter = value);
             else
                 yield return new("type", "Type", TypeChips, () => typeFilter, value => typeFilter = value);
+            yield return new("sound", "Sound", [("all", "Any"), ("sound", "With sound"), ("silent", "Silent")], () => soundFilter, value => soundFilter = value);
             yield return new("editing", "Editing", [("all", "All"), ("flat", "Flat"), ("layered", "Has layers"), ("grouped", "Has groups"), ("text", "Has text")], () => editingFilter, value => editingFilter = value);
             yield return new("favorites", "Favourites", [("all", "All"), ("yes", "Favourites"), ("no", "Not favourites")], () => favoritesFilter, value => favoritesFilter = value);
             yield return new("nsfw", "NSFW", [("all", "All"), ("nsfw", "NSFW"), ("safe", "Not NSFW")], () => spoilerFilter, value => spoilerFilter = value);
@@ -71,7 +72,7 @@ public partial class Home
     }
 
     private string TileLabel(Sticker image) =>
-        CurrentPack is null && !selectionMode ? L.Format("Details for {0}", image.Name) : image.Name;
+        CurrentPack is null && !selectionMode ? L.Format("Details for {0}", image.Name) : selectionMode ? image.Name : PackTileLabel(image);
 
     private static string Seconds(int milliseconds) =>
         string.Create(CultureInfo.InvariantCulture, $"{milliseconds / 1000.0:0.#} s");
