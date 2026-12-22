@@ -31,6 +31,8 @@ builder.Services.AddSingleton(new LibraryStore(Path.Combine(builder.Environment.
 builder.Services.AddSingleton<IWhatsAppExporter, BrowserWhatsAppExporter>();
 builder.Services.AddSingleton<IBulkImageImporter, BrowserBulkImageImporter>();
 builder.Services.AddScoped<IPackFileSaver, BrowserPackFileSaver>();
+builder.Services.AddScoped<ISoundStickerExporter, BrowserSoundStickerExporter>();
+builder.Services.AddScoped<IMicrophoneAccess, BrowserMicrophoneAccess>();
 builder.Services.AddScoped<PackSharingService>();
         builder.Services.AddScoped<StickerApp.Shared.Services.AppLanguage>();
 builder.Services.AddScoped<ConnectionState>();

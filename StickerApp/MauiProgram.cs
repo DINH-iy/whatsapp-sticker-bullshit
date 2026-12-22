@@ -47,12 +47,15 @@ public static class MauiProgram
 #if ANDROID
         builder.Services.AddSingleton<IBulkImageImporter, AndroidBulkImageImporter>();
         builder.Services.AddSingleton<IWhatsAppExporter, AndroidWhatsAppExporter>();
+        builder.Services.AddSingleton<ISoundStickerExporter, AndroidSoundStickerExporter>();
 #elif IOS
         builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<MainPage, ThemedPageHandler>());
         builder.Services.AddSingleton<INativeAppearance, IosNativeAppearance>();
         builder.Services.AddSingleton<IBulkImageImporter, IosBulkImageImporter>();
         builder.Services.AddSingleton<IWhatsAppExporter, IosWhatsAppExporter>();
+        builder.Services.AddSingleton<ISoundStickerExporter, IosSoundStickerExporter>();
 #endif
+        builder.Services.AddSingleton<IMicrophoneAccess, NativeMicrophoneAccess>();
 #if ANDROID || IOS
         builder.Services.AddSingleton<ITapFeedback, NativeTapFeedback>();
 #endif

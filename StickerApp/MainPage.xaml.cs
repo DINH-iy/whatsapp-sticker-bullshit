@@ -8,8 +8,16 @@ public partial class MainPage : ContentPage
 #if IOS
         BackgroundColor = Color.FromArgb(Preferences.Default.Get("native.background", "#eef2f0"));
         blazorWebView.BlazorWebViewInitialized += (_, args) => EnableBackGesture(args.WebView);
+        // Sound previews play inside the page instead of opening the full-screen player.
+        blazorWebView.BlazorWebViewInitializing += (_, args) => args.Configuration.AllowsInlineMediaPlayback = true;
 #endif
 #if ANDROID || IOS
+        blazorWebView.BlazorWebViewInitialized += (_, args) => PassMicrophone(args);
+#if DEBUG
+        // Sound video spike on a simulator: SIMCTL_CHILD_STIK_SOUND_SPIKE=1 runs the developer test by itself.
+        if (Environment.GetEnvironmentVariable("STIK_SOUND_SPIKE") == "1")
+            blazorWebView.StartPath = "/settings?tab=developer&soundspike=auto#sound-video-test";
+#endif
         // Keep the WebView inside system bars, cutouts, and the software keyboard.
         SafeAreaEdges = Microsoft.Maui.SafeAreaEdges.All;
 #endif

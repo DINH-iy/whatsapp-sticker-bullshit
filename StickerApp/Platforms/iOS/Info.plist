@@ -54,6 +54,10 @@
     <array><string>whatsapp</string></array>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Choose images and GIFs to add to your sticker library.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save sticker videos with sound, so you can finish them in WhatsApp.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Record a short sound for a sticker.</string>
     <key>NSCameraUsageDescription</key>
     <string>Take a photo to add to your sticker library.</string>
     <key>UIApplicationSceneManifest</key>
