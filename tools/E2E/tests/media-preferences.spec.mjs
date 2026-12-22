@@ -15,6 +15,8 @@ test('GIF limit and quality persist with visible performance warnings', async ({
     await expect(page.getByText(/Higher limits allow larger GIF files/)).toBeVisible();
     await limit.fill('50'); await limit.press('Tab');
     await page.getByRole('combobox', { name: 'Sticker quality', exact: true }).selectOption('0.55');
+    // The choice is saved after the change event; reloading earlier would race the save.
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('stickers.mediaSettings') ?? '{}').quality)).toBe(.55);
     await page.reload(); await editing.click();
     await expect(limit).toHaveValue('50');
     await expect(page.getByRole('combobox', { name: 'Sticker quality', exact: true })).toHaveValue('0.55');
