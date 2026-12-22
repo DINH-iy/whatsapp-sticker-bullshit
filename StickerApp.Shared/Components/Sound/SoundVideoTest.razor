@@ -1,0 +1,299 @@
+@* Temporary developer panel for the phase 2 spike: one sticker + one sound -> MP4, and a WhatsApp pack sound. *@
+@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
+@using System.Diagnostics
+@using System.Globalization
+@using System.Text.Json
+@using StickerApp.Shared.Services
+@inject IJSRuntime JS
+@inject LibraryStore Store
+@inject ISoundStickerExporter Exporter
+@inject IMicrophoneAccess Microphone
+@inject IFormFactor FormFactor
+@inject NavigationManager Navigation
+@inject AppLog Log
+
+<section class="settings-card" id="sound-video-test" aria-labelledby="sound-video-test-title">
+    <h2 id="sound-video-test-title">@L["Sound video test"]</h2>
+    <p class="helper">@L["Makes a short video of one sticker with sound, to finish in WhatsApp's own sticker maker. For testing only."]</p>
+
+    <label for="sound-test-sticker">@L["Sticker"]</label>
+    <select id="sound-test-sticker" class="folder-input" @bind="stickerChoice" disabled="@working">
+        <optgroup label="@L["Stickers in the app"]">
+            @foreach (var starter in starters) { <option value="@("starter:" + starter.Id)">@starter.Name</option> }
+        </optgroup>
+        @if (library.Count > 0)
+        {
+            <optgroup label="@L["Your library"]">
+                @foreach (var sticker in library) { <option value="@("library:" + sticker.Id)">@(string.IsNullOrWhiteSpace(sticker.Name) ? sticker.FileName : sticker.Name)</option> }
+            </optgroup>
+        }
+    </select>
+
+    <label for="sound-test-sound">@L["Sound"]</label>
+    <select id="sound-test-sound" class="folder-input" @bind="soundChoice" disabled="@working">
+        @foreach (var sound in sounds) { <option value="@("bundled:" + sound.File)">@sound.Name (@sound.Seconds.ToString("0.0") s)</option> }
+        @if (recorded) { <option value="recording">@L["Your recording"]</option> }
+        @if (soundFile is not null) { <option value="file">@soundFileName</option> }
+    </select>
+    <div class="settings-actions">
+        <button class="button" type="button" @onclick="Record" disabled="@working">@L[recording ? "Recording…" : "Record 2 seconds"]</button>
+        <label class="button" for="sound-test-file">@L["Choose a sound file"]</label>
+        <InputFile id="sound-test-file" class="visually-hidden" accept="audio/*" OnChange="PickSound" disabled="@working" />
+    </div>
+
+    <fieldset class="sound-test-backgrounds">
+        <legend>@L["Background"]</legend>
+        @foreach (var (value, label) in Backgrounds)
+        {
+            <label class="toggle-row"><input type="radio" name="sound-test-background" value="@value" checked="@(background == value)" @onchange="() => background = value" />@L[label]</label>
+        }
+        <label class="toggle-row"><input type="radio" name="sound-test-background" value="custom" checked="@(background == "custom")" @onchange='() => background = "custom"' />@L["Custom colour"]
+            <input type="color" @bind="customColor" aria-label="@L["Custom colour"]" /></label>
+    </fieldset>
+
+    <div class="settings-actions">
+        <button class="button primary" type="button" @onclick="MakeVideo" disabled="@working">@L[working ? "Working…" : "Make video"]</button>
+        @if (video is not null && Exporter.Destination != SoundVideoDestination.None)
+        {
+            <button class="button" type="button" @onclick="SaveVideo" disabled="@working">@L[Exporter.Destination == SoundVideoDestination.Photos ? "Save to Photos" : "Download video"]</button>
+        }
+        @if (Exporter.CanEncodePackSounds)
+        {
+            <button class="button" type="button" @onclick="MakePackSound" disabled="@working">@L["Make pack sound"]</button>
+        }
+    </div>
+    @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+    @if (notice is not null) { <p class="settings-success" role="status">@L.Message(notice)</p> }
+    @if (blocked && Microphone.CanOpenSettings)
+    {
+        <button class="button" type="button" @onclick="Microphone.OpenSettings">@L["Open Settings"]</button>
+    }
+    <video @ref="player" class="sound-test-video" controls playsinline hidden="@(video is null)" aria-label="@L["Video preview"]"></video>
+    <pre lang="en" class="diagnostic-log" aria-label="@L["Technical details"]">@details</pre>
+</section>
+
+@code {
+    private static readonly (string Value, string Label)[] Backgrounds = [("#ffffff", "White"), ("#71d9ad", "Mint"), ("#151719", "Black")];
+    private const string StarterRoot = "_content/StickerApp.Shared/starter/";
+    private const string SoundRoot = "_content/StickerApp.Shared/sounds/";
+
+    private sealed record StarterSticker(string Id, string Name, string Category);
+    private sealed record BundledSound(string Id, string Name, string Category, double Seconds, string File);
+
+    private IJSObjectReference? module;
+    private ElementReference player;
+    private List<StarterSticker> starters = [];
+    private List<BundledSound> sounds = [];
+    private List<Sticker> library = [];
+    private string stickerChoice = "", soundChoice = "", background = "#ffffff", customColor = "#ffd65c";
+    private string? soundFile, soundFileName, error, notice, details;
+    private bool working, recording, recorded, blocked;
+    private byte[]? video;
+    private SoundVideoRequest? lastRequest;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var all = (await Store.ReadAsync()).Stickers;
+        library = all.Where(sticker => !string.IsNullOrEmpty(sticker.FileName)).Take(40).ToList();
+    }
+
+    protected override async Task OnAfterRenderInteropAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/media/sound/sound-video.js");
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        starters = JsonSerializer.Deserialize<List<StarterSticker>>(await module.InvokeAsync<string>("text", StarterRoot + "stickers.json"), options) ?? [];
+        sounds = JsonSerializer.Deserialize<List<BundledSound>>(await module.InvokeAsync<string>("text", SoundRoot + "sounds.json"), options) ?? [];
+        stickerChoice = starters.Count > 0 ? "starter:" + starters[0].Id : library.Count > 0 ? "library:" + library[0].Id : "";
+        soundChoice = sounds.Count > 0 ? "bundled:" + sounds[0].File : "";
+        var probe = await module.InvokeAsync<JsonElement>("probe");
+        details = $"Encoder: {Exporter.EncoderName}\nDestination: {Exporter.Destination}\nPack sounds: {Exporter.CanEncodePackSounds}\nWebView: {probe}";
+        StateHasChanged();
+        if (FormFactor.GetFormFactor() != "Web" && Navigation.Uri.Contains("soundspike=auto", StringComparison.Ordinal)) await RunAutomaticTest();
+    }
+
+    private string BackgroundColor => background == "custom" ? customColor : background;
+
+    private async Task<string> StickerDataUrl(string choice)
+    {
+        if (choice.StartsWith("library:", StringComparison.Ordinal) && Guid.TryParse(choice[8..], out var id) && library.FirstOrDefault(sticker => sticker.Id == id) is { } sticker)
+        {
+            var bytes = await File.ReadAllBytesAsync(Store.MediaPath(sticker.FileName));
+            return $"data:{(string.IsNullOrEmpty(sticker.MimeType) ? "image/webp" : sticker.MimeType)};base64,{Convert.ToBase64String(bytes)}";
+        }
+        var starter = starters.FirstOrDefault(item => "starter:" + item.Id == choice) ?? throw new InvalidOperationException("Choose a sticker.");
+        return await module!.InvokeAsync<string>("dataUrl", StarterRoot + starter.Id + ".webp");
+    }
+
+    private object SoundSource(string choice) => choice switch
+    {
+        "recording" => new { recording = true },
+        "file" => new { dataUrl = soundFile },
+        _ when choice.StartsWith("bundled:", StringComparison.Ordinal) => new { url = SoundRoot + choice[8..] },
+        _ => throw new InvalidOperationException("Choose a sound."),
+    };
+
+    private async Task<SoundVideoRequest> Prepare(string stickerChoice, string soundChoice, string color, string fileName)
+    {
+        var bundle = await module!.InvokeAsync<byte[]>("prepare", await StickerDataUrl(stickerChoice), SoundSource(soundChoice), color);
+        return SoundVideoBundle.Read(bundle, fileName);
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        if (working || module is null) return;
+        working = true; error = notice = null; blocked = false;
+        StateHasChanged();
+        try { await action(); }
+        catch (Exception exception) when (exception is not OperationCanceledException || !IsDisposed)
+        {
+            var reference = Log.Error("Sound video test", exception);
+            error = $"{exception.Message} Reference: {reference}.";
+        }
+        finally { working = false; if (!IsDisposed) StateHasChanged(); }
+    }
+
+    private Task MakeVideo() => Run(async () =>
+    {
+        var clock = Stopwatch.StartNew();
+        var request = await Prepare(stickerChoice, soundChoice, BackgroundColor, $"Stik-er-in-{DateTime.Now:yyyyMMdd-HHmmss}.mp4");
+        var prepared = clock.ElapsedMilliseconds;
+        clock.Restart();
+        video = await Exporter.CreateVideoAsync(request);
+        var encoded = clock.ElapsedMilliseconds;
+        lastRequest = request;
+        details = Describe(request, video, prepared, encoded);
+        using var stream = new DotNetStreamReference(new MemoryStream(video));
+        await module!.InvokeVoidAsync("preview", player, stream);
+        notice = "Video ready.";
+    });
+
+    private Task SaveVideo() => Run(async () =>
+    {
+        if (video is null || lastRequest is null) return;
+        var result = await Exporter.SaveVideoAsync(video, lastRequest.FileName);
+        (notice, error, blocked) = result switch
+        {
+            DeviceAccess.Granted => (Exporter.Destination == SoundVideoDestination.Photos ? "Saved to Photos." : "Video prepared. Check your downloads.", null, false),
+            DeviceAccess.Blocked => (null, "Stik-er-in may not save to Photos. Allow it in Settings.", true),
+            _ => ((string?)null, "The video was not saved.", false),
+        };
+    });
+
+    private Task MakePackSound() => Run(async () =>
+    {
+        var request = lastRequest ?? await Prepare(stickerChoice, soundChoice, BackgroundColor, "sound.mp4");
+        var clock = Stopwatch.StartNew();
+        var sound = await Exporter.EncodePackSoundAsync(request.Samples, request.SampleRate);
+        details = DescribePackSound(sound, clock.ElapsedMilliseconds);
+        notice = "Pack sound ready.";
+    });
+
+    private Task Record() => Run(async () =>
+    {
+        var access = await Microphone.RequestAsync();
+        if (access != DeviceAccess.Granted)
+        {
+            blocked = access == DeviceAccess.Blocked;
+            error = access switch
+            {
+                DeviceAccess.Blocked => "Stik-er-in may not use the microphone. Allow it in Settings.",
+                DeviceAccess.Unavailable => "Recording is not available on this device.",
+                _ => "Recording needs the microphone.",
+            };
+            return;
+        }
+        recording = true; StateHasChanged();
+        try
+        {
+            var result = await module!.InvokeAsync<string>("recordMicrophone", 2000);
+            if (result == "granted") { recorded = true; soundChoice = "recording"; notice = "Recording ready."; }
+            else error = result == "denied" ? "Recording needs the microphone." : "Recording is not available on this device.";
+        }
+        finally { recording = false; }
+    });
+
+    private async Task PickSound(InputFileChangeEventArgs args)
+    {
+        await Run(async () =>
+        {
+            const long limit = 10 * 1024 * 1024;
+            await using var stream = args.File.OpenReadStream(limit);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            var type = string.IsNullOrEmpty(args.File.ContentType) ? "audio/mpeg" : args.File.ContentType;
+            soundFile = $"data:{type};base64,{Convert.ToBase64String(buffer.ToArray())}";
+            soundFileName = args.File.Name;
+            soundChoice = "file";
+        });
+    }
+
+    private static string Describe(SoundVideoRequest request, byte[] mp4, long preparedMs, long encodedMs)
+    {
+        var info = Mp4Inspector.Inspect(mp4);
+        return string.Create(CultureInfo.InvariantCulture, $"""
+            Video: {mp4.Length / 1024.0:0.0} KB, {info.DurationSeconds:0.000} s, brand {info.MajorBrand}, edit list {info.HasEditList}, fragmented {info.Fragmented}
+            Video track: {info.Video?.Codec} {info.Video?.Width}x{info.Video?.Height}, {info.Video?.Samples} frames, {info.Video?.DurationSeconds:0.000} s
+            Audio track: {info.Audio?.Codec} {info.Audio?.SampleRate} Hz x{info.Audio?.Channels}, {info.Audio?.DurationSeconds:0.000} s
+            Input: {request.Frames.Count} frame(s), animation {request.AnimationMs} ms, sound {request.SoundMs} ms, video {request.DurationMs} ms
+            Timing: prepare {preparedMs} ms, encode {encodedMs} ms
+            """);
+    }
+
+    private static string DescribePackSound(PackSoundFile sound, long encodedMs)
+    {
+        var text = string.Create(CultureInfo.InvariantCulture, $"Pack sound: {sound.Extension}, {sound.Bytes.Length / 1024.0:0.0} KB (limit {SoundRules.MaxPackSoundBytes / 1024} KB), {sound.Encoder}, {encodedMs} ms");
+        if (sound.Extension == ".m4a")
+        {
+            var info = Mp4Inspector.Inspect(sound.Bytes);
+            text += string.Create(CultureInfo.InvariantCulture, $"\nM4A: {info.Audio?.Codec} {info.Audio?.SampleRate} Hz x{info.Audio?.Channels}, {info.DurationSeconds:0.000} s, edit list {info.HasEditList}");
+        }
+        return text;
+    }
+
+    /// <summary>Simulator check: SIMCTL_CHILD_STIK_SOUND_SPIKE=1 opens /settings?soundspike=auto; results go to the temp folder.</summary>
+    private async Task RunAutomaticTest()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "sound-spike");
+        Directory.CreateDirectory(folder);
+        var report = new List<object>();
+        async Task Case(string name, Func<Task<SoundVideoRequest>> make)
+        {
+            try
+            {
+                var clock = Stopwatch.StartNew();
+                var request = await make();
+                var prepared = clock.ElapsedMilliseconds; clock.Restart();
+                var mp4 = await Exporter.CreateVideoAsync(request);
+                var encoded = clock.ElapsedMilliseconds; clock.Restart();
+                await File.WriteAllBytesAsync(Path.Combine(folder, name + ".mp4"), mp4);
+                var sound = await Exporter.EncodePackSoundAsync(request.Samples, request.SampleRate);
+                var soundMs = clock.ElapsedMilliseconds;
+                await File.WriteAllBytesAsync(Path.Combine(folder, name + "-pack" + sound.Extension), sound.Bytes);
+                report.Add(new { name, ok = true, preparedMs = prepared, encodedMs = encoded, packSoundMs = soundMs, details = Describe(request, mp4, prepared, encoded), packSound = DescribePackSound(sound, soundMs) });
+            }
+            catch (Exception exception) { report.Add(new { name, ok = false, error = exception.ToString() }); }
+        }
+        var first = starters.FirstOrDefault()?.Id ?? "";
+        var second = starters.Skip(1).FirstOrDefault()?.Id ?? first;
+        await Case("still-white", () => Prepare("starter:" + first, "bundled:" + (sounds.FirstOrDefault()?.File ?? ""), "#ffffff", "still-white.mp4"));
+        await Case("animated-mint", async () =>
+        {
+            // Two stickers alternating every 250 ms (2 s loop) under a longer sound, to check looping.
+            var a = await Prepare("starter:" + first, "bundled:" + (sounds.OrderByDescending(sound => sound.Seconds).First().File), "#71d9ad", "a.mp4");
+            var b = await Prepare("starter:" + second, "bundled:" + sounds[0].File, "#71d9ad", "b.mp4");
+            var frames = Enumerable.Range(0, 8).Select(index => new SoundVideoFrame((index % 2 == 0 ? a : b).Frames[0].Png, 250)).ToList();
+            return new SoundVideoRequest { Frames = frames, Samples = a.Samples, SampleRate = a.SampleRate, FileName = "animated-mint.mp4" };
+        });
+        await File.WriteAllTextAsync(Path.Combine(folder, "report.json"), JsonSerializer.Serialize(new { encoder = Exporter.EncoderName, cases = report }, new JsonSerializerOptions { WriteIndented = true }));
+        details = $"Automatic test finished: {folder}";
+        StateHasChanged();
+    }
+
+    protected override async ValueTask DisposeInteropAsync()
+    {
+        if (module is null) return;
+        try { await module.InvokeVoidAsync("release", player); } catch (JSDisconnectedException) { }
+        await module.DisposeAsync();
+    }
+}

@@ -447,3 +447,10 @@ input[type="radio"] { accent-color: var(--accent); }
     .toggle-row input[type="checkbox"], .toggle-row input[type="checkbox"]::after,
     input[type="checkbox"].switch, input[type="checkbox"].switch::after { transition: none; }
 }
+
+/* Developer sound video test (phase 2 spike) */
+.sound-test-backgrounds { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 4px; }
+.sound-test-backgrounds legend { font-weight: 600; margin-bottom: 4px; }
+.sound-test-backgrounds input[type=color] { inline-size: 44px; block-size: 32px; margin-inline-start: auto; border: 0; background: none; }
+.sound-test-video { display: block; inline-size: min(100%, 256px); aspect-ratio: 1; margin: 12px 0; border-radius: var(--radius-control); background: var(--checker, #000); }
+.sound-test-video[hidden] { display: none; }
