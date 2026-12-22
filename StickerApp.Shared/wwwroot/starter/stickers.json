@@ -1,0 +1,422 @@
+[
+ {
+  "id": "laughing",
+  "name": "Laughing",
+  "category": "Moods",
+  "description": "Crying with laughter"
+ },
+ {
+  "id": "in-love",
+  "name": "In love",
+  "category": "Moods",
+  "description": "Smiley with heart eyes"
+ },
+ {
+  "id": "asleep",
+  "name": "Asleep",
+  "category": "Moods",
+  "description": "Sleeping smiley"
+ },
+ {
+  "id": "shocked",
+  "name": "Shocked",
+  "category": "Moods",
+  "description": "Shocked smiley"
+ },
+ {
+  "id": "furious",
+  "name": "Furious",
+  "category": "Moods",
+  "description": "Furious smiley"
+ },
+ {
+  "id": "cool",
+  "name": "Cool",
+  "category": "Moods",
+  "description": "Smiley with sunglasses"
+ },
+ {
+  "id": "bawling",
+  "name": "Bawling",
+  "category": "Moods",
+  "description": "Bawling smiley"
+ },
+ {
+  "id": "party",
+  "name": "Party",
+  "category": "Moods",
+  "description": "Partying smiley"
+ },
+ {
+  "id": "oliebol",
+  "name": "Oliebol",
+  "category": "Holidays",
+  "description": "Oliebol with powdered sugar"
+ },
+ {
+  "id": "bauble",
+  "name": "Bauble",
+  "category": "Holidays",
+  "description": "Dizzy Christmas bauble"
+ },
+ {
+  "id": "christmas-tree",
+  "name": "Christmas tree",
+  "category": "Holidays",
+  "description": "Proud Christmas tree"
+ },
+ {
+  "id": "snowman",
+  "name": "Snowman",
+  "category": "Holidays",
+  "description": "Snowman who is melting a little"
+ },
+ {
+  "id": "bubbly",
+  "name": "Bubbly",
+  "category": "Holidays",
+  "description": "Cheerful glass of bubbly"
+ },
+ {
+  "id": "firework",
+  "name": "Firework",
+  "category": "Holidays",
+  "description": "Impatient firework rocket"
+ },
+ {
+  "id": "present",
+  "name": "Present",
+  "category": "Holidays",
+  "description": "Present that can’t wait"
+ },
+ {
+  "id": "cake",
+  "name": "Cake",
+  "category": "Holidays",
+  "description": "Birthday cake"
+ },
+ {
+  "id": "goose",
+  "name": "Goose",
+  "category": "Animals",
+  "description": "Shouting goose"
+ },
+ {
+  "id": "cat",
+  "name": "Cat",
+  "category": "Animals",
+  "description": "Loafing cat"
+ },
+ {
+  "id": "frog",
+  "name": "Frog",
+  "category": "Animals",
+  "description": "Frog with its tongue out"
+ },
+ {
+  "id": "pigeon",
+  "name": "Pigeon",
+  "category": "Animals",
+  "description": "Staring pigeon"
+ },
+ {
+  "id": "capybara",
+  "name": "Capybara",
+  "category": "Animals",
+  "description": "Calm capybara with a mandarin on its head"
+ },
+ {
+  "id": "snail",
+  "name": "Snail",
+  "category": "Animals",
+  "description": "Unhurried snail"
+ },
+ {
+  "id": "dog",
+  "name": "Dog",
+  "category": "Animals",
+  "description": "Hopeful dog"
+ },
+ {
+  "id": "bee",
+  "name": "Bee",
+  "category": "Animals",
+  "description": "Annoyed bee"
+ },
+ {
+  "id": "octopus",
+  "name": "Octopus",
+  "category": "Animals",
+  "description": "Overwhelmed octopus"
+ },
+ {
+  "id": "fish",
+  "name": "Fish",
+  "category": "Animals",
+  "description": "Shocked fish"
+ },
+ {
+  "id": "cow",
+  "name": "Cow",
+  "category": "Animals",
+  "description": "Chewing cow"
+ },
+ {
+  "id": "toast",
+  "name": "Toast",
+  "category": "Food",
+  "description": "Smiling toast"
+ },
+ {
+  "id": "egg",
+  "name": "Egg",
+  "category": "Food",
+  "description": "Unimpressed fried egg"
+ },
+ {
+  "id": "onion",
+  "name": "Onion",
+  "category": "Food",
+  "description": "Crying onion"
+ },
+ {
+  "id": "cheese",
+  "name": "Cheese",
+  "category": "Food",
+  "description": "Pleased wedge of cheese"
+ },
+ {
+  "id": "fries",
+  "name": "Fries",
+  "category": "Food",
+  "description": "Cone of fries with mayo"
+ },
+ {
+  "id": "stroopwafel",
+  "name": "Stroopwafel",
+  "category": "Food",
+  "description": "Sleepy stroopwafel"
+ },
+ {
+  "id": "coffee",
+  "name": "Coffee",
+  "category": "Food",
+  "description": "Coffee cup that needs coffee"
+ },
+ {
+  "id": "pickle",
+  "name": "Pickle",
+  "category": "Food",
+  "description": "Smug pickle"
+ },
+ {
+  "id": "avocado",
+  "name": "Avocado",
+  "category": "Food",
+  "description": "Avocado with a round belly"
+ },
+ {
+  "id": "tomato",
+  "name": "Tomato",
+  "category": "Food",
+  "description": "Furious tomato"
+ },
+ {
+  "id": "banana",
+  "name": "Banana",
+  "category": "Food",
+  "description": "Relaxed banana"
+ },
+ {
+  "id": "bike",
+  "name": "Bike",
+  "category": "Dutch",
+  "description": "Bike with wheels for eyes"
+ },
+ {
+  "id": "tulip",
+  "name": "Tulip",
+  "category": "Dutch",
+  "description": "Friendly tulip"
+ },
+ {
+  "id": "clog",
+  "name": "Clog",
+  "category": "Dutch",
+  "description": "Smiling clog"
+ },
+ {
+  "id": "kroket",
+  "name": "Kroket",
+  "category": "Dutch",
+  "description": "Kroket with mustard"
+ },
+ {
+  "id": "salty-drop",
+  "name": "Salty drop",
+  "category": "Dutch",
+  "description": "Salty liquorice"
+ },
+ {
+  "id": "windmill",
+  "name": "Windmill",
+  "category": "Dutch",
+  "description": "Windmill"
+ },
+ {
+  "id": "umbrella",
+  "name": "Umbrella",
+  "category": "Dutch",
+  "description": "Fed-up umbrella"
+ },
+ {
+  "id": "tompouce",
+  "name": "Tompouce",
+  "category": "Dutch",
+  "description": "Tompouce"
+ },
+ {
+  "id": "kettle",
+  "name": "Kettle",
+  "category": "Stuff",
+  "description": "Screaming kettle"
+ },
+ {
+  "id": "sticker",
+  "name": "Sticker",
+  "category": "Stuff",
+  "description": "Smiling sticker"
+ },
+ {
+  "id": "alarm",
+  "name": "Alarm",
+  "category": "Stuff",
+  "description": "Shrieking alarm clock"
+ },
+ {
+  "id": "low-battery",
+  "name": "Low battery",
+  "category": "Stuff",
+  "description": "Exhausted battery"
+ },
+ {
+  "id": "cactus",
+  "name": "Cactus",
+  "category": "Stuff",
+  "description": "Cactus that wants a hug"
+ },
+ {
+  "id": "toilet-roll",
+  "name": "Toilet roll",
+  "category": "Stuff",
+  "description": "Panicking toilet roll"
+ },
+ {
+  "id": "rain-cloud",
+  "name": "Rain cloud",
+  "category": "Stuff",
+  "description": "Grumpy rain cloud"
+ },
+ {
+  "id": "ghost",
+  "name": "Ghost",
+  "category": "Stuff",
+  "description": "Shy ghost"
+ },
+ {
+  "id": "heart",
+  "name": "Heart",
+  "category": "Stuff",
+  "description": "Patched-up heart"
+ },
+ {
+  "id": "idea",
+  "name": "Idea",
+  "category": "Stuff",
+  "description": "Light bulb having an idea"
+ },
+ {
+  "id": "nee",
+  "name": "Nee",
+  "category": "Words",
+  "description": "Nee"
+ },
+ {
+  "id": "doe-normaal",
+  "name": "Doe normaal",
+  "category": "Words",
+  "description": "Doe normaal"
+ },
+ {
+  "id": "hoi",
+  "name": "Hoi",
+  "category": "Words",
+  "description": "Hoi"
+ },
+ {
+  "id": "doei",
+  "name": "Doei",
+  "category": "Words",
+  "description": "Doei"
+ },
+ {
+  "id": "ja-hoor",
+  "name": "Ja hoor",
+  "category": "Words",
+  "description": "Ja hoor"
+ },
+ {
+  "id": "helaas",
+  "name": "Helaas",
+  "category": "Words",
+  "description": "Helaas"
+ },
+ {
+  "id": "boeien",
+  "name": "Boeien",
+  "category": "Words",
+  "description": "Boeien"
+ },
+ {
+  "id": "lekker",
+  "name": "Lekker",
+  "category": "Words",
+  "description": "Lekker"
+ },
+ {
+  "id": "tot-zo",
+  "name": "Tot zo",
+  "category": "Words",
+  "description": "Tot zo"
+ },
+ {
+  "id": "he",
+  "name": "Hè?",
+  "category": "Words",
+  "description": "Hè?"
+ },
+ {
+  "id": "slaap-lekker",
+  "name": "Slaap lekker",
+  "category": "Words",
+  "description": "Slaap lekker"
+ },
+ {
+  "id": "bijna-thuis",
+  "name": "Bijna thuis",
+  "category": "Words",
+  "description": "Bijna thuis"
+ },
+ {
+  "id": "geen-idee",
+  "name": "Geen idee",
+  "category": "Words",
+  "description": "Geen idee"
+ },
+ {
+  "id": "top",
+  "name": "Top!",
+  "category": "Words",
+  "description": "Top!"
+ }
+]

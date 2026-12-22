@@ -1,0 +1,254 @@
+[
+ {
+  "id": "horn",
+  "name": "Air horn",
+  "category": "win",
+  "seconds": 1.4,
+  "file": "air-horn.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "boom",
+  "name": "Deep boom",
+  "category": "drama",
+  "seconds": 1.8,
+  "file": "deep-boom.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "trombone",
+  "name": "Sad trombone",
+  "category": "fail",
+  "seconds": 2.6,
+  "file": "sad-trombone.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "rim",
+  "name": "Ba-dum tss",
+  "category": "funny",
+  "seconds": 1.3,
+  "file": "ba-dum-tss.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "dundun",
+  "name": "Dun dun duuun",
+  "category": "drama",
+  "seconds": 2.4,
+  "file": "dun-dun-duuun.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "scratch",
+  "name": "Record scratch",
+  "category": "funny",
+  "seconds": 0.8,
+  "file": "record-scratch.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "buzzer",
+  "name": "Wrong buzzer",
+  "category": "fail",
+  "seconds": 0.9,
+  "file": "wrong-buzzer.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "crickets",
+  "name": "Crickets",
+  "category": "animals",
+  "seconds": 2.4,
+  "file": "crickets.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "fart",
+  "name": "Fart",
+  "category": "funny",
+  "seconds": 0.9,
+  "file": "fart.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "tada",
+  "name": "Ta-da",
+  "category": "win",
+  "seconds": 1.5,
+  "file": "ta-da.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "boing",
+  "name": "Boing",
+  "category": "funny",
+  "seconds": 0.9,
+  "file": "boing.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "clang",
+  "name": "Metal clang",
+  "category": "fail",
+  "seconds": 1.6,
+  "file": "metal-clang.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "kaching",
+  "name": "Ka-ching",
+  "category": "win",
+  "seconds": 1.1,
+  "file": "ka-ching.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "up",
+  "name": "Slide up",
+  "category": "funny",
+  "seconds": 0.9,
+  "file": "slide-up.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "down",
+  "name": "Slide down",
+  "category": "fail",
+  "seconds": 1.1,
+  "file": "slide-down.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "heart",
+  "name": "Heartbeat",
+  "category": "drama",
+  "seconds": 1.9,
+  "file": "heartbeat.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "riser",
+  "name": "Suspense",
+  "category": "drama",
+  "seconds": 2.6,
+  "file": "suspense.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "level",
+  "name": "Level up",
+  "category": "win",
+  "seconds": 0.9,
+  "file": "level-up.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "pop",
+  "name": "Pop",
+  "category": "funny",
+  "seconds": 0.3,
+  "file": "pop.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "squeak",
+  "name": "Squeaky toy",
+  "category": "funny",
+  "seconds": 0.7,
+  "file": "squeaky-toy.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "power",
+  "name": "Power down",
+  "category": "fail",
+  "seconds": 1.6,
+  "file": "power-down.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "drum",
+  "name": "Drum roll",
+  "category": "win",
+  "seconds": 2.2,
+  "file": "drum-roll.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "honk",
+  "name": "Goose honk",
+  "category": "animals",
+  "seconds": 1.4,
+  "file": "goose-honk.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "croak",
+  "name": "Croak",
+  "category": "animals",
+  "seconds": 0.9,
+  "file": "croak.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "kettle",
+  "name": "Kettle scream",
+  "category": "animals",
+  "seconds": 2.4,
+  "file": "kettle-scream.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "ding",
+  "name": "Ding",
+  "category": "win",
+  "seconds": 1.2,
+  "file": "ding.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "thunder",
+  "name": "Thunder",
+  "category": "drama",
+  "seconds": 2.6,
+  "file": "thunder.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ },
+ {
+  "id": "bark",
+  "name": "Bark bark",
+  "category": "animals",
+  "seconds": 0.9,
+  "file": "bark-bark.m4a",
+  "source": "Made in code for Stik-er-in",
+  "licence": "Original, no third-party recording"
+ }
+]
