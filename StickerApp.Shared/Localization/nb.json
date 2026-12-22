@@ -2087,5 +2087,12 @@
   "Paste an image, GIF, video or album link": "Lim inn en lenke til bilde, GIF, video eller album",
   "Pick GIFs from your Discord data ZIP": "Velg GIF-er fra Discord-data-ZIP-en din",
   "Pack file": "Pakkefil",
-  "Add its stickers to {0}": "Legg klistremerkene i {0}"
+  "Add its stickers to {0}": "Legg klistremerkene i {0}",
+  "Change": "Endre",
+  "Where new stickers go": "Hvor nye klistremerker havner",
+  "Put it in a pack later": "Legg den i en pakke senere",
+  "Share": "Del",
+  "Share pack link": "Del pakkelenken",
+  "The link keeps this version. If you change the pack, make a new link.": "Lenken beholder denne versjonen. Endrer du pakken, lag en ny lenke.",
+  "Sharing isn’t available here, so the link was copied.": "Deling er ikke tilgjengelig her, så lenken ble kopiert."
 }

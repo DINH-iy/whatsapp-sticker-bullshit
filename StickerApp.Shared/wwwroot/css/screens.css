@@ -383,3 +383,10 @@ button.pack-fix-item { cursor: pointer; }
 .folder-dialog.bottom-sheet .chip:not([aria-pressed=true]), .browse-options-popup .chip:not([aria-pressed=true]) { background: var(--surface); }
 .folder-dialog.bottom-sheet input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), .folder-dialog.bottom-sheet select { background: var(--surface); }
 .folder-dialog.bottom-sheet .button.primary:disabled { opacity: .45; }
+.add-sheet-destination { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; }
+.add-sheet-destination p { flex: 1; min-width: 0; margin: 0; }
+.add-sheet-destination .link-button { flex: none; }
+.add-destinations { margin-top: -4px; }
+.share-link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-link-actions .button { min-height: 48px; }
+.folder-dialog.bottom-sheet .share-link-button.button { background: var(--mint); color: #151719; }

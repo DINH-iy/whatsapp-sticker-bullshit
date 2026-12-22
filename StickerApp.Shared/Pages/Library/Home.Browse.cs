@@ -159,6 +159,15 @@ public partial class Home
         selectionMode = false;
     });
 
+    private bool pickingDestination;
+
+    /// <summary>The add sheet's Change link: reopen the sheet in the chosen pack or the library, so imports land there.</summary>
+    private void ChangeAddDestination(Guid? packId)
+    {
+        pickingDestination = false;
+        Navigation.NavigateTo(packId is { } id ? $"packs/{id}?add=1" : "library?add=1");
+    }
+
     private void FromPackOptions(Action action)
     {
         showPackOptions = false;

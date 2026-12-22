@@ -90,6 +90,18 @@ public partial class SharePackDialog
         }
     }
 
+    private async Task ShareLink()
+    {
+        if (result?.Url is null) return;
+        try
+        {
+            if (await LinkSharer.ShareAsync(Pack.Name, result.Url)) { copyNotice = null; return; }
+        }
+        catch (Exception exception) when (exception is JSException or InvalidOperationException or NotSupportedException) { }
+        await CopyLink();
+        if (copyNotice == "Pack link copied.") copyNotice = "Sharing isn’t available here, so the link was copied.";
+    }
+
     private Task Close() => isWorking ? Task.CompletedTask : OnClose.InvokeAsync();
     private Task HandleKey(KeyboardEventArgs args) => args.Key == "Escape" ? Close() : Task.CompletedTask;
 

@@ -1,6 +1,7 @@
 @inject AppLog Log
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @inject StickerApp.Shared.Services.PackSharingService Sharing
+@inject StickerApp.Shared.Services.ILinkSharer LinkSharer
 @inject IJSRuntime JS
 
 <dialog @ref="dialog" class="folder-dialog bottom-sheet share-pack-sheet" aria-labelledby="share-pack-title"
@@ -66,10 +67,12 @@
             <label for="shared-pack-link">@L["Pack link"]</label>
             <div class="share-link-row">
                 <input id="shared-pack-link" class="folder-input" value="@result.Url" readonly />
-                <button class="button" type="button" title="@L["Copy pack link"]" aria-label="@L["Copy pack link"]" @onclick="CopyLink">
-                    @L["Copy"]
-                </button>
             </div>
+            <div class="share-link-actions">
+                <button class="button primary" type="button" title="@L["Copy pack link"]" aria-label="@L["Copy pack link"]" @onclick="CopyLink">@L["Copy"]</button>
+                <button class="button share-link-button" type="button" aria-label="@L["Share pack link"]" @onclick="ShareLink">@L["Share"]</button>
+            </div>
+            <p class="helper">@L["The link keeps this version. If you change the pack, make a new link."]</p>
             @if (copyNotice is not null)
             {
                 <p class="helper" role="status">@L.Message(copyNotice)</p>

@@ -93,3 +93,29 @@ async function expectImportsTarget(page, packId, packName) {
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/packs/${packId}$`));
 }
+
+test('Change in the add sheet moves imports to another pack or the library', async ({ page, app }) => {
+    const first = randomUUID(), second = randomUUID();
+    await writeFile(path.join(app.data, 'library.json'), JSON.stringify({ Stickers: [], Packs: [
+        { Id: first, Name: 'First destination', Publisher: 'Fixture', StickerIds: [] },
+        { Id: second, Name: 'Second destination', Publisher: 'Fixture', StickerIds: [] }], Folders: [] }));
+    await page.goto(`${app.url}/packs/${first}?add=1`);
+    const sheet = page.getByRole('dialog', { name: 'New sticker', exact: true });
+    await expect(sheet).toContainText('Goes in First destination');
+    await sheet.getByRole('button', { name: 'Change', exact: true }).click();
+    const choices = sheet.getByRole('group', { name: 'Where new stickers go', exact: true });
+    await expect(choices.getByRole('button', { name: /^First destination/ })).toHaveCount(0);
+    await choices.getByRole('button', { name: /^Second destination/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/packs/${second}\\?add=1$`));
+    await expect(sheet).toContainText('Goes in Second destination');
+    await sheet.getByLabel('Choose image files', { exact: true }).setInputFiles({ name: 'Moved.png', mimeType: 'image/png', buffer: png() });
+    const review = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
+    await review.getByRole('button', { name: 'Add 1 files', exact: true }).click();
+    await expect.poll(async () => (await app.library()).Packs.find(pack => pack.Id === second).StickerIds.length).toBe(1);
+    expect((await app.library()).Packs.find(pack => pack.Id === first).StickerIds).toHaveLength(0);
+    await page.goto(`${app.url}/packs/${first}?add=1`);
+    await sheet.getByRole('button', { name: 'Change', exact: true }).click();
+    await sheet.getByRole('group', { name: 'Where new stickers go', exact: true }).getByRole('button', { name: /^Your library/ }).click();
+    await expect(page).toHaveURL(/\/library\?add=1$/);
+    await expect(sheet).toContainText('Goes in your library');
+});

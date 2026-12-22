@@ -2087,5 +2087,12 @@
   "Paste an image, GIF, video or album link": "Lipește un link de imagine, GIF, video sau album",
   "Pick GIFs from your Discord data ZIP": "Alege GIF-uri din arhiva ZIP de date Discord",
   "Pack file": "Fișier de pachet",
-  "Add its stickers to {0}": "Adaugă stickerele în {0}"
+  "Add its stickers to {0}": "Adaugă stickerele în {0}",
+  "Change": "Schimbă",
+  "Where new stickers go": "Unde ajung stickerele noi",
+  "Put it in a pack later": "Pune-l într-un pachet mai târziu",
+  "Share": "Distribuie",
+  "Share pack link": "Distribuie linkul pachetului",
+  "The link keeps this version. If you change the pack, make a new link.": "Linkul păstrează această versiune. Dacă schimbi pachetul, fă un link nou.",
+  "Sharing isn’t available here, so the link was copied.": "Distribuirea nu e disponibilă aici, așa că linkul a fost copiat."
 }

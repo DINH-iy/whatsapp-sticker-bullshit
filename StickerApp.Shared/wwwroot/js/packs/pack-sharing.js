@@ -103,3 +103,10 @@ export async function copyText(value) {
         return false;
     }
 }
+
+/** Opens the browser share sheet. False when there is none (or it failed), so the caller copies instead. */
+export async function shareLink(title, url) {
+    if (!navigator.share) return false;
+    try { await navigator.share({ title, url }); return true; }
+    catch (error) { return error?.name === 'AbortError'; }
+}

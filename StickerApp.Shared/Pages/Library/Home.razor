@@ -579,7 +579,28 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
 {
     @* One set of add choices per screen. The sheet stays mounted once opened so a picked file can still be read after it closes. *@
     <BottomSheet Open="addSheetOpen" Title="@L["New sticker"]" Class="add-sheet" OnClose="CloseAddSheet">
-        <p class="add-sheet-destination">@(CurrentPack is { } addPack ? L.Format("Goes in {0}", addPack.Name) : L["Goes in your library"])</p>
+        <div class="add-sheet-destination">
+            <p>@(CurrentPack is { } addPack ? L.Format("Goes in {0}", addPack.Name) : L["Goes in your library"])</p>
+            <button class="link-button" type="button" aria-expanded="@(pickingDestination ? "true" : "false")" aria-controls="add-destinations" @onclick="() => pickingDestination = !pickingDestination" disabled="@busy">@L["Change"]</button>
+        </div>
+        @if (pickingDestination)
+        {
+            <div id="add-destinations" class="row-list add-destinations" role="group" aria-label="@L["Where new stickers go"]">
+                @if (CurrentPack is not null)
+                {
+                    <button class="row-item" type="button" @onclick="() => ChangeAddDestination(null)"><Icon Name="tab-library" /><span><strong>@L["Your library"]</strong><small>@L["Put it in a pack later"]</small></span></button>
+                }
+                @foreach (var pack in library.Packs.Where(pack => pack.Id != activePack))
+                {
+                    var full = pack.StickerIds.Count >= 30;
+                    <button class="row-item" type="button" style="@PackPalette.Style(pack.Id)" disabled="@full" @onclick="() => ChangeAddDestination(pack.Id)">
+                        <span class="pack-swatch" aria-hidden="true"></span>
+                        <span><strong>@pack.Name</strong><small>@L.Format(pack.StickerIds.Count == 1 ? "{0} sticker" : "{0} stickers", pack.StickerIds.Count)</small></span>
+                        @if (full) { <span class="row-trailing">@L["Full"]</span> }
+                    </button>
+                }
+            </div>
+        }
         <div class="add-sheet-choices" @onclick="CloseAddSheet">@StickerImportChoices</div>
     </BottomSheet>
 }

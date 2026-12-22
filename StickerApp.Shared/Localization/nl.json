@@ -2087,5 +2087,12 @@
   "Paste an image, GIF, video or album link": "Plak een link naar een afbeelding, GIF, video of album",
   "Pick GIFs from your Discord data ZIP": "Kies GIF's uit je Discord-data-ZIP",
   "Pack file": "Pakketbestand",
-  "Add its stickers to {0}": "Voeg de stickers toe aan {0}"
+  "Add its stickers to {0}": "Voeg de stickers toe aan {0}",
+  "Change": "Wijzigen",
+  "Where new stickers go": "Waar nieuwe stickers heen gaan",
+  "Put it in a pack later": "Zet hem later in een pakket",
+  "Share": "Delen",
+  "Share pack link": "Pakketlink delen",
+  "The link keeps this version. If you change the pack, make a new link.": "De link houdt deze versie. Verander je het pakket, maak dan een nieuwe link.",
+  "Sharing isn’t available here, so the link was copied.": "Delen kan hier niet, dus de link is gekopieerd."
 }

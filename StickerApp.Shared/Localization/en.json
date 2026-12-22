@@ -2087,5 +2087,12 @@
   "Paste an image, GIF, video or album link": "Paste an image, GIF, video or album link",
   "Pick GIFs from your Discord data ZIP": "Pick GIFs from your Discord data ZIP",
   "Pack file": "Pack file",
-  "Add its stickers to {0}": "Add its stickers to {0}"
+  "Add its stickers to {0}": "Add its stickers to {0}",
+  "Change": "Change",
+  "Where new stickers go": "Where new stickers go",
+  "Put it in a pack later": "Put it in a pack later",
+  "Share": "Share",
+  "Share pack link": "Share pack link",
+  "The link keeps this version. If you change the pack, make a new link.": "The link keeps this version. If you change the pack, make a new link.",
+  "Sharing isn’t available here, so the link was copied.": "Sharing isn’t available here, so the link was copied."
 }

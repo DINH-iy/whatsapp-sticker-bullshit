@@ -60,6 +60,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITapFeedback, NativeTapFeedback>();
 #endif
         builder.Services.AddScoped<IPackFileSaver, NativePackFileSaver>();
+        builder.Services.AddScoped<ILinkSharer, NativeLinkSharer>();
         builder.Services.AddScoped<PackSharingService>();
         builder.Services.AddScoped<StickerApp.Shared.Services.AppLanguage>();
         builder.Services.AddSingleton(_ => new PinterestImportClient());

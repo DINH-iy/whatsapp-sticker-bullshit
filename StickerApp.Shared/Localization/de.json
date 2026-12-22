@@ -2087,5 +2087,12 @@
   "Paste an image, GIF, video or album link": "Link zu Bild, GIF, Video oder Album einfügen",
   "Pick GIFs from your Discord data ZIP": "GIFs aus deinem Discord-Daten-ZIP wählen",
   "Pack file": "Paketdatei",
-  "Add its stickers to {0}": "Seine Sticker zu {0} hinzufügen"
+  "Add its stickers to {0}": "Seine Sticker zu {0} hinzufügen",
+  "Change": "Ändern",
+  "Where new stickers go": "Wohin neue Sticker kommen",
+  "Put it in a pack later": "Später in ein Paket legen",
+  "Share": "Teilen",
+  "Share pack link": "Paketlink teilen",
+  "The link keeps this version. If you change the pack, make a new link.": "Der Link behält diese Version. Wenn du das Paket änderst, erstelle einen neuen Link.",
+  "Sharing isn’t available here, so the link was copied.": "Teilen ist hier nicht möglich, daher wurde der Link kopiert."
 }
