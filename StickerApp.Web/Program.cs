@@ -33,6 +33,7 @@ builder.Services.AddSingleton<IBulkImageImporter, BrowserBulkImageImporter>();
 builder.Services.AddScoped<IPackFileSaver, BrowserPackFileSaver>();
 builder.Services.AddScoped<ILinkSharer, BrowserLinkSharer>();
 builder.Services.AddScoped<StickerApp.Shared.Services.Media.StickerSoundPlayer>();
+builder.Services.AddScoped<StickerApp.Shared.Services.Media.BundledSounds>();
 builder.Services.AddScoped<ISoundStickerExporter, BrowserSoundStickerExporter>();
 builder.Services.AddScoped<IMicrophoneAccess, BrowserMicrophoneAccess>();
 builder.Services.AddScoped<PackSharingService>();

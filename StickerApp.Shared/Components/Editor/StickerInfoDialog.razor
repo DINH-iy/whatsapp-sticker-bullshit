@@ -30,6 +30,7 @@
                     var playing = SoundPlayer.IsPlaying(Image.Id);
                     <button class="button sound-button" type="button" aria-pressed="@(playing ? "true" : "false")" @onclick="ToggleSound"><Icon Name="@(playing ? "stop" : "play")" />@L[playing ? "Stop" : "Play"]</button>
                 }
+                <a class="button sound-link" href="@SoundEditorUrl" aria-label="@L.Format(Image.HasSound ? "Change the sound of {0}" : "Add a sound to {0}", Image.Name)">@L[Image.HasSound ? "Change sound" : "Add sound"]</a>
                 <button class="button" type="button" @onclick="() => OnEdit.InvokeAsync()" aria-label="@L.Format("Edit {0}", Image.Name)" disabled="@(State?.Working == true || (State?.Cancelled != true && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)))">@L["Edit image"]</button>
                 <button class="button" type="button" aria-pressed="@(Image.Favorite ? "true" : "false")" @onclick="ToggleFavorite" disabled="@busy">@L[Image.Favorite ? "Favourite ★" : "Favourite"]</button>
                 <button class="button" type="button" @onclick="() => OnAddToPack.InvokeAsync()" disabled="@busy">@L["Add to pack"]</button>
@@ -92,6 +93,7 @@
 
     private bool busy, disposed;
     private string? soundError;
+    private string SoundEditorUrl => $"stickers/{Image.Id}/sound?from={(PackId is { } pack ? $"packs/{pack}" : "library")}";
     protected override void OnInitialized() { Preparation.Changed += PreparationChanged; SoundPlayer.Changed += SoundChanged; }
     private void SoundChanged() { if (!disposed) _ = InvokeAsync(() => { if (!disposed) StateHasChanged(); }); }
     private async Task ToggleSound()

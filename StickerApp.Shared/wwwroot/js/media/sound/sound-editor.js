@@ -1,0 +1,131 @@
+// The sound editor: decodes one source sound to mono 44.1 kHz, draws its waveform, previews a trim
+// three times through the shared sticker player, and renders the finished 16-bit WAV.
+import { play, stop as stopPlayback, prepare } from './sticker-sound.js';
+
+export const SAMPLE_RATE = 44100;
+export const MAX_SOUND_MS = 5000;
+export const MAX_SOURCE_MS = 30_000;
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const FADE_MS = 300;
+
+function wav(samples) {
+    const bytes = new Uint8Array(44 + samples.length * 2), view = new DataView(bytes.buffer);
+    const text = (offset, value) => { for (let i = 0; i < value.length; i++) bytes[offset + i] = value.charCodeAt(i); };
+    text(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); text(8, 'WAVE');
+    text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, SAMPLE_RATE, true); view.setUint32(28, SAMPLE_RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    text(36, 'data'); view.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) view.setInt16(44 + i * 2, samples[i], true);
+    return bytes;
+}
+
+function toInt16(floats) {
+    const samples = new Int16Array(floats.length);
+    for (let i = 0; i < floats.length; i++) samples[i] = Math.max(-32768, Math.min(32767, Math.round(floats[i] * 32767)));
+    return samples;
+}
+
+/** Any audio the platform can decode -> mono 44.1 kHz floats, at most 30 seconds. */
+async function decode(arrayBuffer) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    const decoder = new Context();
+    let decoded;
+    try { decoded = await decoder.decodeAudioData(arrayBuffer.slice(0)); }
+    catch { throw new Error('This sound could not be read. Try an MP3, M4A, WAV or OGG file.'); }
+    finally { decoder.close?.(); }
+    const length = Math.max(1, Math.min(Math.ceil(decoded.duration * SAMPLE_RATE), SAMPLE_RATE * MAX_SOURCE_MS / 1000));
+    const offline = new OfflineAudioContext(1, length, SAMPLE_RATE);
+    const node = offline.createBufferSource();
+    node.buffer = decoded; node.connect(offline.destination); node.start();
+    return { samples: (await offline.startRendering()).getChannelData(0), longer: decoded.duration * 1000 > MAX_SOURCE_MS + 20 };
+}
+
+class SoundEditor {
+    constructor(reference) { this.reference = reference; this.samples = null; this.previews = 0; prepare(); }
+
+    async #use(arrayBuffer) {
+        const { samples, longer } = await decode(arrayBuffer);
+        this.samples = samples;
+        return { durationMs: Math.round(samples.length * 1000 / SAMPLE_RATE), longer };
+    }
+
+    /** A bundled sound, by its URL under _content. */
+    async loadUrl(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('The sound file is missing.');
+        return this.#use(await response.arrayBuffer());
+    }
+
+    /** The first file of a file input; the bytes stay in the page. */
+    async loadFile(input) {
+        const file = input?.files?.[0];
+        if (!file) throw new Error('Choose a sound file.');
+        if (file.size > MAX_FILE_BYTES) throw new Error('Choose a sound file up to 20 MB.');
+        const result = await this.#use(await file.arrayBuffer());
+        input.value = '';
+        return { ...result, name: file.name.replace(/\.[^.]+$/, '') };
+    }
+
+    /** A WAV that .NET already has, such as the sticker's kept source. */
+    async loadStream(streamReference) {
+        return this.#use(await streamReference.arrayBuffer());
+    }
+
+    /** Loudest sample in each of `count` equal slices, scaled so the loudest bar is 1. */
+    peaks(count) {
+        const samples = this.samples;
+        if (!samples) return [];
+        const bars = new Array(count).fill(0), size = samples.length / count;
+        for (let bar = 0; bar < count; bar++) {
+            let peak = 0;
+            for (let i = Math.floor(bar * size), end = Math.min(samples.length, Math.floor((bar + 1) * size)); i < end; i++) {
+                const value = Math.abs(samples[i]); if (value > peak) peak = value;
+            }
+            bars[bar] = peak;
+        }
+        const loudest = Math.max(...bars, 0.0001);
+        return bars.map(value => Math.round(value / loudest * 1000) / 1000);
+    }
+
+    #clip(startMs, endMs, volume, fade) {
+        if (!this.samples) throw new Error('Choose a sound first.');
+        const from = Math.max(0, Math.round(startMs * SAMPLE_RATE / 1000));
+        const to = Math.min(this.samples.length, from + Math.round(MAX_SOUND_MS * SAMPLE_RATE / 1000), Math.round(endMs * SAMPLE_RATE / 1000));
+        if (to - from < SAMPLE_RATE / 10) throw new Error('Keep at least a tenth of a second.');
+        const clip = this.samples.slice(from, to), gain = Math.max(0, Math.min(1, volume));
+        const fadeLength = fade ? Math.min(Math.round(FADE_MS * SAMPLE_RATE / 1000), Math.floor(clip.length / 3)) : 0;
+        for (let i = 0; i < clip.length; i++) {
+            const left = clip.length - i;
+            clip[i] *= gain * (left <= fadeLength ? left / fadeLength : 1);
+        }
+        return toInt16(clip);
+    }
+
+    /** Plays the trimmed sound three times. Progress goes to reference.SoundProgress / SoundEnded / SoundStopped. */
+    async preview(startMs, endMs, volume, fade) {
+        const key = 'editor-preview-' + ++this.previews;
+        await play(key, wav(this.#clip(startMs, endMs, volume, fade)), this.reference, 3);
+        return key;
+    }
+
+    stop() { stopPlayback(); }
+
+    /** The finished sound as a WAV Blob. */
+    result(startMs, endMs, volume, fade) { return new Blob([wav(this.#clip(startMs, endMs, volume, fade))], { type: 'audio/wav' }); }
+
+    /** The whole source (up to 30 s) as a WAV Blob, kept so the trim can change later. */
+    source() {
+        if (!this.samples) throw new Error('Choose a sound first.');
+        return new Blob([wav(toInt16(this.samples))], { type: 'audio/wav' });
+    }
+
+    dispose() { stopPlayback(); this.samples = null; }
+}
+
+export function open(reference) { return new SoundEditor(reference); }
+
+/** Puts the trim handles where .NET wants them, after a load or when one handle pushes the other. */
+export function setHandles(start, startValue, end, endValue) {
+    if (start) start.value = startValue;
+    if (end) end.value = endValue;
+}

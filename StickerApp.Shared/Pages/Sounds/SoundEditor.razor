@@ -1,0 +1,87 @@
+@page "/stickers/{StickerId:guid}/sound"
+@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
+@using System.Globalization
+
+<PageTitle>@L[Title]</PageTitle>
+<div class="sound-editor">
+    <header class="sound-editor-header">
+        <a class="sound-editor-cancel" href="@From">@L["Cancel"]</a>
+        <h1>@L[Title]</h1>
+        <span aria-hidden="true"></span>
+    </header>
+
+    @if (sticker is null)
+    {
+        <p class="helper" role="status">@L[missing ? "This sticker no longer exists." : "Loading…"]</p>
+    }
+    else
+    {
+        <button class="sound-editor-sticker" type="button" @onclick="TogglePreview" disabled="@(!HasClip || busy)"
+                aria-label="@(previewing ? L.Format("Stop the sound on {0}", sticker.Name) : L.Format("Play the sound on {0}", sticker.Name))">
+            <StickerTile HasSound="HasClip" Playing="previewing" SoundLabel="@L["Has sound"]"><LibraryThumbnail Image="sticker" Alt="" /></StickerTile>
+        </button>
+
+        <div class="sound-sources" role="group" aria-label="@L["Sound source"]">
+            @foreach (var (value, label) in Sources)
+            {
+                <button type="button" aria-pressed="@(tab == value ? "true" : "false")" @onclick="() => tab = value">@L[label]</button>
+            }
+        </div>
+
+        @if (HasClip)
+        {
+            <section class="sound-trim" aria-label="@L["Trim sound"]">
+                <div class="sound-trim-heading"><strong>@soundName</strong><span>@L.Format("{0} of 5 s max", Seconds(endMs - startMs))</span></div>
+                <div class="sound-wave">
+                    <div class="sound-wave-bars" aria-hidden="true">
+                        @for (var bar = 0; bar < peaks.Count; bar++)
+                        {
+                            var at = (bar + 0.5) * durationMs / peaks.Count;
+                            <i class="@(at >= startMs && at <= endMs ? "is-kept" : "")" style="height:@(Math.Max(8, peaks[bar] * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></i>
+                        }
+                    </div>
+                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim start, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="startInput" @oninput="SetStart" />
+                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim end, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="endInput" @oninput="SetEnd" />
+                </div>
+                <div class="sound-trim-controls">
+                    <button class="button sound" type="button" @onclick="TogglePreview" disabled="@busy">@L[previewing ? "Stop" : "Play 3×"]</button>
+                    <button class="button sound-fade" type="button" aria-pressed="@(fade ? "true" : "false")" @onclick="() => fade = !fade">@L["Fade out"]</button>
+                    <label class="sound-volume"><span>@L["Volume"]</span><input type="range" min="0" max="100" step="5" value="@volume" @oninput="SetVolume" aria-valuetext="@($"{volume}%")" /></label>
+                </div>
+                @if (previewing) { <p class="sound-preview-status" role="status">@L.Format("Playing {0} of {1}", previewPlay, 3)</p> }
+            </section>
+        }
+
+        @if (tab == "sounds")
+        {
+            <div class="sound-quick" role="group" aria-label="@L["Meme sounds"]">
+                @foreach (var sound in QuickSounds)
+                {
+                    <button type="button" class="sound-quick-tile" aria-pressed="@(source == "library" && sourceId == sound.Id ? "true" : "false")" @onclick="() => PickBundled(sound)" disabled="@busy">
+                        <span>@sound.Name</span><small>@Seconds(sound.DurationMs)</small>
+                    </button>
+                }
+            </div>
+            @if (catalog.Count == 0 && catalogLoaded) { <p class="helper">@L["The meme sounds could not be loaded."]</p> }
+        }
+        else if (tab == "file")
+        {
+            <div class="sound-file-panel">
+                <span>@L["Pick an audio file, then choose the best 5 seconds. MP3, M4A, WAV and OGG work."]</span>
+                @if (source is "file" or "current" && soundName is not null) { <span class="sound-file-name">@soundName</span> }
+                <label class="button primary sound-file-button">
+                    @L[source == "file" ? "Choose another file" : "Choose file"]
+                    <input class="visually-hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" @ref="fileInput" @onchange="FileChosen" disabled="@busy" aria-label="@L["Choose a sound file"]" />
+                </label>
+            </div>
+        }
+
+        @if (notice is not null) { <p class="helper" role="status">@L[notice]</p> }
+        @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+
+        <div class="sound-editor-actions">
+            <button class="button primary sound-use" type="button" @onclick="UseSound" disabled="@(!HasClip || busy)">@L["Use this sound"]</button>
+            @if (sticker.HasSound) { <button class="link-button link-danger" type="button" @onclick="RemoveSound" disabled="@busy">@L["Remove sound"]</button> }
+        </div>
+    }
+</div>

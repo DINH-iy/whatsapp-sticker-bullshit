@@ -374,6 +374,7 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
                 </div>
                 <button class="button" type="button" @onclick="() => infoImageId = focus.Id" aria-label="@L.Format("Details for {0}", focus.Name)">@L["Details"]</button>
                 <button class="button" type="button" @onclick="() => Edit(focus)" disabled="@busy" aria-label="@L.Format("Edit {0}", focus.Name)">@L["Edit"]</button>
+                <a class="button sound" href="@($"stickers/{focus.Id}/sound?from=packs/{sendPack.Id}")" aria-label="@L.Format(focus.HasSound ? "Change the sound of {0}" : "Add a sound to {0}", focus.Name)">@L[focus.HasSound ? "Sound" : "Add sound"]</a>
             </div>
         }
         @if (Exporter.IsAvailable)

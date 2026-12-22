@@ -1,0 +1,258 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
+using StickerApp.Core;
+using StickerApp.Shared.Services.Media;
+
+namespace StickerApp.Shared.Pages.Sounds;
+
+/// <summary>Gives a sticker a sound: pick a meme sound or a file, trim it to 5 seconds, set the volume and fade, hear it, keep it.</summary>
+public partial class SoundEditor
+{
+    [Parameter] public Guid StickerId { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? FromRequested { get; set; }
+    [Inject] private LibraryStore Store { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private BundledSounds Bundled { get; set; } = default!;
+    [Inject] private AppLog Log { get; set; } = default!;
+
+    private const int Bars = 54, MinClipMs = 100, QuickCount = 6;
+    private Sticker? sticker;
+    private bool missing, busy, fade, previewing, catalogLoaded;
+    private string tab = "sounds";
+    private string? source, sourceId, soundName, notice, error, previewKey;
+    private int durationMs, startMs, endMs, volume = 100, previewPlay;
+    private IReadOnlyList<double> peaks = [];
+    private IReadOnlyList<BundledSound> catalog = [];
+    private ElementReference fileInput, startInput, endInput;
+    // The trim handles keep their own position while they are dragged; the page sets them only after a load or a push.
+    private bool syncHandles;
+    private IJSObjectReference? module, editor;
+    private DotNetObjectReference<SoundEditor>? reference;
+
+    private string Title => sticker?.HasSound == true ? "Change sound" : "Add sound";
+    private bool HasClip => durationMs > 0;
+
+    /// <summary>Only pages inside the app: the library or a pack.</summary>
+    private string From => FromRequested is { } from && Regex.IsMatch(from, "^(library|packs/[0-9a-fA-F-]{36})(\\?[A-Za-z0-9=&-]*)?$") ? from : "library";
+
+    // Original (from a video) and Record join these when their parts are built.
+    private static readonly (string Value, string Label)[] Sources = [("sounds", "Sounds"), ("file", "File")];
+
+    private IEnumerable<BundledSound> QuickSounds
+    {
+        get
+        {
+            var picked = catalog.FirstOrDefault(sound => source == "library" && sound.Id == sourceId);
+            var quick = catalog.Take(QuickCount).ToList();
+            if (picked is not null && !quick.Contains(picked)) quick[^1] = picked;
+            return quick;
+        }
+    }
+
+    private static string Seconds(int ms) => string.Create(CultureInfo.InvariantCulture, $"{ms / 1000.0:0.0} s");
+    private static string Value(int ms) => (ms / 1000.0).ToString("0.###", CultureInfo.InvariantCulture);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var library = await Store.ReadAsync();
+        sticker = library.Stickers.FirstOrDefault(item => item.Id == StickerId);
+        missing = sticker is null;
+    }
+
+    protected override async Task OnAfterRenderInteropAsync(bool firstRender)
+    {
+        if (syncHandles && module is not null && HasClip)
+        {
+            syncHandles = false;
+            await module.InvokeVoidAsync("setHandles", startInput, Value(startMs), endInput, Value(endMs));
+        }
+        if (!firstRender || sticker is null) return;
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/media/sound/sound-editor.js");
+        reference = DotNetObjectReference.Create(this);
+        editor = await module.InvokeAsync<IJSObjectReference>("open", reference);
+        try { catalog = await Bundled.ReadAsync(); }
+        catch (Exception exception) when (exception is JSException or System.Text.Json.JsonException) { Log.Write("Warning", "Sounds", "The meme sound list could not be read.", exception); }
+        catalogLoaded = true;
+        await LoadCurrentAsync();
+        StateHasChanged();
+    }
+
+    /// <summary>A sticker that has a sound opens on it, with its trim, so it can be changed.</summary>
+    private async Task LoadCurrentAsync()
+    {
+        if (sticker is not { HasSound: true } current || editor is null) return;
+        var edit = current.SoundEdit;
+        await Work(async () =>
+        {
+            if (edit is { Source: "library", SourceId: { } id } && catalog.FirstOrDefault(sound => sound.Id == id) is { } bundled)
+            {
+                tab = "sounds";
+                await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadUrl", BundledSounds.Url(bundled)), "library", id, current.SoundName ?? bundled.Name, edit);
+                return;
+            }
+            var hasSource = current.SoundSourceFileName is not null;
+            var bytes = await Store.ReadStickerSoundAsync(current, hasSource) ?? throw new InvalidOperationException("The sound file is missing.");
+            using var stream = new DotNetStreamReference(new MemoryStream(bytes));
+            tab = "file";
+            await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), hasSource ? edit?.Source ?? "file" : "current", edit?.SourceId,
+                current.SoundName ?? "Sound", hasSource ? edit : null);
+        });
+    }
+
+    private sealed record LoadResult(int DurationMs, bool Longer, string? Name);
+
+    private async Task LoadAsync(Func<ValueTask<LoadResult>> load, string kind, string? id, string name, SoundEdit? edit = null)
+    {
+        await StopPreviewAsync();
+        var result = await load();
+        peaks = await editor!.InvokeAsync<double[]>("peaks", Bars);
+        durationMs = result.DurationMs;
+        source = kind; sourceId = id; soundName = result.Name ?? name;
+        startMs = Math.Clamp(edit?.StartMs ?? 0, 0, durationMs);
+        endMs = Math.Clamp(edit is { EndMs: > 0 } ? edit.EndMs : Math.Min(durationMs, SoundRules.MaxSoundMs), startMs, durationMs);
+        if (endMs - startMs > SoundRules.MaxSoundMs) endMs = startMs + SoundRules.MaxSoundMs;
+        volume = edit is null ? 100 : (int)Math.Round(Math.Clamp(edit.Volume, 0, 1) * 100);
+        fade = edit?.FadeOut ?? false;
+        notice = result.Longer ? "Only the first 30 seconds can be trimmed." : null;
+        syncHandles = true;
+    }
+
+    private Task PickBundled(BundledSound sound) => Work(async () =>
+    {
+        await LoadAsync(() => editor!.InvokeAsync<LoadResult>("loadUrl", BundledSounds.Url(sound)), "library", sound.Id, sound.Name);
+        await StartPreviewAsync();
+    });
+
+    private Task FileChosen(ChangeEventArgs args) => Work(async () =>
+    {
+        await LoadAsync(() => editor!.InvokeAsync<LoadResult>("loadFile", fileInput), "file", null, "Sound");
+        await StartPreviewAsync();
+    });
+
+    private void SetStart(ChangeEventArgs args)
+    {
+        if (!TryMs(args, out var ms)) return;
+        var end = endMs;
+        startMs = Math.Clamp(ms, 0, Math.Max(0, durationMs - MinClipMs));
+        if (endMs - startMs < MinClipMs) endMs = Math.Min(durationMs, startMs + MinClipMs);
+        if (endMs - startMs > SoundRules.MaxSoundMs) endMs = startMs + SoundRules.MaxSoundMs;
+        syncHandles = startMs != ms || endMs != end;
+        _ = StopPreviewAsync();
+    }
+
+    private void SetEnd(ChangeEventArgs args)
+    {
+        if (!TryMs(args, out var ms)) return;
+        var start = startMs;
+        endMs = Math.Clamp(ms, MinClipMs, durationMs);
+        if (endMs - startMs < MinClipMs) startMs = Math.Max(0, endMs - MinClipMs);
+        if (endMs - startMs > SoundRules.MaxSoundMs) startMs = endMs - SoundRules.MaxSoundMs;
+        syncHandles = endMs != ms || startMs != start;
+        _ = StopPreviewAsync();
+    }
+
+    private void SetVolume(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)) volume = Math.Clamp(value, 0, 100);
+    }
+
+    private static bool TryMs(ChangeEventArgs args, out int ms)
+    {
+        ms = 0;
+        if (!double.TryParse(args.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds)) return false;
+        ms = (int)Math.Round(seconds * 1000);
+        return true;
+    }
+
+    private Task TogglePreview() => previewing ? StopPreviewAsync() : Work(StartPreviewAsync);
+
+    private async Task StartPreviewAsync()
+    {
+        if (editor is null || !HasClip) return;
+        previewing = true; previewPlay = 1;
+        previewKey = await editor.InvokeAsync<string>("preview", startMs, endMs, volume / 100.0, fade);
+    }
+
+    private async Task StopPreviewAsync()
+    {
+        if (!previewing) return;
+        previewing = false; previewKey = null;
+        if (editor is not null)
+        {
+            try { await editor.InvokeVoidAsync("stop"); }
+            catch (Exception exception) when (exception is JSException or JSDisconnectedException or TaskCanceledException) { }
+        }
+    }
+
+    [JSInvokable] public Task SoundProgress(string key, int play) => InvokeAsync(() => { if (key == previewKey || previewKey is null) { previewPlay = play; StateHasChanged(); } });
+    [JSInvokable] public Task SoundEnded(string key) => InvokeAsync(() => EndPreview(key));
+    [JSInvokable] public Task SoundStopped(string key) => InvokeAsync(() => EndPreview(key));
+
+    private void EndPreview(string key)
+    {
+        if (previewKey is not null && key != previewKey) return;
+        previewing = false; previewKey = null;
+        if (!IsDisposed) StateHasChanged();
+    }
+
+    private Task UseSound() => Work(async () =>
+    {
+        if (editor is null || sticker is null) return;
+        await StopPreviewAsync();
+        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade);
+        // Meme sounds can be loaded again from the app; other sources are kept so the trim can change later.
+        var kept = source is "library" ? null : await ReadBlobAsync("source");
+        var edit = new SoundEdit { Source = source ?? "file", SourceId = sourceId, StartMs = startMs, EndMs = endMs, Volume = volume / 100.0, FadeOut = fade };
+        if (kept is not null && kept.Length > SoundRules.MaxSourceFileBytes) kept = null;
+        await Store.SetStickerSoundAsync(sticker.Id, wav, soundName ?? "Sound", kept is null && source is not "library" ? null : edit, kept);
+        Navigation.NavigateTo(From);
+    });
+
+    private Task RemoveSound() => Work(async () =>
+    {
+        if (sticker is null) return;
+        await StopPreviewAsync();
+        await Store.RemoveStickerSoundAsync(sticker.Id);
+        Navigation.NavigateTo(From);
+    });
+
+    private async Task<byte[]> ReadBlobAsync(string method, params object[] args)
+    {
+        await using var blob = await editor!.InvokeAsync<IJSStreamReference>(method, args);
+        await using var stream = await blob.OpenReadStreamAsync(SoundRules.MaxSourceFileBytes + 1024);
+        using var output = new MemoryStream();
+        await stream.CopyToAsync(output);
+        return output.ToArray();
+    }
+
+    private async Task Work(Func<Task> action)
+    {
+        if (busy) return;
+        busy = true; error = null;
+        try { await action(); }
+        catch (JSException exception) { error = exception.Message.Split('\n')[0]; previewing = false; }
+        catch (Exception exception) when (exception is InvalidOperationException or InvalidDataException or IOException)
+        {
+            error = exception.Message; previewing = false;
+            Log.Write("Warning", "Sounds", "A sticker sound could not be changed.", exception);
+        }
+        finally { busy = false; }
+    }
+
+    protected override async ValueTask DisposeInteropAsync()
+    {
+        if (editor is not null)
+        {
+            try { await editor.InvokeVoidAsync("dispose"); await editor.DisposeAsync(); }
+            catch (Exception exception) when (exception is JSException or JSDisconnectedException or TaskCanceledException) { }
+        }
+        if (module is not null)
+        {
+            try { await module.DisposeAsync(); } catch (JSDisconnectedException) { }
+        }
+        reference?.Dispose();
+    }
+}

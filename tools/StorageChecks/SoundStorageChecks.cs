@@ -218,7 +218,33 @@ static class SoundStorageChecks
             Require(!Directory.Exists(Path.Combine(destination, "media")) || !Directory.GetFiles(Path.Combine(destination, "media"), "*.wav").Any(), "Factory reset left sounds behind");
         });
 
+        {
+            var json = await File.ReadAllTextAsync(Path.Combine(FindRoot(), "StickerApp.Shared/wwwroot/sounds/sounds.json"));
+            var sounds = SoundCatalog.Parse(json);
+            Require(sounds.Count == 28 && sounds.All(sound => File.Exists(Path.Combine(FindRoot(), "StickerApp.Shared/wwwroot/sounds", sound.File))), "Every bundled sound must be listed with its file");
+            Require(sounds.All(sound => sound.Licence.Length > 0 && sound.Source.Length > 0), "Every bundled sound needs its source and licence");
+            Require(sounds.Where(sound => SoundCatalog.Matches(sound, "FAIL")).Select(sound => sound.Id).Contains("trombone"), "Search must match the category word");
+            var bad = SoundCatalog.Parse("""
+                [{"id":"ok","name":"Ok","category":"win","seconds":1,"file":"ok.m4a","source":"Made here","licence":"Original"},
+                 {"id":"ok","name":"Twice","category":"win","seconds":1,"file":"twice.m4a","source":"Made here","licence":"Original"},
+                 {"id":"long","name":"Long","category":"win","seconds":9,"file":"long.m4a","source":"Made here","licence":"Original"},
+                 {"id":"path","name":"Path","category":"win","seconds":1,"file":"../path.m4a","source":"Made here","licence":"Original"},
+                 {"id":"free","name":"No licence","category":"win","seconds":1,"file":"free.m4a","source":"Made here","licence":""},
+                 null]
+                """);
+            Require(bad.Select(sound => sound.Id).SequenceEqual(["ok"]), "Repeated, too long, unsafe or unlicensed sounds must be left out");
+            checks++;
+            Console.WriteLine("PASS the bundled sound list has a file, source and licence per sound and leaves out bad entries");
+        }
+
         return checks;
+    }
+
+    static string FindRoot()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+            if (File.Exists(Path.Combine(folder.FullName, "StickerApp.Shared/wwwroot/sounds/sounds.json"))) return folder.FullName;
+        return Directory.GetCurrentDirectory();
     }
 
     static void Require(bool condition, string message)
