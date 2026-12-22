@@ -17,10 +17,18 @@ public partial class Home
     private bool addSheetOpen, parametersSeen;
     private Guid? parametersPackId;
     private int? parametersAdd;
+    private bool addSheetMounted;
+    private void OpenAddSheet() { addSheetMounted = true; addSheetOpen = true; }
+    private async Task FromAddSheet(Func<Task> action)
+    {
+        CloseAddSheet();
+        await action();
+    }
     private void CloseAddSheet()
     {
         if (!addSheetOpen) return;
         addSheetOpen = false;
+        if (AddRequested != 1) return;
         Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("add", (int?)null), new NavigationOptions { ReplaceHistoryEntry = true });
     }
     private Guid? activePack;
@@ -146,7 +154,7 @@ public partial class Home
         parametersSeen = true;
         parametersPackId = PackId;
         parametersAdd = AddRequested;
-        addSheetOpen = AddRequested == 1;
+        if (AddRequested == 1) OpenAddSheet(); else if (addOnlyChanged) addSheetOpen = false;
         return addOnlyChanged ? Task.CompletedTask : LoadLibrary();
     }
 

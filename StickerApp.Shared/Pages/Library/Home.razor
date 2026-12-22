@@ -49,9 +49,7 @@
         </div>
     </div>
     <div class="header-actions sticker-toolbar">
-        <ActionMenu Label="@L["Add stickers"]" IconName="plus" Primary="true" Disabled="@(busy || selectionMode)">
-            @StickerImportChoices
-        </ActionMenu>
+        <button class="button primary header-add-button" type="button" @onclick="OpenAddSheet" disabled="@(busy || selectionMode)" aria-label="@L["Add stickers"]"><Icon Name="plus" /><span class="toolbar-menu-trigger-label" aria-hidden="true">@L["Add stickers"]</span></button>
         @if (CurrentPack is not null)
         {
             <ActionMenu Label="@L["Pack options"]" IconOnly="true" Disabled="@(busy || selectionMode)">
@@ -242,10 +240,9 @@ else
         <FirstTile>
         @if (!selectionMode && CurrentPack is { } currentPack)
         {
-            <ActionMenu Label="@L["Add sticker"]" TileStyle="true" Disabled="@busy">
-                <TriggerContent><AddTileLabel Title="@L["Add sticker"]" Hint="@L[currentPack.StickerIds.Count >= 30 ? "Pack full · 30/30 stickers" : "Image, GIF, or layered image"]" /></TriggerContent>
-                <ChildContent>@StickerImportChoices</ChildContent>
-            </ActionMenu>
+            <div class="toolbar-menu add-sticker-menu">
+                <button class="add-sticker-card" type="button" @onclick="OpenAddSheet" disabled="@busy"><AddTileLabel Title="@L["Add sticker"]" Hint="@L[currentPack.StickerIds.Count >= 30 ? "Pack full · 30/30 stickers" : "Image, GIF, or layered image"]" /></button>
+            </div>
         }
         </FirstTile>
         <ChildContent Context="image">
@@ -454,10 +451,14 @@ else
     <NewPackDialog Pack="@detailsPack" OnSaved="PackDetailsSaved" OnCancel="() => renamingPack = false" />
 }
 
-<BottomSheet Open="addSheetOpen" Title="@L["New sticker"]" Class="add-sheet" OnClose="CloseAddSheet">
-    <p class="add-sheet-destination">@(CurrentPack is { } addPack ? L.Format("Goes in {0}", addPack.Name) : L["Goes in your library"])</p>
-    <div class="add-sheet-choices" @onclick="CloseAddSheet">@StickerImportChoices</div>
-</BottomSheet>
+@if (addSheetMounted)
+{
+    @* One set of add choices per screen. The sheet stays mounted once opened so a picked file can still be read after it closes. *@
+    <BottomSheet Open="addSheetOpen" Title="@L["New sticker"]" Class="add-sheet" OnClose="CloseAddSheet">
+        <p class="add-sheet-destination">@(CurrentPack is { } addPack ? L.Format("Goes in {0}", addPack.Name) : L["Goes in your library"])</p>
+        <div class="add-sheet-choices" @onclick="CloseAddSheet">@StickerImportChoices</div>
+    </BottomSheet>
+}
 
 @if (showVideoImport)
 {
@@ -468,8 +469,10 @@ else
     private RenderFragment StickerImportChoices => @<AddStickerChoices @key="importPickerVersion"
         Disabled="@busy" AtCapacity="@(CurrentPack?.StickerIds.Count >= 30)" PackId="@CurrentPack?.Id" PackName="@CurrentPack?.Name"
         CanImportFolder="@BulkImporter.IsAvailable" FolderImportLabel="@BulkImporter.ActionLabel"
-        OnImport="Import" OnLayers="NewComposition" OnVideo="() => showVideoImport = true"
-        OnGifSearch="() => showGifSearch = true" OnImportFolder="ImportFolder" OnImportPack="ImportPack" />;
+        OnImport="args => FromAddSheet(() => Import(args))" OnLayers="() => FromAddSheet(() => { NewComposition(); return Task.CompletedTask; })"
+        OnVideo="() => FromAddSheet(() => { showVideoImport = true; return Task.CompletedTask; })"
+        OnGifSearch="() => FromAddSheet(() => { showGifSearch = true; return Task.CompletedTask; })"
+        OnImportFolder="() => FromAddSheet(ImportFolder)" OnImportPack="args => FromAddSheet(() => ImportPack(args))" />;
 }
 
 @if (confirmLayeredText)

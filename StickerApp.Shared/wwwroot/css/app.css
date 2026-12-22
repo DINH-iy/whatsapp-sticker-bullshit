@@ -2588,8 +2588,8 @@ img[data-thumbnail-state="waiting"], img[data-thumbnail-state="error"] { opacity
 
 @media(max-width:500px) {
     /* Keep the pack name readable when the cover has an eye beside it. */
-    .library-page-header:has(.spoiler-eye) .header-actions > .toolbar-menu:first-child > .button { width: 44px; min-width: 44px; padding: 10px; }
-    .library-page-header:has(.spoiler-eye) .header-actions > .toolbar-menu:first-child .toolbar-menu-trigger-label {
+    .library-page-header:has(.spoiler-eye) .header-actions > .header-add-button { width: 44px; min-width: 44px; padding: 10px; }
+    .library-page-header:has(.spoiler-eye) .header-actions > .header-add-button .toolbar-menu-trigger-label {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
 }

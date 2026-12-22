@@ -304,13 +304,14 @@ input[type="radio"] { accent-color: var(--accent); }
 .add-sheet-choices .toolbar-menu-option { min-height: 56px; border-radius: 16px; }
 .add-sheet-choices a.toolbar-menu-option, .add-sheet-choices a.toolbar-menu-option:visited { color: var(--text); text-decoration: none; }
 
-/* ---------- Shell: tab bar on phones, sidebar on wide screens ---------- */
+/* ---------- Shell: tab bar on phones, sidebar on wide screens ----------
+   Both stay below open menus (z 25 dismiss layer, z 30 dropdown) so a tap outside a menu closes it. */
 
 .app-shell { min-height: 100dvh; }
 
 .app-tab-bar {
     position: fixed;
-    z-index: 50;
+    z-index: 20;
     left: 0;
     right: 0;
     bottom: 0;
@@ -366,7 +367,7 @@ input[type="radio"] { accent-color: var(--accent); }
 @media (max-width: 959.98px) {
     .app-shell .simple-app { padding-bottom: calc(var(--tab-bar-height) + 32px + env(safe-area-inset-bottom, 0px)); }
     .floating-whatsapp, .operation-progress-notice { bottom: calc(var(--tab-bar-height) + 16px + env(safe-area-inset-bottom, 0px)) !important; }
-    .app-status-dock { position: fixed; z-index: 49; right: 12px; bottom: calc(var(--tab-bar-height) + 12px + env(safe-area-inset-bottom, 0px)); }
+    .app-status-dock { position: fixed; z-index: 21; right: 12px; bottom: calc(var(--tab-bar-height) + 12px + env(safe-area-inset-bottom, 0px)); }
     .app-status-dock .processing-menu-content { top: auto; bottom: calc(100% + 8px); }
 }
 
@@ -375,7 +376,7 @@ input[type="radio"] { accent-color: var(--accent); }
 
     .app-sidebar {
         position: fixed;
-        z-index: 40;
+        z-index: 5;
         top: 0;
         bottom: 0;
         left: 0;
@@ -431,7 +432,7 @@ input[type="radio"] { accent-color: var(--accent); }
 
     .app-sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px; }
 
-    .app-status-dock { position: fixed; z-index: 41; left: 76px; bottom: 32px; }
+    .app-status-dock { position: fixed; z-index: 6; left: 76px; bottom: 32px; }
     .app-status-dock .processing-menu-content { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
 }
 

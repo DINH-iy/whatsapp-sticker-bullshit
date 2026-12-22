@@ -17,6 +17,9 @@ for (const list of [false, true]) {
             const toggle = page.getByRole('switch', { name: 'List view', exact: true });
             await expect(toggle).toBeEnabled();
             if ((await toggle.getAttribute('aria-checked') === 'true') !== list) await toggle.click();
+            // Measure only after the chosen view has been applied to the grid.
+            await expect(toggle).toHaveAttribute('aria-checked', String(list));
+            await expect(page.locator('.image-grid.library-list-view')).toHaveCount(list ? 1 : 0);
             const preview = page.locator(selector).first();
             const content = preview.locator('.spoiler-preview-content');
             const eye = preview.locator('.spoiler-eye');
