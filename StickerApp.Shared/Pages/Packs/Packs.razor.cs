@@ -31,9 +31,29 @@ public partial class Packs
     private string PackTypeLabel(StickerPack pack) => LibraryBrowsing.PackType(pack, library.Stickers) switch
         { "still" => "Still", "animated" => "Animated", "mixed" => "Mixed", _ => "Empty" };
 
+    private static readonly (string Value, string Label)[] SortOptions =
+    [
+        ("default", "Oldest added"), ("newest", "Newest added"), ("name-asc", "Name: A–Z"), ("name-desc", "Name: Z–A"), ("publisher", "Publisher: A–Z"),
+        ("updated-desc", "Recently updated"), ("updates-desc", "Most updates"), ("public-first", "Public packs first"),
+        ("group-first", "Group packs first"), ("solo-first", "Solo packs first"), ("count-desc", "Most stickers"), ("count-asc", "Fewest stickers"),
+        ("file-desc", "Image files: largest first"), ("file-asc", "Image files: smallest first"),
+        ("storage-desc", "Stored size: largest first"), ("storage-asc", "Stored size: smallest first"),
+    ];
+    private string SortLabel => SortOptions.FirstOrDefault(option => option.Value == sort).Label ?? "Sort and filter";
+
+    /// <summary>Up to four stickers shown on a pack card (three when the pack has its own cover).</summary>
+    private List<Sticker> PackPreviews(StickerPack pack)
+    {
+        var count = covers.ContainsKey(pack.Id) ? 3 : 4;
+        var byId = stickersById;
+        return pack.StickerIds.Select(id => byId.GetValueOrDefault(id)).OfType<Sticker>().Take(count).ToList();
+    }
+    private Dictionary<Guid, Sticker> stickersById = [];
+
     private void ResetFilters()
     {
         search = "";
+        sort = "default";
         typeFilter = countFilter = storageFilter = ownershipFilter = visibilityFilter = spoilerFilter = contentFilter = "all";
     }
 
@@ -68,6 +88,7 @@ public partial class Packs
     {
         browse = await Store.ReadBrowseSnapshotAsync();
         library = browse.Library;
+        stickersById = library.Stickers.GroupBy(sticker => sticker.Id).ToDictionary(group => group.Key, group => group.First());
         covers.Clear();
         foreach (var pack in library.Packs)
         {

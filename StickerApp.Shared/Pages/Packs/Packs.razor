@@ -6,6 +6,7 @@
 @inject LibraryStore Store
 @inject StickerApp.Shared.Services.StickerPreparationService Preparation
 @inject NavigationManager Navigation
+@using StickerApp.Shared.Components.Packs
 
 @if (browse is not null)
 {
@@ -13,13 +14,17 @@
 }
 
 <PageTitle>@L["My Packs · Stik-er-in"]</PageTitle>
-<header class="page-header">
-    <h1>@L["My Packs"]</h1>
+<header class="page-header screen-header">
+    <h1>@L["My packs"]</h1>
     <div class="header-actions">
-        <label class="button file-button" title="@L["Open a .wastickers pack file"]">
-            <Icon Name="folder-import" /> @L["Import pack"]
+        <label class="button icon-button file-button" title="@L["Open a .wastickers pack file"]">
+            <Icon Name="download" /><span class="visually-hidden">@L["Import pack"]</span>
             <InputFile OnChange="ImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@busy" aria-label="@L["Import pack file"]" />
         </label>
+        @if (library.Packs.Count > 0)
+        {
+            <button class="button primary" type="button" disabled="@(busy || library.Packs.Count >= 10)" @onclick="() => showCreate = true">@L["New pack"]</button>
+        }
     </div>
 </header>
 @if (error is not null)
@@ -36,33 +41,46 @@
 }
 @if(deletingPack is not null){<DeletePackDialog Pack="deletingPack" Busy="busy" Error="@error" OnCancel="() => deletingPack=null" OnConfirm="DeletePack" />}
 @{ var visiblePacks = VisiblePacks; }
+@if (browse is not null && library.Packs.Count == 0)
+{
+    <section class="first-pack-card" style="@PackPalette.Style(Guid.Empty)" aria-labelledby="first-pack-title">
+        <div class="first-pack-art" aria-hidden="true">
+            @foreach (var art in new[] { "goose", "nee", "toast" })
+            {
+                <StickerTile><img src="_content/StickerApp.Shared/starter/@(art).webp" alt="" /></StickerTile>
+            }
+        </div>
+        <h2 id="first-pack-title">@L["Start your first pack"]</h2>
+        <p>@L["A pack holds 3 to 30 stickers. Pictures, GIFs and animated stickers can sit side by side."]</p>
+        <button class="button primary" type="button" disabled="@busy" @onclick="() => showCreate = true">@L["New pack"]</button>
+        <label class="link-button file-button">@L["Open a pack file"]
+            <InputFile OnChange="ImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@busy" aria-label="@L["Open a pack file"]" />
+        </label>
+    </section>
+}
+else if (browse is not null)
+{
 <div class="toolbar browse-toolbar">
-    <label class="browse-search">@L["Search"]<input type="search" class="search" aria-label="@L["Search packs"]" placeholder="@L["Search packs or publishers"]" @bind="search" @bind:event="oninput" /></label>
-    <div class="browse-actions">
-        <button class="button @(sort != "default" ? "browse-action-active" : "")" type="button" aria-label="@L["Sort packs"]" aria-haspopup="dialog" @onclick='() => browsePanel = "sort"'>@L["Sort"]</button>
-        <button class="button @(FilterCount > 0 ? "browse-action-active" : "")" type="button" aria-label="@L["Filter packs"]" aria-haspopup="dialog" @onclick='() => browsePanel = "filters"'>Filters @if (FilterCount > 0) { <small class="filter-count">@FilterCount</small> }</button>
-    </div>
-    <div class="browse-view-actions">
-        <LibraryViewToggle PreferenceKey="packs" OnChanged="value => listView = value" />
+    <label class="browse-search"><Icon Name="search" /><span class="visually-hidden">@L["Search"]</span><input type="search" class="search" aria-label="@L["Search packs"]" placeholder="@L["Search packs or publishers"]" @bind="search" @bind:event="oninput" /></label>
+    <div class="browse-summary">
+        <p class="browse-result" role="status">@(visiblePacks.Count == library.Packs.Count ? L.Format(library.Packs.Count == 1 ? "{0} pack" : "{0} packs", library.Packs.Count) : L.Format("Showing {0} of {1} packs", visiblePacks.Count, library.Packs.Count))</p>
+        <div class="browse-actions">
+            <button title="@L[SortLabel]" class="button browse-sort-button @(FilterCount > 0 || sort != "default" ? "browse-action-active" : "")" type="button" aria-label="@L["Sort and filter packs"]" aria-haspopup="dialog" @onclick='() => browsePanel = "filters"'>
+                <Icon Name="sliders" /><span>@L[SortLabel]</span>@if (FilterCount > 0) { <small class="filter-count">@FilterCount</small> }
+            </button>
+        </div>
+        <div class="browse-view-actions">
+            <LibraryViewToggle PreferenceKey="packs" OnChanged="value => listView = value" />
+        </div>
     </div>
 </div>
+}
 @if (browsePanel is not null)
 {
-<BrowseOptionsPopup Title="@L[browsePanel == "sort" ? "Sort packs" : "Filter packs"]" OnClose="() => browsePanel = null">
-    @if (browsePanel == "sort")
-    {
-    <label>@L["Sort by"]<select aria-label="@L["Sort packs"]" @bind="sort">
-        <option value="default">@L["Oldest added"]</option><option value="newest">@L["Newest added"]</option>
-        <option value="name-asc">@L["Name: A–Z"]</option><option value="name-desc">@L["Name: Z–A"]</option><option value="publisher">@L["Publisher: A–Z"]</option>
-        <option value="updated-desc">@L["Recently updated"]</option><option value="updates-desc">@L["Most updates"]</option><option value="public-first">@L["Public packs first"]</option>
-        <option value="group-first">@L["Group packs first"]</option><option value="solo-first">@L["Solo packs first"]</option>
-        <option value="count-desc">@L["Most stickers"]</option><option value="count-asc">@L["Fewest stickers"]</option>
-        <option value="file-desc">@L["Image files: largest first"]</option><option value="file-asc">@L["Image files: smallest first"]</option>
-        <option value="storage-desc">@L["Stored size: largest first"]</option><option value="storage-asc">@L["Stored size: smallest first"]</option>
+<BrowseOptionsPopup Title="@L["Sort and filter"]" OnClose="() => browsePanel = null" OnReset="ResetFilters" ResultCount="visiblePacks.Count">
+    <label class="sheet-field">@L["Sort by"]<select aria-label="@L["Sort packs"]" @bind="sort">
+        @foreach (var (value, label) in SortOptions) { <option value="@value">@L[label]</option> }
     </select></label>
-    }
-    else
-    {
     <div class="browse-filter-fields">
         <label>@L["Visibility"]<select @bind="visibilityFilter"><option value="all">@L["All packs"]</option><option value="public">@L["Public"]</option><option value="private">@L["Private"]</option></select></label>
         <label>@L["NSFW spoiler"]<select @bind="spoilerFilter"><option value="all">@L["All packs"]</option><option value="nsfw">@L["NSFW only"]</option><option value="safe">@L["Without NSFW spoiler"]</option></select></label>
@@ -73,44 +91,37 @@
         <label>@L["Total stored size"]<select aria-label="@L["Filter pack storage"]" @bind="storageFilter"><option value="all">@L["Any size"]</option><option value="small">Under 1 @SizeUnit</option><option value="medium">1–5 @SizeUnit</option><option value="large">5–20 @SizeUnit</option><option value="huge">20 @SizeUnit or more</option></select></label>
     </div>
     <p class="helper">@L["Stored size includes images, retained originals, and editable layers. An image shared by several packs appears in each pack's size; the library total counts it once."]</p>
-    <button class="button" type="button" @onclick="ResetFilters">@L["Reset filters"]</button>
-    }
 </BrowseOptionsPopup>
 }
-<p class="helper browse-result" role="status">@L.Format("Showing {0} of {1} packs", visiblePacks.Count, library.Packs.Count)</p>
-@if (visiblePacks.Count > 0 || library.Packs.Count == 0)
+@if (visiblePacks.Count > 0)
 {
 <div class="image-grid pack-grid @(listView ? "library-list-view" : "")">
-    <AddTile Title="@L["New pack"]" Hint="@L["Start a sticker collection"]" Disabled="@(busy || library.Packs.Count >= 10)" OnClick="() => showCreate = true" />
     @foreach (var pack in visiblePacks)
     {
-        <article class="image-card pack-card" @key="pack.Id">
+        var previews = PackPreviews(pack);
+        <article class="image-card pack-card" @key="pack.Id" style="@PackPalette.Style(pack.Id)">
             <SpoilerPreview EyeBeside="true" IsSpoiler="@library.IsNsfw(pack)" Name="@pack.Name">
-            <a class="pack-card-link" href="@($"packs/{pack.Id}")" aria-label="@L.Format("Open {0}", pack.Name)">
-                <div class="pack-cover">
-                    @if (covers.TryGetValue(pack.Id, out var cover))
-                    {
-                        <LibraryThumbnail Source="@cover" Class="spoiler-artwork" Alt="@pack.Name" />
-                    }
-                    else if (library.Stickers.FirstOrDefault(image => image.Id == pack.StickerIds.FirstOrDefault()) is { } first)
-                    {
-                        <LibraryThumbnail @key="first.FileName" Image="first" Class="spoiler-artwork" Alt="@pack.Name" />
-                    }
-                    else
-                    {
-                        <Icon Name="image" />
-                    }
-                    @if(pack.Collection is not null){<span class="pack-group-badge" role="img" aria-label="@L["Group pack"]" title="@L["Group pack"]"><Icon Name="users" /></span>}
-                </div>
+            <a class="pack-card-link pack-card-previews" href="@($"packs/{pack.Id}")" aria-label="@L.Format("Open {0}", pack.Name)" tabindex="-1">
+                @if (covers.TryGetValue(pack.Id, out var cover))
+                {
+                    <span class="pack-preview"><LibraryThumbnail Source="@cover" Class="spoiler-artwork" Alt="" /></span>
+                }
+                @foreach (var sticker in previews)
+                {
+                    <span class="pack-preview"><LibraryThumbnail @key="sticker.FileName" Image="sticker" Class="spoiler-artwork" Alt="" /></span>
+                }
+                @if (previews.Count == 0 && !covers.ContainsKey(pack.Id))
+                {
+                    <span class="pack-preview pack-preview-empty"><Icon Name="image" /></span>
+                }
             </a>
             </SpoilerPreview>
-            <a class="pack-card-link" href="@($"packs/{pack.Id}")">
-                <strong>@pack.Name @if(pack.Nsfw){<span class="nsfw-name-tag">@L["[NSFW]"]</span>}</strong>
-                <div class="pack-row-details">
-                    <small class="pack-card-publisher" title="@pack.Publisher">@L.Format("By {0}", pack.Publisher) · @pack.StickerIds.Count @L[pack.StickerIds.Count == 1 ? "sticker" : "stickers"]</small>
-                    <small class="image-file-summary">@L[PackTypeLabel(pack)] · @L.Format("{0} stored", PackSize(pack)) · @L[pack.Public ? "Public" : "Private"]</small>
-                </div>
+            <a class="pack-card-link pack-card-text" href="@($"packs/{pack.Id}")">
+                <strong class="pack-card-name">@pack.Name @if(pack.Nsfw){<span class="nsfw-name-tag">@L["[NSFW]"]</span>}</strong>
+                <span class="pack-card-publisher" title="@pack.Publisher">@L.Format(pack.StickerIds.Count == 1 ? "{0} sticker by {1}" : "{0} stickers by {1}", pack.StickerIds.Count, pack.Publisher)</span>
+                <small class="image-file-summary">@L[PackTypeLabel(pack)] · @L.Format("{0} stored", PackSize(pack)) · @L[pack.Public ? "Public" : "Private"]</small>
             </a>
+            @if (pack.Collection is not null) { <span class="pack-group-badge" role="img" aria-label="@L["Group pack"]" title="@L["Group pack"]"><Icon Name="users" /></span> }
             <div class="pack-card-actions card-overflow-actions">
                 <ActionMenu Label="@L.Format("Pack options for {0}", pack.Name)" IconOnly="true" Disabled="@busy">
                     <button class="toolbar-menu-option" type="button" @onclick="() => editingPack = pack" aria-label="@L.Format("Edit details for {0}", pack.Name)"><Icon Name="edit" /><span>@L["Edit details"]</span></button>
@@ -125,13 +136,17 @@
 }
 @if (visiblePacks.Count == 0 && library.Packs.Count > 0)
 {
-    <div class="browse-empty" role="status">
-        <div><strong>@L["No packs match your search or filters."]</strong><p class="helper">@L["Try another type or size, or clear the filters."]</p></div>
-        <div class="settings-actions">
-            <button class="button" type="button" @onclick="ResetFilters">@L["Clear filters"]</button>
+    <section class="browse-empty empty-card" role="status">
+        <StickerTile Class="empty-card-art"><img src="_content/StickerApp.Shared/starter/egg.webp" alt="" /></StickerTile>
+        <div>
+            <strong>@(string.IsNullOrWhiteSpace(search) ? L["No packs match your filters."] : L.Format("No pack called “{0}”", search.Trim()))</strong>
+            <p class="helper">@L["Check the spelling, or clear your filters."]</p>
+        </div>
+        <div class="empty-card-actions">
+            <button class="button primary" type="button" @onclick="ResetFilters">@L["Clear search and filters"]</button>
             <button class="button" type="button" disabled="@(busy || library.Packs.Count >= 10)" @onclick="() => showCreate = true">@L["New pack"]</button>
         </div>
-    </div>
+    </section>
 }
 @if (library.Packs.Count >= 10)
 {
