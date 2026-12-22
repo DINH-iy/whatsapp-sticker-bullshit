@@ -1,0 +1,47 @@
+@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
+@inject IJSRuntime JS
+@* A modal bottom sheet on phones (28 px top corners) and a centred card on wide screens.
+   The content stays in the DOM while closed, so file pickers inside keep their change events. *@
+<dialog @ref="dialog" class="folder-dialog bottom-sheet @Class" aria-labelledby="@titleId" @oncancel="Cancel" @oncancel:preventDefault>
+    <span class="bottom-sheet-grip" aria-hidden="true"></span>
+    <div class="bottom-sheet-heading">
+        <h2 id="@titleId">@Title</h2>
+        @if (HeaderContent is not null) { @HeaderContent }
+        <button class="button icon-button" type="button" @onclick="Cancel" aria-label="@L[CloseLabel]"><Icon Name="close" /></button>
+    </div>
+    <div class="bottom-sheet-body">@ChildContent</div>
+    @if (Actions is not null) { <div class="bottom-sheet-actions">@Actions</div> }
+</dialog>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string CloseLabel { get; set; } = "Close";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? HeaderContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly string titleId = "sheet-" + Guid.NewGuid().ToString("N");
+    private ElementReference dialog;
+    private IJSObjectReference? module;
+    private bool shown;
+
+    protected override async Task OnAfterRenderInteropAsync(bool firstRender)
+    {
+        if (Open == shown) return;
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/dialog.js");
+        if (IsDisposed) return;
+        shown = Open;
+        await module.InvokeVoidAsync(Open ? "open" : "close", dialog);
+    }
+
+    private Task Cancel() => OnClose.InvokeAsync();
+
+    protected override async ValueTask DisposeInteropAsync()
+    {
+        try { if (module is not null) await module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+    }
+}

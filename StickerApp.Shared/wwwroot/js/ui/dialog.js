@@ -3,6 +3,9 @@ function updateViewport() {
     const viewport = window.visualViewport;
     document.documentElement.style.setProperty('--dialog-viewport-height', `${viewport?.height ?? window.innerHeight}px`);
     document.documentElement.style.setProperty('--dialog-viewport-top', `${viewport?.offsetTop ?? 0}px`);
+    // Bottom sheets sit on the visible bottom edge, above an on-screen keyboard.
+    const hidden = viewport ? Math.max(0, window.innerHeight - viewport.offsetTop - viewport.height) : 0;
+    document.documentElement.style.setProperty('--dialog-viewport-bottom', `${hidden}px`);
 }
 updateViewport();
 window.visualViewport?.addEventListener('resize', updateViewport);
@@ -36,6 +39,12 @@ export function open(dialog) {
         if (previous?.isConnected) previous.focus();
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+}
+
+export function close(dialog) {
+    if (!dialog?.open) return;
+    if (typeof dialog.close === 'function' && !dialog.dataset.fallbackModal) dialog.close();
+    else { dialog.removeAttribute('open'); delete dialog.dataset.fallbackModal; }
 }
 
 // Native <dialog> makes the background inert but does not stop scroll chaining

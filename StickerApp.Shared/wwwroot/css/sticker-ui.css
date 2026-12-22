@@ -1,0 +1,446 @@
+/* Sticker sheet design system: type, controls, sticker tile, sheets, tab bar and sidebar.
+   Loaded after app.css, motion.css, layers.css and editor-layout.css so it sets the shared look.
+   Flat colour, thick ink lines, white die-cut edges. No gradients, no shadows. */
+
+/* ---------- Type ---------- */
+
+:root, body, button, input, select, textarea { font-family: var(--font-body); }
+
+h1, h2, h3, .heading-font {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-weight: 800;
+    font-size: calc(36px * var(--app-font-scale, 1));
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+h2 { font-weight: 700; }
+h3 { font-weight: 700; }
+
+.helper, .muted { color: var(--muted); }
+
+/* ---------- Links and focus ---------- */
+
+a, a:visited { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Buttons ---------- */
+
+.button, .text-button {
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* Buttons sitting on a white surface use the page tone so they stay visible. */
+:where(.settings-card, .modal-card, .folder-dialog, .bottom-sheet, .toolbar-dropdown, .surface) .button:not(.primary):not(.sound):not(.danger-button) {
+    background: var(--control);
+}
+
+a.button, a.button:visited { color: var(--text); text-decoration: none; }
+
+.primary, a.button.primary, a.button.primary:visited {
+    background: var(--primary-background);
+    border-color: var(--primary-background);
+    color: var(--primary-text);
+}
+
+/* In dark mode the main button follows the (possibly per-element rainbow) accent. */
+:root[data-theme="dark"] .primary,
+:root[data-theme="dark"] a.button.primary { background: var(--accent); border-color: var(--accent); color: var(--primary-text); }
+
+/* Orange is reserved for sound. */
+.button.sound, a.button.sound { background: var(--sound); color: var(--on-sound); }
+
+.button.danger-button { background: var(--danger); color: var(--on-danger); }
+.danger { color: var(--danger); }
+
+.button:disabled, .button[aria-disabled="true"] { opacity: .45; }
+
+/* Hover feedback without shadows. */
+@media (hover: hover) and (pointer: fine) {
+    .button:not(:disabled):not([aria-disabled="true"]):hover,
+    .text-button:not(:disabled):hover,
+    .color-option:not(:disabled):hover { box-shadow: none; border-color: transparent; filter: brightness(.96); }
+    :root[data-theme="dark"] .button:not(:disabled):not([aria-disabled="true"]):hover { filter: brightness(1.12); }
+    .image-card:hover, .add-sticker-card:not(:disabled):hover { box-shadow: none; }
+}
+
+/* ---------- Fields ---------- */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+select, textarea {
+    border: 2px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+select:focus-visible, textarea:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+
+input[type="range"] { accent-color: var(--accent); }
+input[type="radio"] { accent-color: var(--accent); }
+
+/* ---------- Switches ----------
+   Every on/off checkbox in a toggle row looks like a switch; .switch can be added anywhere. */
+
+.toggle-row input[type="checkbox"], input[type="checkbox"].switch, input[type="checkbox"][role="switch"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    width: 52px;
+    height: 32px;
+    margin: 6px 0;
+    border-radius: 16px;
+    background: #8b9690;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+}
+
+.toggle-row input[type="checkbox"]::after, input[type="checkbox"].switch::after, input[type="checkbox"][role="switch"]::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 150ms ease;
+}
+
+.toggle-row input[type="checkbox"]:checked, input[type="checkbox"].switch:checked, input[type="checkbox"][role="switch"]:checked { background: var(--accent); }
+.toggle-row input[type="checkbox"]:checked::after, input[type="checkbox"].switch:checked::after, input[type="checkbox"][role="switch"]:checked::after { transform: translateX(20px); }
+:root[data-theme="dark"] .toggle-row input[type="checkbox"]:checked::after,
+:root[data-theme="dark"] input[type="checkbox"].switch:checked::after,
+:root[data-theme="dark"] input[type="checkbox"][role="switch"]:checked::after { background: #151719; }
+:root[data-theme="dark"] .toggle-row input[type="checkbox"]:not(:checked),
+:root[data-theme="dark"] input[type="checkbox"].switch:not(:checked),
+:root[data-theme="dark"] input[type="checkbox"][role="switch"]:not(:checked) { background: #6b7570; }
+.toggle-row input[type="checkbox"]:disabled, input[type="checkbox"].switch:disabled { opacity: .45; cursor: default; }
+/* Windows high contrast: keep the switch outline. */
+@media (forced-colors: active) {
+    .toggle-row input[type="checkbox"], input[type="checkbox"].switch { border: 2px solid CanvasText; }
+}
+
+/* ---------- Cards ---------- */
+
+.settings-card, .modal-card {
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.folder-dialog {
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: none;
+}
+
+.folder-dialog::backdrop, .modal-backdrop, .dialog-fallback-backdrop { background: rgb(21 23 25 / .55); backdrop-filter: none; }
+
+.toolbar-dropdown {
+    border: 2px solid var(--line-strong);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: none;
+}
+
+/* ---------- Sticker tile ---------- */
+
+.sticker-tile {
+    --tile-color: var(--tile);
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 20%;
+    isolation: isolate;
+}
+
+.sticker-tile-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.sticker-tile-face { fill: var(--tile-color); }
+.sticker-tile-sound { fill: var(--sound); }
+.sticker-tile-flap { fill: var(--sound-flap); }
+.sticker-tile-bars { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
+.sticker-tile-art {
+    position: absolute;
+    inset: 15%;
+    display: grid;
+    place-items: center;
+}
+
+.sticker-tile-art > img, .sticker-tile-art > canvas, .sticker-tile-art > svg, .sticker-tile-art > picture {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.sticker-tile.is-selected { outline: 3px solid var(--line-strong); outline-offset: 3px; }
+
+/* While playing, the bars pulse (only when motion is allowed). */
+@media (prefers-reduced-motion: no-preference) {
+    .sticker-tile.is-playing .sticker-tile-bars { animation: sticker-bars 600ms ease-in-out infinite alternate; transform-origin: 107px 107px; }
+}
+@keyframes sticker-bars { from { transform: scaleY(.7); } to { transform: scaleY(1.15); } }
+
+@media (forced-colors: active) {
+    .sticker-tile-face { fill: Canvas; stroke: CanvasText; stroke-width: 2; }
+    .sticker-tile-sound, .sticker-tile-flap { fill: Highlight; }
+}
+
+/* A sound badge, e.g. "5 with sound" on a pack card. */
+.sound-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--sound);
+    color: var(--on-sound);
+    font-weight: 700;
+    font-size: calc(13px * var(--app-font-scale, 1));
+}
+.sound-badge .app-icon { width: 16px; height: 16px; stroke-width: 2.6; }
+
+/* ---------- App logo ---------- */
+
+.app-logo { display: block; width: 44px; height: 44px; overflow: visible; flex: none; }
+
+/* ---------- Bottom sheet ---------- */
+
+.bottom-sheet {
+    width: min(560px, calc(100vw - 32px));
+    padding: 8px 20px 20px;
+    overflow: auto;
+}
+
+.bottom-sheet-grip { display: none; }
+
+.bottom-sheet-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0 8px;
+}
+
+.bottom-sheet-heading h2 {
+    flex: 1;
+    margin: 0;
+    font-size: calc(26px * var(--app-font-scale, 1));
+    font-weight: 800;
+}
+
+.bottom-sheet-heading .icon-button { border-radius: 50%; }
+
+.bottom-sheet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+.bottom-sheet-actions > .button { flex: 1 1 auto; min-height: 52px; }
+
+@media (max-width: 640px) {
+    .bottom-sheet[open] {
+        top: auto;
+        bottom: var(--dialog-viewport-bottom, 0px);
+        left: 0;
+        right: 0;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(var(--dialog-viewport-height, 100vh) - 24px);
+        margin: 0;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        animation: sheet-arrive 200ms ease-out;
+    }
+    .bottom-sheet-grip {
+        display: block;
+        width: 40px;
+        height: 5px;
+        margin: 4px auto 0;
+        border-radius: 3px;
+        background: var(--line);
+    }
+}
+
+@keyframes sheet-arrive { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* The + sheet: the existing add options as a list. */
+.add-sheet-destination { margin: 0 0 12px; color: var(--muted); }
+.add-sheet-choices { display: flex; flex-direction: column; gap: 4px; }
+.add-sheet-choices .toolbar-menu-heading { display: none; }
+.add-sheet-choices .toolbar-menu-option { min-height: 56px; border-radius: 16px; }
+.add-sheet-choices a.toolbar-menu-option, .add-sheet-choices a.toolbar-menu-option:visited { color: var(--text); text-decoration: none; }
+
+/* ---------- Shell: tab bar on phones, sidebar on wide screens ---------- */
+
+.app-shell { min-height: 100dvh; }
+
+.app-tab-bar {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px;
+    min-height: var(--tab-bar-height);
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    background: var(--bar-background);
+    border-top: 1px solid var(--bar-line);
+}
+
+.app-tab, .app-tab:visited {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 12px;
+    color: var(--bar-idle);
+    text-decoration: none;
+    font-size: calc(12px * var(--app-font-scale, 1));
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.app-tab > span:not(.visually-hidden) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-tab .app-icon { width: 24px; height: 24px; stroke-width: 2; }
+.app-tab.active, .app-tab.active:visited { color: var(--accent); }
+.app-tab.offline-nav-item { opacity: .6; cursor: default; }
+
+.app-tab-add, .app-tab-add:visited {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--mint);
+    color: var(--ink);
+}
+.app-tab-add svg { width: 26px; height: 26px; }
+
+.app-sidebar { display: none; }
+
+/* Leave room for the tab bar; lift floating actions above it. */
+@media (max-width: 959.98px) {
+    .app-shell .simple-app { padding-bottom: calc(var(--tab-bar-height) + 32px + env(safe-area-inset-bottom, 0px)); }
+    .floating-whatsapp, .operation-progress-notice { bottom: calc(var(--tab-bar-height) + 16px + env(safe-area-inset-bottom, 0px)) !important; }
+    .app-status-dock { position: fixed; z-index: 49; right: 12px; bottom: calc(var(--tab-bar-height) + 12px + env(safe-area-inset-bottom, 0px)); }
+    .app-status-dock .processing-menu-content { top: auto; bottom: calc(100% + 8px); }
+}
+
+@media (min-width: 960px) {
+    .app-tab-bar { display: none; }
+
+    .app-sidebar {
+        position: fixed;
+        z-index: 40;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 24px 16px;
+        background: var(--surface);
+        overflow-y: auto;
+    }
+
+    .app-shell .simple-app { margin-left: 240px; width: auto; max-width: 1120px; }
+
+    .app-sidebar-brand, .app-sidebar-brand:visited {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 8px 18px;
+        color: var(--text);
+        text-decoration: none;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: calc(24px * var(--app-font-scale, 1));
+    }
+
+    .app-sidebar-link, .app-sidebar-link:visited {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 0 14px;
+        border-radius: 14px;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .app-sidebar-link .app-icon { width: 22px; height: 22px; stroke-width: 2; }
+    .app-sidebar-link.active, .app-sidebar-link.active:visited { background: var(--mint); color: var(--ink); }
+    .app-sidebar-link:not(.active):not(.offline-nav-item):hover { background: var(--control); color: var(--text); }
+    .app-sidebar-link.offline-nav-item { color: var(--muted); cursor: default; }
+    .app-sidebar-link.offline-nav-item .app-icon:last-of-type { margin-left: auto; width: 18px; height: 18px; }
+
+    .app-sidebar .app-sidebar-add, .app-sidebar .app-sidebar-add:visited {
+        margin-top: 12px;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 0 14px;
+        background: var(--mint);
+        color: var(--ink);
+        min-height: 46px;
+    }
+
+    .app-sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 8px; }
+
+    .app-status-dock { position: fixed; z-index: 41; left: 76px; bottom: 32px; }
+    .app-status-dock .processing-menu-content { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
+}
+
+/* ---------- Settings: items moved out of the old header ---------- */
+
+.settings-help-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-sheet[open] { animation: none !important; }
+    .toggle-row input[type="checkbox"], .toggle-row input[type="checkbox"]::after,
+    input[type="checkbox"].switch, input[type="checkbox"].switch::after { transition: none; }
+}

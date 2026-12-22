@@ -1,0 +1,32 @@
+@* One sticker on a tile. A tile with sound has its bottom-right corner peeled back to show orange
+   with three bars (from the app icon); a silent tile has a plain corner. Artwork is passed as child content. *@
+<span class="sticker-tile @(HasSound ? "has-sound" : "is-silent") @(Selected ? "is-selected" : "") @(Playing ? "is-playing" : "") @Class"
+      style="@(TileColor is null ? null : $"--tile-color:{TileColor}")">
+    <svg class="sticker-tile-shape" viewBox="0 0 120 120" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        @if (HasSound)
+        {
+            <rect class="sticker-tile-sound" x="60" y="60" width="60" height="60" rx="20" />
+            <path class="sticker-tile-face" d="M20 0H100a20 20 0 0 1 20 20V78L78 120H20a20 20 0 0 1-20-20V20A20 20 0 0 1 20 0Z" />
+            <path class="sticker-tile-flap" d="M78 120V88a10 10 0 0 1 10-10h32Z" />
+            <path class="sticker-tile-bars" d="M101.5 104v7M107 100v13M112.5 104v5" />
+        }
+        else
+        {
+            <rect class="sticker-tile-face" width="120" height="120" rx="20" />
+        }
+    </svg>
+    <span class="sticker-tile-art">@ChildContent</span>
+    @if (HasSound && SoundLabel is not null) { <span class="visually-hidden">@SoundLabel</span> }
+</span>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool HasSound { get; set; }
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public bool Playing { get; set; }
+    /// <summary>Optional tile colour (any CSS colour); defaults to the theme's tile colour.</summary>
+    [Parameter] public string? TileColor { get; set; }
+    /// <summary>Text read by screen readers for a sticker with sound, e.g. "Has sound".</summary>
+    [Parameter] public string? SoundLabel { get; set; }
+    [Parameter] public string? Class { get; set; }
+}
