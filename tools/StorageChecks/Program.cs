@@ -841,6 +841,7 @@ try
         Require(updates.All(update=>update.Stage!="Deleting app files…" && update.Stage!="Restoring app defaults…"),"Failed reset reported deletion or completion");
     });
     checks += await EditableBackupChecks.RunAsync(root, png, webp, animated);
+    checks += await SoundVideoChecks.RunAsync(png);
     Console.WriteLine($"Passed {checks} storage checks.");
 }
 finally

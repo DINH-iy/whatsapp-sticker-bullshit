@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../../StickerApp.Core/StickerApp.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
