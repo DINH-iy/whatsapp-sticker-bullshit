@@ -11,6 +11,7 @@ public partial class Settings
 
     private StickerApp.Shared.Components.Settings.LibraryStatisticsSettings? fontStatistics;
     private Task RefreshFontStats() => fontStatistics?.RefreshAsync() ?? Task.CompletedTask;
+    private bool showGuide;
     private string theme = "system";
     private string color = "green";
     private string folder = "";

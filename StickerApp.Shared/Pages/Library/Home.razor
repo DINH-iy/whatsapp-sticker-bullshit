@@ -454,6 +454,11 @@ else
     <NewPackDialog Pack="@detailsPack" OnSaved="PackDetailsSaved" OnCancel="() => renamingPack = false" />
 }
 
+<BottomSheet Open="addSheetOpen" Title="@L["New sticker"]" Class="add-sheet" OnClose="CloseAddSheet">
+    <p class="add-sheet-destination">@(CurrentPack is { } addPack ? L.Format("Goes in {0}", addPack.Name) : L["Goes in your library"])</p>
+    <div class="add-sheet-choices" @onclick="CloseAddSheet">@StickerImportChoices</div>
+</BottomSheet>
+
 @if (showVideoImport)
 {
     <VideoImportDialog LoadPicked="true" PackId="@activePack" OnClose="() => showVideoImport = false" OnImported="VideoImported" />

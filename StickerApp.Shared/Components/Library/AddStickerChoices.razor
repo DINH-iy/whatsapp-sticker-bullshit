@@ -1,5 +1,4 @@
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
-@inject NavigationManager Navigation
 @using Microsoft.AspNetCore.Components.Forms
 
 <p class="toolbar-menu-heading">@L[PackName is null ? "Add to your library" : $"Add to {PackName}"]</p>
@@ -18,15 +17,22 @@
 <OnlineOnly><button class="toolbar-menu-option" type="button" @onclick="OnGifSearch" disabled="@StickerImportsDisabled">
     <Icon Name="search" /><span>@L["Find a GIF"]<small>@L["Search and preview GIFs in a popup."]</small></span>
 </button>
-</OnlineOnly><OnlineOnly><button type="button" class="toolbar-menu-option" @onclick='()=>Navigation.NavigateTo(PackId is {} id?$"pinterest?pack={id}":"pinterest")'>
+</OnlineOnly><OnlineOnly><a class="toolbar-menu-option" href="@ImportHref("pinterest")">
     <Icon Name="link" /><span>@L["Import from Pinterest"]<small>@L["Choose photos and videos from a shared board or selection."]</small></span>
-</button></OnlineOnly>
-<OnlineOnly><button type="button" class="toolbar-menu-option" @onclick='()=>Navigation.NavigateTo(PackId is {} id?$"imgur?pack={id}":"imgur")'>
+</a></OnlineOnly>
+<OnlineOnly><a class="toolbar-menu-option" href="@ImportHref("imgur")">
     <Icon Name="link" /><span>@L["Import from Imgur"]<small>@L["Import an image, GIF, video or album link."]</small></span>
-</button></OnlineOnly>
-<button type="button" class="toolbar-menu-option" disabled="@Disabled" @onclick='()=>Navigation.NavigateTo(PackId is {} id?$"discord?pack={id}":"discord")'>
-    <Icon Name="folder-import" /><span>@L["Discord favourites"]<small>@L["Choose your Discord data ZIP, then select saved GIFs."]</small></span>
-</button>
+</a></OnlineOnly>
+@if (Disabled)
+{
+    <span class="toolbar-menu-option" role="link" aria-disabled="true"><Icon Name="folder-import" /><span>@L["Discord favourites"]<small>@L["Choose your Discord data ZIP, then select saved GIFs."]</small></span></span>
+}
+else
+{
+    <a class="toolbar-menu-option" href="@ImportHref("discord")">
+        <Icon Name="folder-import" /><span>@L["Discord favourites"]<small>@L["Choose your Discord data ZIP, then select saved GIFs."]</small></span>
+    </a>
+}
 @if (CanImportFolder)
 {
     <button class="toolbar-menu-option" type="button" @onclick="OnImportFolder" disabled="@StickerImportsDisabled">
@@ -53,4 +59,5 @@
     [Parameter] public EventCallback OnImportFolder { get; set; }
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnImportPack { get; set; }
     private bool StickerImportsDisabled => Disabled || AtCapacity;
+    private string ImportHref(string page) => PackId is { } id ? $"{page}?pack={id}" : page;
 }

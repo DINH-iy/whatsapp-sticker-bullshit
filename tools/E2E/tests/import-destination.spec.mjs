@@ -8,9 +8,7 @@ test('device imports use the open pack and offer a destination only in My Librar
     const packId = randomUUID();
     await writeFile(path.join(app.data, 'library.json'), JSON.stringify({ Stickers: [], Packs: [{ Id: packId, Name: 'Import destination', Publisher: 'Fixture', StickerIds: [] }], Folders: [] }));
     await page.goto(`${app.url}/packs/${packId}`);
-    for (const [name, route] of [['GIF search', 'gifs'], ['Import from Pinterest', 'pinterest'], ['Import from Imgur', 'imgur'], ['Import from Discord', 'discord']]) {
-        await expect(page.getByRole('link', { name, exact: true, includeHidden: true })).toHaveAttribute('href', `${route}?pack=${packId}`);
-    }
+    await expectImportsTarget(page, packId, 'Import destination');
     await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
     await page.getByLabel('Choose image files', { exact: true }).filter({ visible: true }).setInputFiles({ name: 'In pack.png', mimeType: 'image/png', buffer: png() });
     const dialog = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
@@ -64,9 +62,7 @@ test('GIF search imports straight into the open pack without a pack picker', asy
     } }));
     await page.route(source, route => route.fulfill({ contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') }));
     await page.goto(`${app.url}/packs/${packId}`);
-    for (const [name, route] of [['GIF search', 'gifs'], ['Import from Pinterest', 'pinterest'], ['Import from Imgur', 'imgur'], ['Import from Discord', 'discord']]) {
-        await expect(page.getByRole('link', { name, exact: true, includeHidden: true })).toHaveAttribute('href', `${route}?pack=${packId}`);
-    }
+    await expectImportsTarget(page, packId, 'GIF destination');
     await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
     await page.getByRole('button', { name: /^Find a GIF/ }).click();
     for (const count of [1, 2]) {
@@ -81,3 +77,19 @@ test('GIF search imports straight into the open pack without a pack picker', asy
         await expect(page.getByRole('dialog', { name: 'Add imported GIF to a pack?', exact: true })).toHaveCount(0);
     }
 });
+
+// Imports moved from the old menu to the + sheet; each one must still target the open pack.
+async function expectImportsTarget(page, packId, packName) {
+    await page.getByRole('link', { name: /^(Add a sticker|New sticker)$/ }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/packs/${packId}\\?add=1$`));
+    const sheet = page.getByRole('dialog', { name: 'New sticker', exact: true });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText(`Goes in ${packName}`);
+    for (const [name, route] of [['Import from Pinterest', 'pinterest'], ['Import from Imgur', 'imgur'], ['Discord favourites', 'discord']]) {
+        await expect(sheet.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', `${route}?pack=${packId}`);
+    }
+    await expect(sheet.getByRole('button', { name: /^Find a GIF/ })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`/packs/${packId}$`));
+}

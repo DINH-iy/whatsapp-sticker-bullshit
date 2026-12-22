@@ -12,6 +12,17 @@ public partial class Home
     private Dictionary<Guid, string> previews = [];
     private readonly HashSet<Guid> selected = [];
     [Parameter] public Guid? PackId { get; set; }
+    /// <summary>The tab bar's + opens the add sheet with <c>?add=1</c>.</summary>
+    [SupplyParameterFromQuery(Name = "add")] public int? AddRequested { get; set; }
+    private bool addSheetOpen, parametersSeen;
+    private Guid? parametersPackId;
+    private int? parametersAdd;
+    private void CloseAddSheet()
+    {
+        if (!addSheetOpen) return;
+        addSheetOpen = false;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("add", (int?)null), new NavigationOptions { ReplaceHistoryEntry = true });
+    }
     private Guid? activePack;
     // Library filters and pack creation.
     private string folderFilter = "all", folderName = "", folderDestination = "";
@@ -128,7 +139,16 @@ public partial class Home
         if (image is not null) await Edit(image);
     }
 
-    protected override Task OnParametersSetAsync() => LoadLibrary();
+    protected override Task OnParametersSetAsync()
+    {
+        // Opening or closing the add sheet (?add=1) changes only the query: keep the loaded view.
+        var addOnlyChanged = parametersSeen && parametersPackId == PackId && parametersAdd != AddRequested;
+        parametersSeen = true;
+        parametersPackId = PackId;
+        parametersAdd = AddRequested;
+        addSheetOpen = AddRequested == 1;
+        return addOnlyChanged ? Task.CompletedTask : LoadLibrary();
+    }
 
     private async Task LoadLibrary()
     {

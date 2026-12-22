@@ -1,0 +1,103 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject StickerApp.Shared.Services.ConnectionState Connection
+@* Phones: bottom tab bar (Packs, Library, +, Friends, Settings). Wide screens: sidebar.
+   Routes are unchanged; + opens the add sheet on the current pack, or on the library. *@
+
+<nav class="app-sidebar" aria-label="@L["Main navigation"]">
+    <a class="app-sidebar-brand" href="" aria-label="@L["Stik-er-in home"]">
+        <AppLogo />
+        <span>@L["Stik-er-in"]</span>
+    </a>
+    @foreach (var item in Items)
+    {
+        @if (item.Available)
+        {
+            <a class="app-sidebar-link @(item.Active ? "active" : null)" href="@item.Href" aria-current="@(item.Active ? "page" : null)"><Icon Name="@item.Icon" /><span>@L[item.Label]</span></a>
+        }
+        else
+        {
+            <span class="app-sidebar-link offline-nav-item" role="link" aria-disabled="true" title="@L["No internet connection"]"><Icon Name="@item.Icon" /><span>@L[item.Label]</span><Icon Name="wifi-off" /><span class="visually-hidden">@L["No internet connection"]</span></span>
+        }
+    }
+    <a class="button app-sidebar-add" href="@AddHref"><Icon Name="plus" /><span>@L["New sticker"]</span></a>
+    <div class="app-sidebar-foot">
+        <ProfileButton />
+    </div>
+</nav>
+
+<nav class="app-tab-bar" aria-label="@L["Main navigation"]">
+    @for (var index = 0; index < Items.Length; index++)
+    {
+        var item = Items[index];
+        @if (index == 2)
+        {
+            <a class="app-tab-add" href="@AddHref" aria-label="@L["Add a sticker"]" title="@L["Add a sticker"]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+            </a>
+        }
+        @if (item.Available)
+        {
+            <a class="app-tab @(item.Active ? "active" : null)" href="@item.Href" aria-current="@(item.Active ? "page" : null)"><Icon Name="@item.Icon" /><span>@L[item.Label]</span></a>
+        }
+        else
+        {
+            <span class="app-tab offline-nav-item" role="link" aria-disabled="true" title="@L["No internet connection"]"><Icon Name="wifi-off" /><span>@L[item.Label]</span><span class="visually-hidden">@L["No internet connection"]</span></span>
+        }
+    }
+</nav>
+
+@code {
+    private sealed record Item(string Href, string Label, string Icon, bool Active, bool Available);
+
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+
+    private Item[] Items
+    {
+        get
+        {
+            var path = Path;
+            bool Starts(string prefix) => path.Equals(prefix, StringComparison.OrdinalIgnoreCase) || path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
+            // Friends is local while it is under maintenance (people see the maintenance screen).
+            var friendsAvailable = FriendsFeature.UnderMaintenance || Connection.Online;
+            return
+            [
+                new("", "Packs", "tab-packs", path.Length == 0 || Starts("packs"), true),
+                new("library", "Library", "tab-library", Starts("library"), true),
+                new("friends", "Friends", "tab-friends", Starts("friends"), friendsAvailable),
+                new("settings", "Settings", "tab-settings", Starts("settings") || Starts("profile") || Starts("requests"), true),
+            ];
+        }
+    }
+
+    /// <summary>The add sheet opens on the pack being viewed (or the import's destination pack), else on the library.</summary>
+    private string AddHref
+    {
+        get
+        {
+            var path = Path;
+            if (path.StartsWith("packs/", StringComparison.OrdinalIgnoreCase) && Guid.TryParse(path[6..], out var id)) return $"packs/{id}?add=1";
+            if (path is "gifs" or "pinterest" or "imgur" or "discord")
+            {
+                var query = System.Web.HttpUtility.ParseQueryString(new Uri(Navigation.Uri).Query);
+                if (Guid.TryParse(query["pack"], out var queryId)) return $"packs/{queryId}?add=1";
+            }
+            return "library?add=1";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += Changed;
+        Connection.Changed += ConnectionChanged;
+    }
+
+    private void Changed(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+    private void ConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= Changed;
+        Connection.Changed -= ConnectionChanged;
+    }
+}

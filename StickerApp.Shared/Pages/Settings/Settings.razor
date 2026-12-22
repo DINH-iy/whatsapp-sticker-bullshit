@@ -9,6 +9,7 @@
 <PageTitle>@L["Settings · Stik-er-in"]</PageTitle>
 <CascadingValue Value="expansion">
 <header class="page-header settings-page-header"><h1>@L["Settings"]</h1>
+<a class="button settings-profile-link" href="profile"><Icon Name="user" />@L["Your profile"]</a>
 <div class="settings-section-actions" role="group" aria-label="@L["Settings sections"]">
     <button class="button" type="button" @onclick="() => ExpandSections(false)">@L["Collapse all"]</button>
     <button class="button" type="button" @onclick="() => ExpandSections(true)">@L["Expand all"]</button>
@@ -73,6 +74,10 @@
     <SettingsSection Title="@L["GIF search"]" Anchor="gif-search"><GifSearchSettings /></SettingsSection>
     <SettingsSection Title="@L["Pack sharing"]" Anchor="pack-sharing"><PackSharingSettings /></SettingsSection>
     <h2 class="settings-group-title">@L["Help"]</h2>
+    <div class="settings-help-links">
+        <button class="button" type="button" @onclick="() => showGuide = true"><Icon Name="help" />@L["How to use Stik-er-in"]</button>
+        <a class="button" href="requests"><Icon Name="send" />@L["Feature requests"]</a>
+    </div>
     <SettingsSection Title="@L["Help & FAQ"]" Anchor="faq">
 <section class="settings-card faq" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">@L["Help & FAQ"]</h2>
@@ -189,3 +194,4 @@
 <div class="settings-stack settings-reset-footer"><SettingsSection Title="@L["Factory reset"]"><FactoryResetSettings /></SettingsSection></div>
 
 </CascadingValue>
+@if (showGuide) { <AppGuideDialog OnClose="() => showGuide = false" /> }
