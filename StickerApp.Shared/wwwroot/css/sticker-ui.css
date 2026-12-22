@@ -342,6 +342,8 @@ input[type="radio"] { accent-color: var(--accent); }
 
 .app-tab > span:not(.visually-hidden) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-tab .app-icon { width: 24px; height: 24px; stroke-width: 2; }
+/* Long single words (German, Dutch) use Instrument Sans' narrower width instead of being cut off. */
+:root:lang(de) .app-tab > span, :root:lang(nl) .app-tab > span { font-stretch: 78%; letter-spacing: -0.01em; }
 .app-tab.active, .app-tab.active:visited { color: var(--accent); }
 .app-tab.offline-nav-item { opacity: .6; cursor: default; }
 
