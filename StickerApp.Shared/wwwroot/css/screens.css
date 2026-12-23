@@ -1515,3 +1515,4 @@ img[data-thumbnail-key]:not([src]), img[data-thumbnail-state="waiting"] { opacit
 .estimate-loading small { color: var(--muted); }
 .button-ring { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; border-radius: 50%; animation: feedback-spin 800ms linear infinite; }
 @media (prefers-reduced-motion: reduce) { .button-ring { animation: none; border-top-color: color-mix(in srgb, currentColor 30%, transparent); } }
+.sound-quick-tile > span { min-width: 0; overflow-wrap: anywhere; }
