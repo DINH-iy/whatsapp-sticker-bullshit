@@ -58,6 +58,38 @@ async function decode(key, bytes) {
 
 export function isCached(key) { return decoded.has(key); }
 
+/** Plays a sound file the page can fetch, such as a bundled meme sound. */
+export async function playUrl(key, url, reference, plays = 1) {
+    let bytes = null;
+    if (!decoded.has(key)) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('The sound file is missing.');
+        bytes = new Uint8Array(await response.arrayBuffer());
+    }
+    return play(key, bytes, reference, plays);
+}
+
+/** Small waveforms for sound tiles: `count` peaks (0–1) per URL, decoded once and kept. */
+const waves = new Map();
+export async function wave(url, count = 24) {
+    const cacheKey = url + '#' + count;
+    if (waves.has(cacheKey)) return waves.get(cacheKey);
+    const response = await fetch(url);
+    if (!response.ok) return [];
+    const Context = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    let buffer;
+    try { buffer = await new Context(1, 1, 44100).decodeAudioData(await response.arrayBuffer()); } catch { return []; }
+    const samples = buffer.getChannelData(0), size = samples.length / count, peaks = [];
+    for (let bar = 0; bar < count; bar++) {
+        let peak = 0;
+        for (let i = Math.floor(bar * size), end = Math.floor((bar + 1) * size); i < end; i++) peak = Math.max(peak, Math.abs(samples[i]));
+        peaks.push(peak);
+    }
+    const loudest = Math.max(...peaks, 0.0001), result = peaks.map(peak => Math.round(peak / loudest * 100) / 100);
+    waves.set(cacheKey, result);
+    return result;
+}
+
 /** Plays a WAV `bytes` (null when `key` is cached) `plays` times. Progress goes to reference.SoundProgress(key, play). */
 export async function play(key, bytes, reference, plays = PLAYS) {
     stop();

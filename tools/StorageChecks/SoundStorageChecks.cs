@@ -224,6 +224,9 @@ static class SoundStorageChecks
             Require(sounds.Count == 28 && sounds.All(sound => File.Exists(Path.Combine(FindRoot(), "StickerApp.Shared/wwwroot/sounds", sound.File))), "Every bundled sound must be listed with its file");
             Require(sounds.All(sound => sound.Licence.Length > 0 && sound.Source.Length > 0), "Every bundled sound needs its source and licence");
             Require(sounds.Where(sound => SoundCatalog.Matches(sound, "FAIL")).Select(sound => sound.Id).Contains("trombone"), "Search must match the category word");
+            Require(sounds.Where(sound => SoundCatalog.Matches(sound, "oops")).All(sound => sound.Category == "fail") &&
+                sounds.Any(sound => SoundCatalog.Matches(sound, "oops")) && sounds.Any(sound => sound.Category == "win" && SoundCatalog.Matches(sound, "party")),
+                "Search must match the words of a category, and only that category");
             var bad = SoundCatalog.Parse("""
                 [{"id":"ok","name":"Ok","category":"win","seconds":1,"file":"ok.m4a","source":"Made here","licence":"Original"},
                  {"id":"ok","name":"Twice","category":"win","seconds":1,"file":"twice.m4a","source":"Made here","licence":"Original"},

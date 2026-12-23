@@ -1,0 +1,83 @@
+@page "/stickers/{StickerId:guid}/sounds"
+@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
+@using System.Globalization
+
+<PageTitle>@L["Meme sounds"]</PageTitle>
+<div class="sound-library">
+    <header class="sound-library-header">
+        <a class="button icon-button" href="@EditorUrl" aria-label="@L["Back to the sound"]"><Icon Name="left" /></a>
+        <h1>@L["Meme sounds"]</h1>
+    </header>
+
+    <label class="browse-search"><Icon Name="search" /><span class="visually-hidden">@L["Search"]</span>
+        <input type="search" class="search" aria-label="@L["Search sounds"]" placeholder="@L["Search: fail, wow, drama"]" @bind="search" @bind:event="oninput" />
+    </label>
+    <div class="chip-row sound-categories" role="group" aria-label="@L["Category"]">
+        @foreach (var (value, label) in Categories)
+        {
+            <button class="chip" type="button" aria-pressed="@(search.Trim().Length == 0 && category == value ? "true" : "false")" @onclick="() => PickCategory(value)">@L[label]</button>
+        }
+    </div>
+
+    @if (sticker is null)
+    {
+        <p class="helper" role="status">@L[missing ? "This sticker no longer exists." : "Loading…"]</p>
+    }
+    else if (Items.Count == 0 && loaded)
+    {
+        <div class="sound-library-empty">
+            <h2>@L[search.Trim().Length > 0 ? "No sound called that" : "Nothing saved yet"]</h2>
+            <p>@L[search.Trim().Length > 0 ? "Try another word." : "Tap the heart on a sound to keep it here."]</p>
+        </div>
+    }
+    else
+    {
+        var shownKey = Selected?.Key;
+        <div class="sound-library-grid">
+            @foreach (var item in Items)
+            {
+                var playing = Player.PlayingClip == item.Key;
+                <div class="sound-card @(item.Key == shownKey ? "is-selected" : "") @(playing ? "is-playing" : "")">
+                    <button type="button" class="sound-card-play" aria-pressed="@(item.Key == shownKey ? "true" : "false")" aria-label="@L.Format(playing ? "Stop {0}" : "Play {0}", item.Name)" @onclick="() => Tap(item)">
+                        <svg class="sound-card-wave" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d="@WavePath(item)" /></svg>
+                        <span><strong>@item.Name</strong><small>@Seconds(item.DurationMs)</small></span>
+                    </button>
+                    @if (item.Own)
+                    {
+                        <button type="button" class="sound-card-heart" aria-label="@L.Format("Delete {0} from my sounds", item.Name)" @onclick="() => deleting = item"><Icon Name="trash" /></button>
+                    }
+                    else
+                    {
+                        <button type="button" class="sound-card-heart" aria-pressed="@(item.Saved ? "true" : "false")" aria-label="@L.Format(item.Saved ? "Remove from saved: {0}" : "Save {0}", item.Name)" @onclick="() => ToggleSaved(item)" disabled="@busy">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="@(item.Saved ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20Z" /></svg>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+    @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+
+    @if (sticker is not null && Selected is { } current)
+    {
+        var playing = Player.PlayingClip == current.Key;
+        <section class="sound-library-bar" aria-label="@L["Your sticker"]">
+            <button type="button" class="sound-library-sticker" @onclick="() => Tap(current)" aria-label="@L.Format(playing ? "Stop {0}" : "Play {0}", current.Name)">
+                <StickerTile HasSound="true" Playing="playing" SoundLabel="@L["Has sound"]"><LibraryThumbnail Image="sticker" Alt="" /></StickerTile>
+            </button>
+            <span class="sound-library-now" role="status"><strong>@current.Name</strong><span>@L[playing ? "Playing on your sticker" : "Tap a sound to hear it"]</span></span>
+            <a class="button sound" href="@UseUrl(current)">@L["Use this"]</a>
+        </section>
+    }
+</div>
+
+@if (deleting is { } doomed)
+{
+    <BottomSheet Open="true" Title="@L.Format("Delete {0}?", doomed.Name)" OnClose="() => deleting = null">
+        <ChildContent><p>@L["Stickers that already use it keep their sound."]</p></ChildContent>
+        <Actions>
+            <button class="button danger-button" type="button" @onclick="DeleteOwn" disabled="@busy">@L["Delete sound"]</button>
+            <button class="link-button" type="button" @onclick="() => deleting = null">@L["Keep it"]</button>
+        </Actions>
+    </BottomSheet>
+}

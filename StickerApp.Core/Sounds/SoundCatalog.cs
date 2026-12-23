@@ -30,11 +30,25 @@ public static class SoundCatalog
          sound.File.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) || sound.File.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase)) &&
         !string.IsNullOrWhiteSpace(sound.Source) && !string.IsNullOrWhiteSpace(sound.Licence);
 
-    /// <summary>Matches a search on the name, the id or the category word ("fail" finds the sad trombone).</summary>
+    /// <summary>Words that find every sound in a category, so "oops" finds the fails and "party" the wins.</summary>
+    public static readonly IReadOnlyDictionary<string, string> CategoryWords = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["fail"] = "fail wrong lose sad oops broken",
+        ["drama"] = "drama scary suspense wow shock",
+        ["funny"] = "funny silly joke lol haha weird",
+        ["win"] = "win yes wow party celebrate correct money",
+        ["animals"] = "animals animal pet farm"
+    };
+
+    /// <summary>Matches a search on the name, the id, the category or its words ("fail" finds the sad trombone).</summary>
     public static bool Matches(BundledSound sound, string search)
     {
         var text = search.Trim();
         return text.Length == 0 || sound.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-            sound.Category.Contains(text, StringComparison.OrdinalIgnoreCase) || sound.Id.Contains(text, StringComparison.OrdinalIgnoreCase);
+            sound.Category.Contains(text, StringComparison.OrdinalIgnoreCase) || sound.Id.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+            CategoryWords.TryGetValue(sound.Category, out var words) && words.Split(' ').Any(word => word.StartsWith(text, StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>The first sounds in the list, which is kept in the order people reach for them.</summary>
+    public const int PopularCount = 10;
 }

@@ -62,7 +62,11 @@
                     </button>
                 }
             </div>
-            @if (catalog.Count == 0 && catalogLoaded) { <p class="helper">@L["The meme sounds could not be loaded."]</p> }
+            @if (catalog.Count > 0)
+            {
+                <a class="sound-all-link" href="@($"stickers/{StickerId}/sounds?from={Uri.EscapeDataString(From)}")"><span>@L.Format("All {0} meme sounds", catalog.Count)</span><Icon Name="right" /></a>
+            }
+            else if (catalogLoaded) { <p class="helper">@L["The meme sounds could not be loaded."]</p> }
         }
         else if (tab == "file")
         {

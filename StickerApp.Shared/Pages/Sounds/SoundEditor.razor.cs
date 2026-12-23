@@ -12,6 +12,9 @@ public partial class SoundEditor
 {
     [Parameter] public Guid StickerId { get; set; }
     [SupplyParameterFromQuery(Name = "from")] public string? FromRequested { get; set; }
+    /// <summary>A meme sound or saved sound chosen in the sound library.</summary>
+    [SupplyParameterFromQuery(Name = "pick")] public string? PickRequested { get; set; }
+    [SupplyParameterFromQuery(Name = "saved")] public Guid? SavedRequested { get; set; }
     [Inject] private LibraryStore Store { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
@@ -76,8 +79,32 @@ public partial class SoundEditor
         try { catalog = await Bundled.ReadAsync(); }
         catch (Exception exception) when (exception is JSException or System.Text.Json.JsonException) { Log.Write("Warning", "Sounds", "The meme sound list could not be read.", exception); }
         catalogLoaded = true;
-        await LoadCurrentAsync();
+        if (!await LoadPickedAsync()) await LoadCurrentAsync();
         StateHasChanged();
+    }
+
+    /// <summary>A sound chosen in the library opens ready to trim; it was just heard there, so it does not play again.</summary>
+    private async Task<bool> LoadPickedAsync()
+    {
+        if (editor is null) return false;
+        if (PickRequested is { } id && catalog.FirstOrDefault(sound => sound.Id == id) is { } bundled)
+        {
+            tab = "sounds";
+            await Work(() => LoadAsync(() => editor.InvokeAsync<LoadResult>("loadUrl", BundledSounds.Url(bundled)), "library", bundled.Id, bundled.Name));
+            return true;
+        }
+        if (SavedRequested is { } savedId && (await Store.ReadAsync()).Sounds.FirstOrDefault(sound => sound.Id == savedId) is { FileName: not null } saved)
+        {
+            tab = "sounds";
+            await Work(async () =>
+            {
+                var bytes = await Store.ReadSavedSoundAsync(saved) ?? throw new InvalidOperationException("The sound file is missing.");
+                using var stream = new DotNetStreamReference(new MemoryStream(bytes));
+                await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), "saved", saved.Id.ToString(), saved.Name);
+            });
+            return true;
+        }
+        return false;
     }
 
     /// <summary>A sticker that has a sound opens on it, with its trim, so it can be changed.</summary>
@@ -96,7 +123,7 @@ public partial class SoundEditor
             var hasSource = current.SoundSourceFileName is not null;
             var bytes = await Store.ReadStickerSoundAsync(current, hasSource) ?? throw new InvalidOperationException("The sound file is missing.");
             using var stream = new DotNetStreamReference(new MemoryStream(bytes));
-            tab = "file";
+            tab = edit?.Source == "saved" ? "sounds" : "file";
             await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), hasSource ? edit?.Source ?? "file" : "current", edit?.SourceId,
                 current.SoundName ?? "Sound", hasSource ? edit : null);
         });

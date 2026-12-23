@@ -34,6 +34,45 @@ public sealed class StickerSoundPlayer : IAsyncDisposable
     public event Action? Changed;
 
     public bool IsPlaying(Guid id) => PlayingId == id;
+    /// <summary>The sound playing that is not a sticker's own, such as a meme sound being tried.</summary>
+    public string? PlayingClip { get; private set; }
+
+    /// <summary>Plays a meme sound (by URL) or saved sound (by bytes) once, or stops it when it is already playing.</summary>
+    public async Task ToggleClipAsync(string key, string? url, Func<Task<byte[]?>>? bytes = null, int plays = 1)
+    {
+        if (PlayingClip == key) { await StopAsync(); return; }
+        await StopAsync();
+        PlayingClip = key; Play = 1; playingKey = key;
+        Changed?.Invoke();
+        try
+        {
+            var script = await ModuleAsync();
+            reference ??= DotNetObjectReference.Create(this);
+            if (url is not null) await script.InvokeVoidAsync("playUrl", key, url, reference, plays);
+            else
+            {
+                var data = await script.InvokeAsync<bool>("isCached", key) ? null : bytes is null ? null : await bytes();
+                if (playingKey != key) return;
+                await script.InvokeVoidAsync("play", key, data, reference, plays);
+            }
+        }
+        catch (Exception error) when (error is JSException or InvalidOperationException or IOException)
+        {
+            if (playingKey == key) Clear();
+            throw new InvalidOperationException("This sound could not be played.", error);
+        }
+        catch (Exception error) when (error is JSDisconnectedException or TaskCanceledException)
+        {
+            if (playingKey == key) Clear();
+        }
+    }
+
+    /// <summary>A small waveform for a sound tile, or none when the sound cannot be read here.</summary>
+    public async Task<double[]> WaveAsync(string url, int count = 24)
+    {
+        try { return await (await ModuleAsync()).InvokeAsync<double[]>("wave", url, count); }
+        catch (Exception error) when (error is JSException or JSDisconnectedException or TaskCanceledException) { return []; }
+    }
 
     /// <summary>Loads the script early so the first tap can unlock audio on WebKit.</summary>
     public async Task PrepareAsync()
@@ -54,7 +93,7 @@ public sealed class StickerSoundPlayer : IAsyncDisposable
     {
         if (sticker.SoundFileName is not { } file) return;
         var key = file;
-        PlayingId = sticker.Id; Play = 1; playingKey = key;
+        PlayingId = sticker.Id; PlayingClip = null; Play = 1; playingKey = key;
         Changed?.Invoke();
         try
         {
@@ -78,7 +117,7 @@ public sealed class StickerSoundPlayer : IAsyncDisposable
 
     public async Task StopAsync()
     {
-        if (PlayingId is null) return;
+        if (PlayingId is null && PlayingClip is null) return;
         Clear();
         if (module is null) return;
         try { await module.InvokeVoidAsync("stop"); }
@@ -97,7 +136,7 @@ public sealed class StickerSoundPlayer : IAsyncDisposable
 
     private void Clear()
     {
-        PlayingId = null; Play = 0; playingKey = null;
+        PlayingId = null; PlayingClip = null; Play = 0; playingKey = null;
         Changed?.Invoke();
     }
 
