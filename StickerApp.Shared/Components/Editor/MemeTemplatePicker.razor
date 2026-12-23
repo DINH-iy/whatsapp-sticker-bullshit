@@ -9,6 +9,7 @@
             <button class="button" type="button" disabled="@(Disabled || AvailableLayers < (placement == "both" ? 4 : 2))" @onclick="() => Choose(placement)"><span class="meme-placement-preview meme-placement-@placement" aria-hidden="true"></span><span>@L[placement == "top" ? "Above image" : placement == "bottom" ? "Below image" : "Above and below"]</span></button>
         }
         </div>
+        <p class="helper meme-placement-note">@L["You can move and restyle the text afterwards, like any other layer."]</p>
     </BrowseOptionsPopup>
 }
 @code {

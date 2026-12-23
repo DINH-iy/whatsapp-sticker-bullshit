@@ -11,7 +11,7 @@
         <EditorHelp Animated="Animated" />
         <EditorPopup Disabled="@(working || tool != "")">
             @Options
-            <button class="button editor-option-button" type="button" @onclick='() => Run("reset")' disabled="@(working || tool != "")"><Icon Name="reset" />@L["Reset image"]</button>
+            <button class="button editor-option-button" type="button" @onclick='() => Run("reset")' disabled="@(working || tool != "")"><Icon Name="reset" /><span>@L["Start over"]<small>@L["Back to how it was when you opened it"]</small></span></button>
         </EditorPopup>
     </div>
     <div class="customizer-preview-dock">

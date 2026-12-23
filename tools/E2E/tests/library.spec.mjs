@@ -211,7 +211,6 @@ test('adding text focuses the caption and RGBA controls stay centered', async ({
     const layers = page.getByRole('dialog', { name: 'Layer editor', exact: true });
     const caption = layers.getByRole('textbox', { name: 'Text content', exact: true });
     await expect(caption).toBeFocused(); await expect(caption).toBeInViewport();
-    await layers.getByRole('button', { name: 'Color & gradient', exact: true }).click();
     await layers.getByRole('button', { name: 'Text color', exact: true }).click();
     const picker = page.getByRole('dialog', { name: 'Text color', exact: true });
     await expect(picker.getByLabel('Highlight alpha percent', { exact: true })).toBeVisible();

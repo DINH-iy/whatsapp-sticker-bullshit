@@ -1,11 +1,13 @@
 <AppDisclosure Class="editor-zoom-menu" SummaryClass="button" Label="@L["Zoom and pan controls"]" Popup="true"><Header><Icon Name="search" /><span data-view-zoom-label>100%</span></Header><ChildContent>
     <div class="editor-view-controls" role="group" aria-label="@L["Preview zoom and pan"]">
-        <button type="button" class="button icon-button" data-view-zoom-out aria-label="@L["Zoom out"]">−</button>
-        <input type="number" data-view-zoom aria-label="@L["Preview zoom percent"]" min="25" max="400" step="25" value="100" />
-        <span>%</span>
-        <button type="button" class="button icon-button" data-view-zoom-in aria-label="@L["Zoom in"]">+</button>
-        <button type="button" class="button" data-view-pan aria-label="@L["Pan preview"]" aria-pressed="false">@L["Pan"]</button>
-        <button type="button" class="button" data-view-reset>@L["Fit"]</button>
+        <div class="editor-zoom-stepper">
+            <button type="button" class="button icon-button" data-view-zoom-out aria-label="@L["Zoom out"]">−</button>
+            <span class="editor-zoom-value"><input type="number" data-view-zoom aria-label="@L["Preview zoom percent"]" min="25" max="400" step="25" value="100" /><span aria-hidden="true">%</span></span>
+            <button type="button" class="button icon-button" data-view-zoom-in aria-label="@L["Zoom in"]">+</button>
+        </div>
+        <button type="button" class="button editor-zoom-fit" data-view-reset>@L["Fit"]</button>
+        <button type="button" class="editor-pan-switch" data-view-pan aria-pressed="false"><span>@L["Move the canvas"]<small>@L["One finger moves the view instead of drawing"]</small></span><span class="editor-pan-track" aria-hidden="true"></span></button>
+        <p class="editor-zoom-note">@L["Zooming only changes your view, not the sticker."]</p>
     </div>
 </ChildContent></AppDisclosure>
 

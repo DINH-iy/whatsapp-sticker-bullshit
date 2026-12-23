@@ -17,14 +17,14 @@
     {
         <section class="shape-picker" aria-label="@L["Choose a shape"]">
             <div class="shape-picker-heading"><h3>@L["Add shape"]</h3><button class="button icon-button" type="button" @onclick="() => showShapes=false" aria-label="@L["Close shape picker"]"><Icon Name="close" /></button></div>
-            <div class="shape-style-controls">
-                <label class="toggle-row"><input type="checkbox" @bind="shapeFilled" @bind:after="EnsureShapeOutline" />@L["Filled shape"]</label>
-                @if(shapeFilled){<label>@L["Fill color"]<ColorPicker @bind-Value="shapeColor" Label="Shape fill color" /></label>}
-                <label>@L["Outline thickness"]<input type="number" inputmode="decimal" min="0" max="64" step="0.5" @bind="shapeThickness" /></label>
-                <label>@L["Corner rounding"]<input type="number" inputmode="decimal" min="0" max="100" step="1" @bind="shapeRounding" /></label>
-                <label>@L["Outline color"]<ColorPicker @bind-Value="shapeOutlineColor" Label="Shape outline color" /></label>
-            </div>
             <div class="shape-picker-grid">@foreach(var shape in Shapes){<button class="button" type="button" @onclick="() => AddShape(shape.Kind,shape.Name)" disabled="@(working || !shapeFilled && shapeThickness<=0)" aria-label="@L[shape.Name]" title="@L[shape.Name]"><ShapePreview Kind="@shape.Kind" Fill="@(shapeFilled?shapeColor:"none")" Stroke="@shapeOutlineColor" Thickness="@shapeThickness" Rounding="@shapeRounding" /></button>}</div>
+            <div class="shape-style-controls tool-card">
+                @if(shapeFilled){<div class="shape-color-field"><span>@L["Fill color"]</span><ColorSwatches @bind-Value="shapeColor" Label="Shape fill color" PickerLabel="Shape fill color" Disabled="@working" /></div>}
+                <div class="shape-color-field"><span>@L["Outline color"]</span><ColorSwatches @bind-Value="shapeOutlineColor" Label="Shape outline color" PickerLabel="Shape outline color" Disabled="@working" /></div>
+                <ToolSlider Label="Outline" AriaLabel="Outline thickness" @bind-Value="shapeThickness" Min="0" Max="64" Step="0.5" Disabled="@working" />
+                <ToolSlider Label="Corner rounding" @bind-Value="shapeRounding" Min="0" Max="100" Disabled="@working" />
+                <label class="toggle-row shape-filled-switch"><span>@L["Filled"]</span><input type="checkbox" role="switch" @bind="shapeFilled" @bind:after="EnsureShapeOutline" disabled="@working" /></label>
+            </div>
         </section>
     }
     @if (loading) { <p class="status-info" role="status"><span class="feedback-spinner" aria-hidden="true"></span> @L.Message(progress)</p> }
@@ -72,9 +72,11 @@
                 </div>
                     </ChildContent></AppDisclosure>
                     <EditorPopup Disabled="@(working || quickPanel != "")">
-        <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" @bind="nsfw" disabled="@working" />@L["NSFW spoiler"]</label>
-        <label for="composition-name">@L["Sticker name"]</label>
+        <label for="composition-name">@L["Name"]</label>
         <input id="composition-name" class="layer-name" @bind="name" @bind:event="oninput" maxlength="128" disabled="@(working || layerEditSource is not null)" />
+        <div class="editor-option-group">
+            <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" role="switch" @bind="nsfw" disabled="@working" /><span>@L["Blur as NSFW"]</span></label>
+        </div>
 
                     </EditorPopup>
                 </div>

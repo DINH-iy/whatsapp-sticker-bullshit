@@ -1,14 +1,49 @@
 @implements IDisposable
 
 <section class="text-layer-editor" aria-label="@L["Text formatting"]">
-    <AppDisclosure Open="true"><Header>@L["Caption & placement"]</Header><ChildContent>
-    <label>@L["Caption"]<textarea aria-label="@L["Text content"]" rows="3" maxlength="1000" @bind="draft.Content" @bind:event="oninput" @bind:after="Changed" placeholder="@L["Type text or paste emoji…"]"></textarea></label>
-    <div class="text-layout-controls">
-        <div class="text-segmented-control" role="group" aria-label="@L["Text flow"]">
-            <button class="button" type="button" aria-pressed="@(draft.Wrap ? "true" : "false")" disabled="@Disabled" @onclick="() => SetWrap(true)">@L["Wrap"]</button>
-            <button class="button" type="button" aria-pressed="@(!draft.Wrap ? "true" : "false")" disabled="@Disabled" @onclick="() => SetWrap(false)">@L["Overflow"]</button>
+    <label class="text-caption-field">@L["Caption"]<textarea aria-label="@L["Text content"]" rows="2" maxlength="1000" @bind="draft.Content" @bind:event="oninput" @bind:after="Changed" placeholder="@L["Type text or paste emoji…"]"></textarea></label>
+    <div class="text-pick-row">
+        <label>@L["Font"]<select aria-label="@L["Text font"]" @bind="draft.Font" @bind:after="Changed" disabled="@Disabled">
+            <option value="meme">@L["Meme · Anton"]</option><option value="sans">@L["Sans serif"]</option><option value="serif">@L["Serif"]</option><option value="mono">@L["Monospace"]</option>
+            @if (draft.Font.StartsWith("custom-") && !Fonts.Any(font => font.Id == draft.Font)) { <option value="@draft.Font">@L["Embedded custom font"]</option> }
+            @foreach (var font in Fonts) { <option value="@font.Id">@font.Name</option> }
+        </select></label>
+        <label>@L["Flow"]<select aria-label="@L["Text flow"]" value="@(draft.Wrap ? "wrap" : "overflow")" disabled="@Disabled" @onchange="SetFlow">
+            <option value="wrap">@L["Wrap"]</option><option value="overflow">@L["Overflow"]</option>
+        </select></label>
+    </div>
+    <div class="tool-card text-style-card">
+        <ColorSwatches Value="@draft.Color" ValueChanged="SetColor" Label="Text color" PickerLabel="Text color" Disabled="@Disabled" />
+        <ToolSlider Label="Size" AriaLabel="Text font size" Value="@draft.FontSize" ValueChanged="SetFontSize" Min="8" Max="256" Disabled="@Disabled" />
+        <ToolSlider Label="Outline" AriaLabel="Outline width" Value="@draft.OutlineWidth" ValueChanged="SetOutlineWidth" Min="0" Max="16" Disabled="@Disabled" />
+        <div class="text-style-toggles" role="group" aria-label="@L["Text style"]">
+            <button class="button" type="button" aria-pressed="@(draft.Bold ? "true" : "false")" disabled="@Disabled" @onclick="() => Toggle(o => o.Bold = !o.Bold)"><b>@L["Bold"]</b></button>
+            <button class="button" type="button" aria-pressed="@(draft.Italic ? "true" : "false")" disabled="@Disabled" @onclick="() => Toggle(o => o.Italic = !o.Italic)"><i>@L["Italic"]</i></button>
+            <button class="button" type="button" aria-pressed="@(draft.Uppercase ? "true" : "false")" disabled="@Disabled" @onclick="() => Toggle(o => o.Uppercase = !o.Uppercase)">@L["CAPS"]</button>
+            <button class="button" type="button" aria-pressed="@(draft.Underline ? "true" : "false")" disabled="@Disabled" @onclick="() => Toggle(o => o.Underline = !o.Underline)"><u>@L["Underline"]</u></button>
+            <button class="button" type="button" aria-pressed="@(draft.Strike ? "true" : "false")" disabled="@Disabled" @onclick="() => Toggle(o => o.Strike = !o.Strike)"><s>@L["Strikethrough"]</s></button>
         </div>
-        <label>@L["Text box width"]<input type="number" aria-label="@L["Text box width"]" min="32" max="1000" @bind="draft.MaxWidth" @bind:after="Changed" disabled="@Disabled" /></label>
+    </div>
+    <AppDisclosure Class="text-more"><Header>@L["Gradient, shadow & background"]</Header><ChildContent>
+        <div class="text-format-grid">
+            <label>@L["Outline color"]<ColorPicker @bind-Value="draft.OutlineColor" @bind-Value:after="Changed" Label="Outline color" /></label>
+            <label><input type="checkbox" role="switch" @bind="draft.Gradient" @bind:after="Changed" />@L["Gradient"]</label>
+            @if (draft.Gradient)
+            {
+                <label>@L["Second color"]<ColorPicker @bind-Value="draft.GradientColor" @bind-Value:after="Changed" Label="Second text color" /></label>
+                <label>@L["Gradient angle"]<input type="range" aria-label="@L["Text gradient angle"]" min="-180" max="180" @bind="draft.GradientAngle" @bind:event="oninput" @bind:after="Changed" /></label>
+            }
+            <label><input type="checkbox" role="switch" @bind="draft.Shadow" @bind:after="Changed" />@L["Shadow"]</label>
+            <label>@L["Shadow color"]<ColorPicker @bind-Value="draft.ShadowColor" @bind-Value:after="Changed" Label="Shadow color" /></label>
+            <label><input type="checkbox" role="switch" @bind="draft.Background" @bind:after="Changed" />@L["Background"]</label>
+            <label>@L["Background color"]<ColorPicker @bind-Value="draft.BackgroundColor" @bind-Value:after="Changed" Label="Background color" /></label>
+        </div>
+    </ChildContent></AppDisclosure>
+    <AppDisclosure Class="text-more"><Header>@L["Box, alignment & placement"]</Header><ChildContent>
+        <div class="text-format-grid">
+            <label>@L["Text box width"]<input type="number" aria-label="@L["Text box width"]" min="32" max="1000" @bind="draft.MaxWidth" @bind:after="Changed" disabled="@Disabled" /></label>
+            <label>@L["Line spacing"]<input type="number" min="0.8" max="3" step="0.05" @bind="draft.LineHeight" @bind:after="Changed" disabled="@Disabled" /></label>
+        </div>
         <div class="text-segmented-control text-alignment-control" role="group" aria-label="@L["Text alignment"]">
             @foreach (var alignment in new[] { "left", "center", "right" })
             {
@@ -16,57 +51,17 @@
             }
         </div>
         <p class="helper">@L["Wrap starts a new line at the text box width. Overflow keeps each paragraph on one line."]</p>
-    </div>
-    <div class="text-placement-tools" role="group" aria-label="@L["Text placement"]">
-        @foreach (var place in new[] { "top", "center", "bottom" })
-        {
-            <button type="button" class="button" @onclick="() => Place(place)" disabled="@Disabled">@L[place]</button>
-        }
-        <small class="helper">@L["Drag the text on the canvas for free placement."]</small>
-    </div>
+        <div class="text-placement-tools" role="group" aria-label="@L["Text placement"]">
+            @foreach (var place in new[] { "top", "center", "bottom" })
+            {
+                <button type="button" class="button" @onclick="() => Place(place)" disabled="@Disabled">@L[place]</button>
+            }
+            <small class="helper">@L["Drag the text on the canvas for free placement."]</small>
+        </div>
     </ChildContent></AppDisclosure>
-    <AppDisclosure><Header>@L["Font & formatting"]</Header><ChildContent>
-    <label>@L["Font"]<select aria-label="@L["Text font"]" @bind="draft.Font" @bind:after="Changed">
-        <option value="meme">@L["Meme · Anton"]</option><option value="sans">@L["Sans serif"]</option><option value="serif">@L["Serif"]</option><option value="mono">@L["Monospace"]</option>
-        @if (draft.Font.StartsWith("custom-") && !Fonts.Any(font => font.Id == draft.Font)) { <option value="@draft.Font">@L["Embedded custom font"]</option> }
-        @foreach (var font in Fonts) { <option value="@font.Id">@font.Name</option> }
-    </select></label>
-    <label class="button file-button"><Icon Name="plus" /><span>@L["Upload font"]</span>
+    <label class="button file-button text-font-upload"><Icon Name="plus" /><span>@L["Upload a font"]</span>
         <InputFile OnChange="OnImportFont" accept=".ttf,.otf,.woff,.woff2" disabled="@Disabled" aria-label="@L["Upload custom font"]" />
     </label>
-    <div class="text-format-grid">
-        <label>@L["Font size"]<input type="number" aria-label="@L["Text font size"]" min="8" max="256" @bind="draft.FontSize" @bind:after="Changed" /></label>
-        <label>@L["Line spacing"]<input type="number" min="0.8" max="3" step="0.05" @bind="draft.LineHeight" @bind:after="Changed" /></label>
-    </div>
-    <div class="text-style-toggles">
-        <label><input type="checkbox" @bind="draft.Bold" @bind:after="Changed" />@L["Bold"]</label>
-        <label><input type="checkbox" @bind="draft.Italic" @bind:after="Changed" />@L["Italic"]</label>
-        <label><input type="checkbox" @bind="draft.Underline" @bind:after="Changed" />@L["Underline"]</label>
-        <label><input type="checkbox" @bind="draft.Strike" @bind:after="Changed" />@L["Strikethrough"]</label>
-        <label><input type="checkbox" @bind="draft.Uppercase" @bind:after="Changed" />@L["UPPERCASE"]</label>
-    </div>
-    </ChildContent></AppDisclosure>
-    <AppDisclosure><Header>@L["Color & gradient"]</Header><ChildContent>
-        <div class="text-format-grid">
-            <label>@L["Text color"]<ColorPicker @bind-Value="draft.Color" @bind-Value:after="Changed" Label="Text color" /></label>
-            <label><input type="checkbox" @bind="draft.Gradient" @bind:after="Changed" />@L["Gradient"]</label>
-            @if (draft.Gradient)
-            {
-                <label>@L["Second color"]<ColorPicker @bind-Value="draft.GradientColor" @bind-Value:after="Changed" Label="Second text color" /></label>
-                <label>@L["Gradient angle"]<input type="range" aria-label="@L["Text gradient angle"]" min="-180" max="180" @bind="draft.GradientAngle" @bind:event="oninput" @bind:after="Changed" /></label>
-            }
-        </div>
-    </ChildContent></AppDisclosure>
-    <AppDisclosure><Header>@L["Outline, shadow & background"]</Header><ChildContent>
-        <div class="text-format-grid">
-            <label>@L["Outline width"]<input type="number" min="0" max="16" @bind="draft.OutlineWidth" @bind:after="Changed" /></label>
-            <label>@L["Outline color"]<ColorPicker @bind-Value="draft.OutlineColor" @bind-Value:after="Changed" Label="Color" /></label>
-            <label><input type="checkbox" @bind="draft.Shadow" @bind:after="Changed" />@L["Shadow"]</label>
-            <label>@L["Shadow color"]<ColorPicker @bind-Value="draft.ShadowColor" @bind-Value:after="Changed" Label="Color" /></label>
-            <label><input type="checkbox" @bind="draft.Background" @bind:after="Changed" />@L["Background"]</label>
-            <label>@L["Background color"]<ColorPicker @bind-Value="draft.BackgroundColor" @bind-Value:after="Changed" Label="Color" /></label>
-        </div>
-    </ChildContent></AppDisclosure>
     <p class="helper">@L["Use the canvas handles to resize and rotate. Emoji appearance follows your device."]</p>
 </section>
 
@@ -87,8 +82,12 @@
         if (!ReferenceEquals(previous, Value) && !dirty) draft = Copy(Value);
         previous = Value;
     }
-    private async Task SetWrap(bool wrap) { draft.Wrap = wrap; await Changed(); }
     private async Task SetAlignment(string alignment) { draft.Align = alignment; await Changed(); }
+    private async Task SetFlow(ChangeEventArgs args) { draft.Wrap = args.Value?.ToString() != "overflow"; await Changed(); }
+    private async Task SetColor(string color) { draft.Color = color; await Changed(); }
+    private async Task SetFontSize(double size) { draft.FontSize = size; await Changed(); }
+    private async Task SetOutlineWidth(double width) { draft.OutlineWidth = width; await Changed(); }
+    private async Task Toggle(Action<TextLayerOptions> change) { change(draft); await Changed(); }
     private async Task Changed()
     {
         dirty = true; debounce?.Cancel(); var current = debounce = new();
