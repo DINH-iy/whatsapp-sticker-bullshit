@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { root } from '../setup.mjs';
 
-const catalog = async () => JSON.parse(await readFile(path.join(root, 'StickerApp.Shared/wwwroot/sounds/sounds.json'), 'utf8'));
+const catalog = async () => JSON.parse(await readFile(path.join(root, 'StickerApp.Shared/obj/Debug/net10.0/template-sounds/sounds/sounds.json'), 'utf8'));
 
 async function openLibraryFor(page, app, packId, name) {
     await page.goto(`${app.url}/packs/${packId}`);
@@ -40,7 +40,7 @@ test('meme sounds: search finds category words, categories filter, a tap plays o
     await categories.getByRole('button', { name: 'Saved', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Nothing saved yet', exact: true })).toBeVisible();
 
-    await categories.getByRole('button', { name: 'Popular', exact: true }).click();
+    await search.fill('Sad trombone');
     await page.getByRole('button', { name: 'Play Sad trombone', exact: true }).first().click();
     const bar = page.getByRole('region', { name: 'Your sticker', exact: true });
     await expect(bar).toContainText('Sad trombone');
@@ -50,21 +50,23 @@ test('meme sounds: search finds category words, categories filter, a tap plays o
     await page.getByRole('button', { name: 'Stop Sad trombone', exact: true }).first().click();
     await expect(bar).toContainText('Tap a sound to hear it');
     expect((await audio(page)).stopped).toBe(1);
+    await search.fill('');
+    await categories.getByRole('button', { name: 'Popular', exact: true }).click();
 
     await page.getByRole('button', { name: 'Save Deep boom', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Remove from saved: Deep boom', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(async () => (await app.library()).Sounds?.map(sound => sound.BundledId)).toEqual(['boom']);
+    await expect.poll(async () => (await app.library()).Sounds?.map(sound => sound.BundledId)).toEqual(['deep-boom']);
     await categories.getByRole('button', { name: 'Saved', exact: true }).click();
     await expect(page.locator('.sound-card')).toHaveCount(1);
     await page.getByRole('button', { name: 'Play Deep boom', exact: true }).first().click();
     await page.getByRole('link', { name: 'Use this', exact: true }).click();
 
-    await expect(page).toHaveURL(/\/sound\?from=packs%2F[0-9a-f-]+&pick=boom$/);
+    await expect(page).toHaveURL(/\/sound\?from=packs%2F[0-9a-f-]+&pick=deep-boom$/);
     await expect(page.getByRole('region', { name: 'Trim sound', exact: true })).toContainText('Deep boom');
     await expect(page.getByRole('group', { name: 'Meme sounds', exact: true }).getByRole('button', { name: /^Deep boom/ })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Use this sound', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/packs/${packId}$`));
-    await expect.poll(async () => (await app.library()).Stickers.find(sticker => sticker.Name === 'Quiet')?.SoundEdit?.SourceId).toBe('boom');
+    await expect.poll(async () => (await app.library()).Stickers.find(sticker => sticker.Name === 'Quiet')?.SoundEdit?.SourceId).toBe('deep-boom');
 });
 
 test('saved sounds include your own, and deleting one keeps the sound on stickers that use it', async ({ page, app }) => {

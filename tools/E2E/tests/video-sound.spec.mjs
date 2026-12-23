@@ -34,7 +34,7 @@ test('a video keeps its sound by default and opens on the Original tab, ready to
 
     // Trying a meme sound, then going back to the original.
     await page.getByRole('button', { name: 'Sounds', exact: true }).click();
-    await page.getByRole('group', { name: 'Meme sounds', exact: true }).getByRole('button', { name: /^Air horn/ }).click();
+    await page.getByRole('group', { name: 'Meme sounds', exact: true }).getByRole('button', { name: /^Goose honk/ }).click();
     await page.getByRole('button', { name: 'Original', exact: true }).click();
     await page.getByRole('button', { name: 'Use the original sound', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Trim sound', exact: true })).toContainText('goose-park');

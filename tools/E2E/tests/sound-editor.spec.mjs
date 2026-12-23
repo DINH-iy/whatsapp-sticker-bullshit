@@ -13,12 +13,12 @@ test('a meme sound is picked, heard on the sticker, trimmed, kept, reopened with
     await expect(page.getByRole('button', { name: 'Use this sound', exact: true })).toBeDisabled();
 
     const tiles = page.getByRole('group', { name: 'Meme sounds', exact: true });
-    await tiles.getByRole('button', { name: /^Air horn/ }).click();
-    await expect(tiles.getByRole('button', { name: /^Air horn/ })).toHaveAttribute('aria-pressed', 'true');
+    await tiles.getByRole('button', { name: /^Goose honk/ }).click();
+    await expect(tiles.getByRole('button', { name: /^Goose honk/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('status').filter({ hasText: 'Playing' })).toBeVisible();
     expect((await audio(page)).starts).toBe(1);
     const trim = page.getByRole('region', { name: 'Trim sound', exact: true });
-    await expect(trim).toContainText('Air horn');
+    await expect(trim).toContainText('Goose honk');
     await expect(trim).toContainText('1.4 s of 5 s max');
 
     // Keyboard trim: the end handle moves in 50 ms steps and the length follows.
@@ -31,9 +31,9 @@ test('a meme sound is picked, heard on the sticker, trimmed, kept, reopened with
     await page.getByRole('button', { name: 'Use this sound', exact: true }).click();
 
     await expect(page).toHaveURL(new RegExp(`/packs/${packId}$`));
-    await expect.poll(async () => (await sticker(app, 'Quiet'))?.SoundEdit?.SourceId).toBe('horn');
+    await expect.poll(async () => (await sticker(app, 'Quiet'))?.SoundEdit?.SourceId).toBe('goose-honk');
     const saved = await sticker(app, 'Quiet');
-    expect(saved).toMatchObject({ SoundName: 'Air horn', SoundDurationMs: 1000, SoundSourceFileName: null, SoundEdit: { Source: 'library', StartMs: 0, EndMs: 1000, FadeOut: true } });
+    expect(saved).toMatchObject({ SoundName: 'Goose honk', SoundDurationMs: 1000, SoundSourceFileName: null, SoundEdit: { Source: 'library', StartMs: 0, EndMs: 1000, FadeOut: true } });
     expect((await app.bytes(saved.SoundFileName)).subarray(0, 4).toString()).toBe('RIFF');
     await expect(page.locator('.image-card').filter({ hasText: 'Quiet' }).locator('.sticker-tile.has-sound')).toHaveCount(1);
 

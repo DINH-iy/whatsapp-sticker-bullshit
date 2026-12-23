@@ -13,6 +13,8 @@ public static class SoundCatalog
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     public const int MaxSounds = 500;
+    /// <summary>A meme sound may be longer than a sticker allows; the sound editor picks the 5 seconds to use.</summary>
+    public const double MaxSeconds = 300;
 
     public static IReadOnlyList<BundledSound> Parse(string json)
     {
@@ -24,7 +26,7 @@ public static class SoundCatalog
     private static bool IsValid(BundledSound sound) =>
         sound.Id is { Length: > 0 and <= 64 } && sound.Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_') &&
         sound.Name is { Length: > 0 and <= 64 } && sound.Category is { Length: > 0 and <= 32 } &&
-        sound.Seconds is > 0 and <= SoundRules.MaxSoundMs / 1000.0 &&
+        sound.Seconds is > 0 and <= MaxSeconds &&
         sound.File is { Length: > 0 and <= 128 } && sound.File == Path.GetFileName(sound.File) &&
         (sound.File.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase) || sound.File.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
          sound.File.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) || sound.File.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase)) &&

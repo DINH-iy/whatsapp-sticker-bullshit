@@ -49,8 +49,8 @@ public partial class SoundEditor
     /// <summary>No sticker: the sound is only kept in my sounds.</summary>
     private bool SoundOnly => StickerId == Guid.Empty;
     private string Title => SoundOnly ? "Sound from a video" : sticker?.HasSound == true ? "Change sound" : "Add sound";
-    /// <summary>Bundled meme sounds are already even; everything else can be made loud enough.</summary>
-    private bool CanMatchLoudness => source is not ("library" or null);
+    /// <summary>Any loaded sound, meme sounds included, can be made loud enough.</summary>
+    private bool CanMatchLoudness => source is not null;
     private bool Loud => loud && CanMatchLoudness;
     private bool CanSaveOwn => source is "recording" or "file" or "video" or "original";
     private bool HasClip => durationMs > 0;

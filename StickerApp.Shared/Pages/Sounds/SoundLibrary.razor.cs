@@ -41,7 +41,7 @@ public partial class SoundLibrary
 
     private static readonly Dictionary<string, string> CategoryLabels = new(StringComparer.Ordinal)
     {
-        ["fail"] = "Fail", ["drama"] = "Drama", ["funny"] = "Silly", ["win"] = "Win", ["animals"] = "Animals"
+        ["fail"] = "Fail", ["drama"] = "Drama", ["funny"] = "Silly", ["win"] = "Win", ["animals"] = "Animals", ["meme"] = "Meme"
     };
 
     /// <summary>Popular and Saved, then every category in the list, in the order they first appear.</summary>

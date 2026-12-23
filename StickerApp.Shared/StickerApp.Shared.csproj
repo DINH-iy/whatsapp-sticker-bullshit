@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The tests build with their own fixed set: -p:TemplateSoundsFolder=... -->
+    <TemplateSoundsFolder Condition="'$(TemplateSoundsFolder)' == ''">$(MSBuildThisFileDirectory)..\template_sounds</TemplateSoundsFolder>
   </PropertyGroup>
 
   <ItemGroup><EmbeddedResource Include="Localization/*.json" /></ItemGroup>
@@ -16,5 +18,28 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.14" />
     <ProjectReference Include="..\StickerApp.Core\StickerApp.Core.csproj" />
   </ItemGroup>
+
+  <!-- Meme sounds: every .mp3, .m4a or .wav in template_sounds/ (subfolders become categories) is measured,
+       named from its file name and served as _content/StickerApp.Shared/sounds/. Add a file and the next build has it. -->
+  <UsingTask TaskName="TemplateSounds" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourceFolder ParameterType="System.String" Required="true" />
+      <OutputFolder ParameterType="System.String" Required="true" />
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task><Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)..\tools\Sounds\TemplateSounds.cs" /></Task>
+  </UsingTask>
+  <ItemGroup>
+    <Content Remove="wwwroot\sounds\**" />
+    <UpToDateCheckInput Include="$(TemplateSoundsFolder)\**" />
+  </ItemGroup>
+  <Target Name="StageTemplateSounds" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths">
+    <TemplateSounds SourceFolder="$(TemplateSoundsFolder)" OutputFolder="$(MSBuildThisFileDirectory)$(IntermediateOutputPath)template-sounds\sounds">
+      <Output TaskParameter="Files" ItemName="_TemplateSound" />
+    </TemplateSounds>
+    <ItemGroup>
+      <Content Include="@(_TemplateSound)" Link="wwwroot\sounds\%(_TemplateSound.SoundFile)" ContentRoot="$(MSBuildThisFileDirectory)$(IntermediateOutputPath)template-sounds\" />
+    </ItemGroup>
+  </Target>
 
 </Project>
