@@ -2196,23 +2196,11 @@ html[data-app-bold="true"] body, html[data-app-bold="true"] body :where(p,span,l
     .app-disclosure[open] > .app-disclosure-body { animation: ui-reveal .18s ease-out; }
 }
 
-.friends-pack-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(250px,100%),1fr)); gap: 16px; margin-block: 20px; }
-.friends-pack-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.friends-pack-card h2 { font-size: calc(17px * var(--app-font-scale,1)); overflow-wrap: anywhere; }
-.friends-pack-card p { font-size: calc(13px * var(--app-font-scale,1)); }
 .friends-pack-preview { position: relative; display: grid; place-items: center; aspect-ratio: 1.5; background: var(--soft); border-radius: 8px; overflow: hidden; }
 .friends-pack-preview img { width: 100%; height: 100%; object-fit: contain; }
 .friends-pack-preview > .button { position: absolute; top: 8px; right: 8px; }
 .friends-preview-blurred { filter: blur(18px); }
 
-.friends-collections { margin-block: 24px; }
-.collection-link { display: block; text-decoration: none; color: var(--text); }
-.collection-link > .app-icon { width: 28px; height: 28px; color: var(--accent); }
-.collection-reactions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.collection-reactions > .button { min-height: 34px; padding: 5px 8px; }
-.collection-reaction-menu { position: relative; }
-.collection-reaction-options { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px #0004; }
-.collection-reaction-options .button { width: 42px; min-width: 42px; padding: 5px; font-size: 20px; }
 
 /* Action spacing belongs to the shared offline wrapper, including wrapped mobile headers. */
 .online-feature { max-width: 100%; }
@@ -2222,25 +2210,8 @@ html[data-app-bold="true"] body, html[data-app-bold="true"] body :where(p,span,l
 .page-header > .settings-actions { min-width: 0; max-width: 100%; margin: 0; }
 .settings-actions .online-feature { min-width: 0; }
 .settings-actions .button, .online-feature-controls > .button { max-width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 9px 12px; white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
-.friends-pack-card h2 { margin: 14px 0 8px; }
-.friends-pack-card p { margin: 8px 0; line-height: 1.5; }
-.collection-link h3 { margin: 12px 0 8px; }
-.collection-link small { display: block; line-height: 1.5; }
 
-.invitation-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-block: 16px; }
-.invitation-options select { width: 100%; }
-.created-invitation { display: grid; gap: 14px; padding: 16px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; }
-.created-invitation[hidden] { display: none; }
-.created-invitation label, .invitation-options label { min-width: 0; margin: 0; }
-.created-invitation input { width: 100%; min-width: 0; }
-.invitation-preview { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
-.active-invites { padding: 0; margin: 0; list-style: none; }
-.active-invites li { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.active-invites li:last-child { border: 0; }
-.active-invites small { display: block; color: var(--muted); line-height: 1.5; }
 .friends-pack-preview > img { position: absolute; inset: 0; }
-.collection-reaction-options { grid-template-columns: repeat(2,1fr); left: 50%; right: auto; transform: translateX(-50%); }
-.collection-reaction-options .button { width: 44px; min-width: 44px; min-height: 44px; }
 .group-working-copy { margin-bottom: 20px; }
 .group-working-copy p { margin: 0 0 12px; line-height: 1.5; }
 
@@ -2249,11 +2220,6 @@ html[data-app-bold="true"] body, html[data-app-bold="true"] body :where(p,span,l
 .app-disclosure-body > label + .online-feature { margin-top: 14px; }
 .disclosure-steps { margin: 0 0 14px; padding-left: 20px; font-size: calc(13px * var(--app-font-scale,1)); line-height: 1.65; }
 .disclosure-steps li + li { margin-top: 8px; }
-.collection-reaction-options .custom-reaction-toggle { grid-column: 1/-1; width: 100%; }
-.custom-reaction-entry { grid-column: 1/-1; display: grid; gap: 8px; width: 170px; max-width: calc(100vw - 80px); }
-.custom-reaction-entry label { margin: 0; font-size: 12px; }
-.custom-reaction-entry input { width: 100%; min-width: 0; padding: 8px; }
-.collection-reaction-options .custom-reaction-entry .button { width: 100%; font-size: 13px; }
 
 /* Shared mobile spacing and control shape. */
 button.button, a.button, label.button, summary.button, .text-button { border-radius: var(--control-radius); }
@@ -2261,7 +2227,7 @@ button.button, a.button, label.button, summary.button, .text-button { border-rad
 .help-disclosure-content > :first-child { margin-top: 0; }
 .help-disclosure-content > :last-child { margin-bottom: 0; }
 .help-disclosure > summary { min-height: 44px; padding-block: 10px; }
-.online-feature-controls label, .friends-join-form label { min-width: 0; }
+.online-feature-controls label { min-width: 0; }
 input { box-sizing: border-box; }
 input::placeholder { text-overflow: ellipsis; }
 .storage-options-grid { gap: 8px; }
@@ -2281,8 +2247,6 @@ input::placeholder { text-overflow: ellipsis; }
 .profile-picture-dialog > img { display: block; width: 100%; max-height: 70dvh; object-fit: contain; border-radius: var(--control-radius); }
 html[data-app-bold="true"] body p.interface-font-preview { font-weight: var(--preview-font-weight,400) !important; }
 button:not(.layer-handle):not(.layer-rotation-handle):not(.frame-playhead) { border-radius: var(--control-radius); }
-.friends-invite-field { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.friends-invite-field input { display: block; width: 100%; max-width: 100%; min-height: 44px; padding-inline: 12px; }
 .faq .app-disclosure + .app-disclosure { padding-top: 0; margin-top: 8px; }
 .faq .app-disclosure > .app-disclosure-body { padding-block: 10px; }
 .library-statistics-card .storage-options-grid > .app-disclosure { margin-block: 0; }
@@ -2299,8 +2263,6 @@ button:not(.layer-handle):not(.layer-rotation-handle):not(.frame-playhead) { bor
 .app-guide-steps p { margin: 6px 0 0; line-height: 1.6; color: var(--muted); font-size: 14px; }
 .app-guide-body .app-disclosure { margin-block: 8px; }
  flex: 0 0 36px; width: 36px; min-height: 36px; height: 36px; padding: 7px; }
-.friends-maintenance > h2 { display: flex; align-items: center; gap: 10px; }
-.friends-maintenance .app-disclosure { margin-block: 10px; }
 .pack-cover { position: relative; }
 .pack-group-badge { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--control-radius); background: color-mix(in srgb,var(--surface) 65%,transparent); color: var(--text); pointer-events: none; }
 .pack-group-badge .app-icon { width: 22px; height: 22px; }

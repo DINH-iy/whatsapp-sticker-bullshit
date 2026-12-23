@@ -9,43 +9,81 @@
 else
 {
 
-<a href="friends">@L["← Friends’ packs"]</a>
+<header class="page-header page-header-back collection-header"><PageBack Label="Back to Friends" /><h1>@(detail?.Collection.Name ?? L["Shared pack"])</h1>
+<OnlineOnly><button class="button icon-button" type="button" @onclick="Refresh" disabled="@busy" aria-label="@L["Refresh"]" title="@L["Refresh"]"><Icon Name="rotate" /></button></OnlineOnly></header>
 @if (detail is not null)
 {
-    <header class="page-header"><h1>@detail.Collection.Name</h1><div class="settings-actions"><OnlineOnly><button class="button primary" @onclick="Edit" disabled="@busy"><Icon Name="edit" />@L["Edit collection"]</button><button class="button" @onclick="Refresh" disabled="@busy"><Icon Name="rotate" />@L["Refresh"]</button></OnlineOnly></div></header>
-    <p class="helper">Everyone in this group can add and edit stickers. Started by @detail.Collection.CreatedBy · Last updated by @detail.Collection.EditedBy · Revision @detail.Collection.Revision</p>
-    <AppDisclosure><Header>@L["How shared editing works"]</Header><ChildContent><ol class="disclosure-steps"><li>@L["Choose Edit collection to open a private working copy in My Packs."]</li><li>@L["Add or edit stickers with the usual editor."]</li><li>@L["Choose Pack options → Update group collection to share your changes."]</li></ol><p class="helper">@L["If someone updates it first, your local edits stay safe. Open the latest version and merge your changes before updating."]</p></ChildContent></AppDisclosure>
+    <p class="page-lead">@L.Format("Started by {0}. Edits happen in your own copy first.", detail.Collection.CreatedBy) <small class="collection-revision">@L.Format("Last changed by {0} · version {1}", detail.Collection.EditedBy, detail.Collection.Revision)</small></p>
 }
-@if (!string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
-@if (busy) { <p role="status"><span class="feedback-spinner"></span>@L.Message(progress)</p> }
-@if (detail?.Stickers.Count == 0) { <p class="empty-state">@L["This collection is empty. Choose Edit collection to add its first stickers."]</p> }
-<div class="friends-pack-grid">
-@foreach (var sticker in detail?.Stickers ?? [])
+@if (!string.IsNullOrEmpty(error) && !confirmDelete && reactFor is null) { <p class="error" role="alert">@L.Error(error)</p> }
+@if (busy) { <p class="friends-busy" role="status"><span class="feedback-spinner"></span>@L.Message(progress)</p> }
+
+@if (detail?.Stickers.Count == 0)
 {
-    <article class="friends-pack-card" @key="sticker.Id">
-        <div class="friends-pack-preview">
-            @if (previews.TryGetValue(sticker.Id,out var preview)) { <img src="@preview" alt="@sticker.Name" class="@(sticker.Nsfw && Store.BlurNsfwPreviews && !revealed.Contains(sticker.Id) ? "friends-preview-blurred" : "")" /> }
-            @if (sticker.Nsfw && Store.BlurNsfwPreviews) { <button class="button icon-button" @onclick="() => Reveal(sticker.Id)" aria-label="@L[revealed.Contains(sticker.Id) ? "Hide NSFW preview" : "Reveal NSFW preview"]"><Icon Name="@(revealed.Contains(sticker.Id) ? "eye-off" : "eye")" /></button> }
-        </div>
-        <h2>@sticker.Name</h2><p class="helper">Added by @sticker.AddedBy<br />Last edited by @sticker.EditedBy</p>
-        <div class="collection-reactions">
-        @foreach (var reaction in sticker.Reactions) { <button class="button @(reaction.Mine ? "selected-tool" : "")" @onclick="() => React(sticker.Id,reaction.Emoji)" disabled="@busy" aria-label="@($"{reaction.Emoji} {reaction.Count} reactions on {sticker.Name}")">@reaction.Emoji @reaction.Count</button> }
-        <AppDisclosure Class="collection-reaction-menu" Popup="true" Open="@(reactionMenu == sticker.Id)" OpenChanged="value => reactionMenu = value ? sticker.Id : null" Label="@L.Format("React to {0}", sticker.Name)"><Header><Icon Name="smile" />@L["React"]</Header><ChildContent>
-            <div class="collection-reaction-options">@foreach (var emoji in emojiChoices) { <button class="button" @onclick="() => React(sticker.Id,emoji)" disabled="@busy" aria-label="@L.Format("React {0} to {1}", emoji, sticker.Name)">@emoji</button> }
-                <button class="button custom-reaction-toggle" @onclick="() => customFor = customFor == sticker.Id ? null : sticker.Id" disabled="@busy" aria-label="@L.Format("Choose another emoji for {0}", sticker.Name)"><Icon Name="plus" /></button>
-                @if(customFor==sticker.Id){<div class="custom-reaction-entry"><label>@L["Any emoji"]<input aria-label="@L["Custom emoji reaction"]" type="text" maxlength="64" placeholder="@L["Type or paste an emoji"]" autocomplete="off" spellcheck="false" @bind="customEmoji" @bind:event="oninput" /></label><button class="button primary" @onclick="() => React(sticker.Id,customEmoji)" disabled="@(busy || !StickerApp.Core.EmojiReaction.IsValid(customEmoji))">@L["React"]</button></div>}
+    <section class="friends-empty" aria-labelledby="collection-empty-title">
+        <img src="_content/StickerApp.Shared/starter/goose.webp" alt="" />
+        <h2 id="collection-empty-title">@L["No stickers yet"]</h2>
+        <p>@L["Open your own copy, add a few, then send your changes to the group."]</p>
+        <OnlineOnly><button class="button primary" type="button" @onclick="Edit" disabled="@busy"><Icon Name="edit" />@L["Edit my copy"]</button></OnlineOnly>
+    </section>
+}
+else if (detail is not null)
+{
+    <ul class="collection-stickers">
+    @foreach (var sticker in detail.Stickers)
+    {
+        <li class="collection-sticker" @key="sticker.Id">
+            <div class="collection-sticker-main">
+                <div class="friends-pack-preview collection-sticker-preview">
+                    @if (previews.TryGetValue(sticker.Id,out var preview)) { <img src="@preview" alt="@sticker.Name" class="@(sticker.Nsfw && Store.BlurNsfwPreviews && !revealed.Contains(sticker.Id) ? "friends-preview-blurred" : "")" /> }
+                    else { <Icon Name="image" /> }
+                    @if (sticker.Nsfw && Store.BlurNsfwPreviews) { <button class="button icon-button" type="button" @onclick="() => Reveal(sticker.Id)" aria-label="@L[revealed.Contains(sticker.Id) ? "Hide NSFW preview" : "Reveal NSFW preview"]"><Icon Name="@(revealed.Contains(sticker.Id) ? "eye-off" : "eye")" /></button> }
+                </div>
+                <div class="collection-sticker-text">
+                    <strong>@sticker.Name</strong>
+                    <small>@L.Format("Added by {0}", sticker.AddedBy)@if (sticker.EditedBy != sticker.AddedBy) {<text> · @L.Format("edited by {0}", sticker.EditedBy)</text>}</small>
+                </div>
             </div>
-        </ChildContent></AppDisclosure>
-        </div>
-    </article>
+            <div class="collection-reactions">
+                @foreach (var reaction in sticker.Reactions) { <button class="button reaction-chip @(reaction.Mine ? "is-mine" : "")" type="button" aria-pressed="@(reaction.Mine ? "true" : "false")" @onclick="() => React(sticker.Id,reaction.Emoji)" disabled="@busy" aria-label="@L.Format("{0} {1} reactions on {2}", reaction.Emoji, reaction.Count, sticker.Name)">@reaction.Emoji <span>@reaction.Count</span></button> }
+                <OnlineOnly><button class="button reaction-add" type="button" @onclick="() => OpenReact(sticker)" disabled="@busy" aria-label="@L.Format("React to {0}", sticker.Name)"><Icon Name="smile" />@L["React"]</button></OnlineOnly>
+            </div>
+        </li>
+    }
+    </ul>
 }
-</div>
-@if (detail?.CanDelete == true)
+
+@if (detail is not null)
 {
-    <AppDisclosure><Header>@L["Collection options"]</Header><ChildContent>
-        @if (!confirmDelete) { <button class="button danger" @onclick="() => confirmDelete = true">@L["Delete collection…"]</button> }
-        else { <p>@L["This removes the shared collection for everyone and cannot be undone. Private working copies stay in My Packs."]</p><div class="settings-actions"><button class="button" @onclick="() => confirmDelete = false">@L["Keep collection"]</button><button class="button danger" @onclick="Delete" disabled="@busy">@L["Delete for everyone"]</button></div> }
-    </ChildContent></AppDisclosure>
+    <div class="row-list collection-rows">
+        <AppDisclosure Class="collection-how"><Header>@L["How shared editing works"]</Header><ChildContent><ol class="disclosure-steps"><li>@L["Choose Edit my copy to open a private working copy in My Packs."]</li><li>@L["Add or edit stickers with the usual editor."]</li><li>@L["Choose Pack options → Update group collection to share your changes."]</li></ol><p class="helper">@L["If someone updates it first, your local edits stay safe. Open the latest version and merge your changes before updating."]</p></ChildContent></AppDisclosure>
+        @if (detail.CanDelete) { <button class="row-item danger-row" type="button" @onclick="() => confirmDelete = true" disabled="@busy"><span><strong>@L["Delete for everyone"]</strong><small>@L["Only you can do this, because you started it"]</small></span><Icon Name="right" /></button> }
+    </div>
+    @if (detail.Stickers.Count > 0) { <div class="collection-footer"><OnlineOnly><button class="button primary" type="button" @onclick="Edit" disabled="@busy"><Icon Name="edit" />@L["Edit my copy"]</button></OnlineOnly></div> }
 }
+
+@* React (React.dc.html). Emoji reactions: tapping one sends it straight away. *@
+<BottomSheet Open="@(reactFor is not null)" Title="@(reactFor is null ? L["React"] : L.Format("React to {0}", reactFor.Name))" Class="friends-sheet react-sheet" OnClose="CloseReact"><ChildContent>
+    @if (reactFor is not null && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    @if (reactFor is not null)
+    {
+        @if (previews.TryGetValue(reactFor.Id, out var reactPreview) && !(reactFor.Nsfw && Store.BlurNsfwPreviews && !revealed.Contains(reactFor.Id))) { <div class="friends-sheet-art"><img src="@reactPreview" alt="" /></div> }
+        <div class="react-choices" role="group" aria-label="@L["Reactions"]">
+            @foreach (var emoji in emojiChoices) { <button class="button" type="button" @onclick="() => React(reactFor.Id,emoji)" disabled="@busy" aria-label="@L.Format("React {0} to {1}", emoji, reactFor.Name)">@emoji</button> }
+        </div>
+        <label class="friends-field">@L["Or any emoji"]<input aria-label="@L["Custom emoji reaction"]" type="text" maxlength="64" placeholder="@L["Type or paste one"]" autocomplete="off" spellcheck="false" @bind="customEmoji" @bind:event="oninput" disabled="@busy" /></label>
+    }</ChildContent>
+    <Actions><button class="button primary" type="button" @onclick="() => React(reactFor!.Id,customEmoji)" disabled="@(busy || reactFor is null || !StickerApp.Core.EmojiReaction.IsValid(customEmoji))">@L["Send reaction"]</button></Actions>
+</BottomSheet>
+
+@* Delete for everyone (DeleteCollection). *@
+<BottomSheet Open="@(confirmDelete && detail?.CanDelete == true)" Title="@L["Delete for everyone?"]" Class="friends-sheet" OnClose="() => confirmDelete = false"><ChildContent>
+    @if (confirmDelete && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    <p>@L.Format("{0} goes away for everyone in the group. Private working copies stay in My Packs. You can’t undo this.", detail?.Collection.Name ?? "")</p></ChildContent>
+    <Actions>
+        <button class="button danger-button" type="button" @onclick="Delete" disabled="@busy">@L["Delete for everyone"]</button>
+        <button class="button" type="button" @onclick="() => confirmDelete = false" disabled="@busy">@L["Keep it"]</button>
+    </Actions>
+</BottomSheet>
 
 }

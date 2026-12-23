@@ -3,84 +3,174 @@
 @inject IJSRuntime JS
 @inject LibraryStore Store
 @inject AppLog Log
+@inject NavigationManager Navigation
 
 <PageTitle>@L["Friends’ packs · Stik-er-in"]</PageTitle>
 @if(FriendsFeature.UnderMaintenance){<FriendsMaintenance />}
 else
 {
 
-<header class="page-header"><h1>@L["Friends’ packs"]</h1>
-@if (connected) { <div class="settings-actions"><OnlineOnly><button class="button" @onclick="Load" disabled="@busy"><Icon Name="rotate" />@L["Refresh"]</button><button class="button primary" @onclick="Sync" disabled="@busy"><Icon Name="upload" />@L["Sync my public packs"]</button></OnlineOnly></div> }
+<header class="page-header"><h1>@L["Friends"]</h1>
+@if (connected) { <OnlineOnly><button class="button friends-invite-button" type="button" @onclick="OpenInvite" disabled="@busy"><Icon Name="plus" />@L["Invite"]</button></OnlineOnly> }
 </header>
-@if (!string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+@if (!string.IsNullOrEmpty(error) && !SheetOpen) { <p class="error" role="alert">@L.Error(error)</p> }
 @if (!string.IsNullOrEmpty(notice)) { <p class="settings-success" role="status">@L.Message(notice)</p> }
-@if (busy) { <p role="status"><span class="feedback-spinner"></span> @L.Message(progress)</p> }
-<AppDisclosure Open="@(!connected)"><Header>@L[connected ? $"Connected as {username}" : "Join your friends’ group"]</Header><ChildContent>
-    <p>@L["Public packs are shared only with invited members of this group. Private packs stay out of the overview. Sync uploads editable layers and embedded fonts too."]</p>
-    @if (!connected)
+@if (busy) { <p class="friends-busy" role="status"><span class="feedback-spinner"></span> @L.Message(progress)</p> }
+
+@* Join: always rendered while not connected, because friends.js writes pending invitations into these inputs. *@
+<div class="friends-join" hidden="@connected">
+    <section class="friends-hero" aria-labelledby="friends-join-title">
+        <span class="friends-hero-art" aria-hidden="true">
+            <img src="_content/StickerApp.Shared/starter/sticker.webp" alt="" />
+            <img src="_content/StickerApp.Shared/starter/goose.webp" alt="" />
+            <img src="_content/StickerApp.Shared/starter/nee.webp" alt="" />
+        </span>
+        <h2 id="friends-join-title">@L["Share packs with one group"]</h2>
+        <p>@L["Everyone in the group can save each other’s packs and add stickers to shared ones. Only packs you mark as public are shared."]</p>
+    </section>
+    <label class="friends-field">@L["Invite link or code"]<input @ref="inviteInput" type="password" placeholder="@L["Paste your invitation"]" autocomplete="off" autocapitalize="none" spellcheck="false" disabled="@busy" /></label>
+    <OnlineOnly><button class="button primary friends-wide-action" type="button" @onclick="PreviewInvite" disabled="@(!ready || busy)">@L["Check invitation"]</button></OnlineOnly>
+    <AppDisclosure Class="friends-server-setup"><Header>@L["I’m setting up the server"]</Header><ChildContent>
+        <label class="friends-field">@L["Server address"]<input @ref="serverInput" type="url" value="@serverUrl" placeholder="@L["https://stickers.dinnyvanhuizen.com"]" autocomplete="url" disabled="@busy" /></label>
+        <p class="helper">@L["Invite links include the server address. Only the group owner needs the initial server setup code."]</p>
+    </ChildContent></AppDisclosure>
+</div>
+
+@if (connected)
+{
+    <p class="friends-membership">@L.Format("You’re in this group as {0}.", username) <small>@ServerHost</small></p>
+    <OnlineOnly><div class="friends-actions">
+        <button class="button primary" type="button" @onclick="Sync" disabled="@busy"><Icon Name="upload" />@L["Sync my public packs"]</button>
+        <button class="button" type="button" @onclick="Load" disabled="@busy"><Icon Name="rotate" />@L["Refresh"]</button>
+    </div></OnlineOnly>
+
+    @if (!busy && cards.Count == 0 && groupCollections.Count == 0)
     {
-        <label class="friends-invite-field">@L["Invite link or code"]<input @ref="inviteInput" type="password" placeholder="@L["Paste your invitation"]" autocomplete="off" autocapitalize="none" spellcheck="false" disabled="@busy" /></label>
-        <AppDisclosure><Header>@L["Owner setup & server address"]</Header><ChildContent>
-            <label>@L["Friends server"]<input @ref="serverInput" type="url" value="@serverUrl" placeholder="@L["https://stickers.dinnyvanhuizen.com"]" autocomplete="url" disabled="@busy" /></label>
-            <p class="helper">@L["Invite links include the server address. Only the group owner needs the initial server setup code."]</p>
-        </ChildContent></AppDisclosure>
-        <OnlineOnly><button class="button" @onclick="PreviewInvite" disabled="@(!ready || busy)">@L["Review invitation"]</button></OnlineOnly>
-        @if (joinPreview is not null)
-        {
-            <div class="invitation-preview"><h3>Join @joinPreview.GroupName?</h3><p class="helper">@joinPreview.ServerUrl · Your username is shared. Your first name, photo and device/storage details are not uploaded.</p>
-            @if (joinPreview.OwnerSetup) { <p class="helper">@L["Owner setup code: keep it private. Use Invite friends for limited-use invitations."]</p> }
-            else { <p class="helper">Expires @joinPreview.ExpiresAt?.ToLocalTime().ToString("g") · @joinPreview.RemainingUses joins left</p> }
-            <OnlineOnly><button class="button primary" @onclick="Join" disabled="@busy">@L["Join group"]</button></OnlineOnly></div>
-        }
+        <section class="friends-empty" aria-labelledby="friends-empty-title">
+            <img src="_content/StickerApp.Shared/starter/frog.webp" alt="" />
+            <h2 id="friends-empty-title">@L["Nobody shared anything yet"]</h2>
+            <p>@L["Mark one of your packs as public in Pack options, then sync. Or start a pack together."]</p>
+            <OnlineOnly><button class="button" type="button" @onclick="() => showNewCollection = true" disabled="@busy"><Icon Name="plus" />@L["Start a shared pack"]</button></OnlineOnly>
+        </section>
     }
     else
     {
-        <p class="helper">@serverUrl · Use Sync my public packs after editing. Making a shared pack private removes it from this group before changing its local visibility. Copies already downloaded and separate legacy sharing links cannot be recalled.</p>
-        <button class="button" @onclick="Disconnect" disabled="@busy">@L["Leave group and remove my shared packs"]</button>
+        <section class="friends-section" aria-labelledby="friends-shared-title">
+            <div class="friends-section-heading"><h2 id="friends-shared-title">@L["Shared packs"]</h2><OnlineOnly><button class="button" type="button" @onclick="() => showNewCollection = true" disabled="@busy"><Icon Name="plus" />@L["Start one"]</button></OnlineOnly></div>
+            @if (groupCollections.Count == 0) { <p class="helper">@L["Start a pack the whole group can add to."]</p> }
+            <ul class="friends-collections">
+                @foreach (var (collection, index) in groupCollections.Select((c, i) => (c, i)))
+                {
+                    <li @key="collection.Id"><a class="friends-collection" style="--collection: var(--pack-@(index % 6 + 1))" href="friends/collections/@collection.Id">
+                        <strong>@collection.Name</strong>
+                        <span>@L.Format(collection.Count == 1 ? "{0} sticker" : "{0} stickers", collection.Count) · @L.Format("Started by {0}", collection.CreatedBy)</span>
+                        <small>@L.Format("Last changed by {0}", collection.EditedBy)</small>
+                        <Icon Name="right" />
+                    </a></li>
+                }
+            </ul>
+        </section>
+        <section class="friends-section" aria-labelledby="friends-packs-title">
+            <h2 id="friends-packs-title">@L["Their packs"]</h2>
+            @if (cards.Count == 0) { <p class="helper">@L["Nobody has shared a pack yet. Mark one of yours as public in Pack options, then sync."]</p> }
+            <ul class="friends-packs">
+            @foreach (var pack in cards)
+            {
+                var blurred = pack.Nsfw && Store.BlurNsfwPreviews && !revealed.Contains(Key(pack));
+                <li class="friends-pack" @key="@(pack.OwnerId.ToString() + pack.PackId)">
+                    <div class="friends-pack-preview">
+                        @if (previews.TryGetValue(Key(pack), out var preview)) { <img src="@preview" alt="@L.Format("Preview of {0}", pack.Name)" class="@(blurred ? "friends-preview-blurred" : "")" /> }
+                        else { <Icon Name="layers" /> }
+                        @if (pack.Nsfw && Store.BlurNsfwPreviews) { <button class="button icon-button" type="button" @onclick="() => Reveal(Key(pack))" aria-label="@L[revealed.Contains(Key(pack)) ? "Hide NSFW preview" : "Reveal NSFW preview"]"><Icon Name="@(revealed.Contains(Key(pack)) ? "eye-off" : "eye")" /></button> }
+                    </div>
+                    <div class="friends-pack-text">
+                        <strong>@pack.Name</strong>
+                        <span>@L.Format(pack.Count == 1 ? "{0} sticker by {1}" : "{0} stickers by {1}", pack.Count, pack.Username)</span>
+                        <small>@L[pack.Animated ? "Animated" : "Still"] · @L.Format("Updated {0}", pack.UpdatedAt.ToLocalTime().ToString("g"))</small>
+                    </div>
+                    <OnlineOnly><button class="button" type="button" @onclick="() => Import(pack)" disabled="@busy" aria-label="@L.Format("Save {0} to My packs", pack.Name)"><Icon Name="folder-import" />@L["Save"]</button></OnlineOnly>
+                </li>
+            }
+            </ul>
+            @if (total > 12) { <div class="friends-pages"><button class="button" type="button" @onclick="Previous" disabled="@(busy || offset == 0)">@L["Previous"]</button><span>@L.Format("{0}–{1} of {2}", offset + 1, Math.Min(offset + 12, total), total)</span><button class="button" type="button" @onclick="Next" disabled="@(busy || offset + 12 >= total)">@L["Next"]</button></div> }
+        </section>
     }
-</ChildContent></AppDisclosure>
-@if (connected && !busy && cards.Count == 0) { <p class="empty-state">@L["No personal packs shared yet. Start a group collection below, or make a pack public in Pack options, then choose Sync my public packs."]</p> }
-@if (connected)
-{
-    <AppDisclosure><Header><Icon Name="plus" />@L["Invite friends"]</Header><ChildContent>
-        <label>@L["Custom name (optional)"]<input maxlength="24" placeholder="@L["menno-was-er-al-bij"]" @bind="inviteLabel" @bind:event="oninput" disabled="@busy" /></label>
-        <p class="helper">@L["Make the fun part your own; a random suffix keeps the code hard to guess. Links keep the secret outside the server’s request URL."]</p>
-        <div class="invitation-options"><label>@L["Expires after"]<select @bind="inviteHours" disabled="@busy"><option value="1">@L["1 hour"]</option><option value="24">@L["1 day"]</option><option value="168">@L["7 days"]</option></select></label><label>@L["Allowed joins"]<select @bind="inviteUses" disabled="@busy">@for(var count=1;count<=10;count++){<option value="@count">@count</option>}</select></label></div>
-        <OnlineOnly><button class="button" @onclick="MakeInvitation" disabled="@busy">@L["Create invite link"]</button></OnlineOnly>
-        <div class="created-invitation" hidden="@(!inviteCreated)">
-            <label>@L["Invitation link"]<input @ref="inviteLinkOutput" readonly aria-label="@L["Invitation link to share"]" /></label><label>@L["Invitation code"]<input @ref="inviteCodeOutput" readonly aria-label="@L["Invitation code to share"]" /></label>
-            <div class="settings-actions"><button class="button primary" @onclick="ShareInvitation" disabled="@busy">@L["Share invite"]</button><button class="button" @onclick="CopyInvitation" disabled="@busy"><Icon Name="copy" />@L["Copy link"]</button></div>
-        </div>
-        @if(activeInvites.Count>0){<AppDisclosure><Header>@L["Your active invitations"]</Header><ChildContent><ul class="active-invites">@foreach(var invite in activeInvites){<li><div><strong>@invite.Label</strong><small>@invite.RemainingUses joins left · Expires @invite.ExpiresAt.ToLocalTime().ToString("g")</small></div><button class="button" @onclick="() => RevokeInvite(invite.Id)" disabled="@busy">@L["Revoke"]</button></li>}</ul></ChildContent></AppDisclosure>}
+
+    <AppDisclosure Class="friends-how"><Header>@L["What gets shared"]</Header><ChildContent>
+        <p>@L["Public packs are shared only with invited members of this group. Private packs stay out of the overview. Sync uploads editable layers and embedded fonts too."]</p>
+        <p class="helper">@L["Sync again after editing. Making a shared pack private removes it from this group first. Copies already saved by others and separate sharing links can’t be recalled."]</p>
     </ChildContent></AppDisclosure>
+    <div class="row-list friends-leave-row"><button class="row-item danger-row" type="button" @onclick="() => showLeave = true" disabled="@busy"><span><strong>@L["Leave group"]</strong><small>@L["Removes the packs you shared"]</small></span><Icon Name="right" /></button></div>
 }
-@if (connected)
-{
-    <section class="friends-collections" aria-label="@L["Shared group collections"]">
-        <h2>@L["Group collections"]</h2>
-        <AppDisclosure><Header><Icon Name="plus" />@L["Create group collection"]</Header><ChildContent>
-            <p class="helper">@L["Everyone in this invited group can add and edit stickers and react to them."]</p>
-            <label>@L["Collection name"]<input maxlength="128" @bind="collectionName" @bind:event="oninput" disabled="@busy" /></label>
-            <OnlineOnly><button class="button primary" @onclick="CreateCollection" disabled="@(busy || string.IsNullOrWhiteSpace(collectionName))">@L["Create collection"]</button></OnlineOnly>
-        </ChildContent></AppDisclosure>
-        <div class="friends-pack-grid">@foreach (var collection in groupCollections) { <a class="friends-pack-card collection-link" href="friends/collections/@collection.Id"><Icon Name="layers" /><h3>@collection.Name</h3><p>@collection.Count @L[collection.Count == 1 ? "sticker" : "stickers"] · Started by @collection.CreatedBy</p><small>Last edited by @collection.EditedBy</small></a> }</div>
-    </section>
-    <h2>@L["Friends’ public packs"]</h2>
-}
-<div class="friends-pack-grid">
-@foreach (var pack in cards)
-{
-    <article class="friends-pack-card" @key="@(pack.OwnerId.ToString() + pack.PackId)">
-        <div class="friends-pack-preview">
-            @if (previews.TryGetValue(Key(pack), out var preview)) { <img src="@preview" alt="@L.Format("Preview of {0}", pack.Name)" class="@(pack.Nsfw && Store.BlurNsfwPreviews && !revealed.Contains(Key(pack)) ? "friends-preview-blurred" : "")" /> }
-            else { <Icon Name="layers" /> }
-            @if (pack.Nsfw && Store.BlurNsfwPreviews) { <button class="button icon-button" @onclick="() => Reveal(Key(pack))" aria-label="@L[revealed.Contains(Key(pack)) ? "Hide NSFW preview" : "Reveal NSFW preview"]"><Icon Name="@(revealed.Contains(Key(pack)) ? "eye-off" : "eye")" /></button> }
+
+@* Invitation review (InviteReady). *@
+<BottomSheet Open="@(joinPreview is not null && !connected)" Title="@L["You’re invited"]" CloseLabel="Later" Class="friends-sheet" OnClose="() => joinPreview = null"><ChildContent>
+    @if ((joinPreview is not null && !connected) && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    @if (joinPreview is not null)
+    {
+        <div class="friends-sheet-art"><img src="_content/StickerApp.Shared/starter/kettle.webp" alt="" /></div>
+        <h3 class="friends-sheet-name">@joinPreview.GroupName</h3>
+        <p class="friends-sheet-meta">@HostOf(joinPreview.ServerUrl)@if (!joinPreview.OwnerSetup && joinPreview.RemainingUses is { } left) {<text> · @L.Format(left == 1 ? "{0} join left" : "{0} joins left", left)</text>}@if (!joinPreview.OwnerSetup && joinPreview.ExpiresAt is { } expires) {<text> · @L.Format("Ends {0}", expires.ToLocalTime().ToString("g"))</text>}</p>
+        @if (joinPreview.OwnerSetup) { <p class="helper">@L["Owner setup code: keep it private. Use Invite friends for limited-use invitations."]</p> }
+        <p>@L["Joining shares your username and any pack you mark as public. Your first name, photo and private packs stay on this device."]</p>
+    }</ChildContent>
+    <Actions>
+        <OnlineOnly><button class="button primary" type="button" @onclick="Join" disabled="@busy">@L["Join group"]</button></OnlineOnly>
+        <button class="button" type="button" @onclick="() => joinPreview = null" disabled="@busy">@L["Later"]</button>
+    </Actions>
+</BottomSheet>
+
+@* Invite friends and Invite is ready. The outputs stay in the DOM because friends.js fills them. *@
+<BottomSheet Open="@(connected && showInvite)" Title="@L[inviteCreated ? "Invite is ready" : "Invite friends"]" Class="friends-sheet" OnClose="CloseInvite"><ChildContent>
+    @if ((connected && showInvite) && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    <div class="friends-invite-form" hidden="@inviteCreated">
+        <label class="friends-field">@L["Name for this invite (optional)"]<input maxlength="24" placeholder="@L["menno-was-er-al-bij"]" @bind="inviteLabel" @bind:event="oninput" disabled="@busy" /></label>
+        <p class="helper">@L["A random ending keeps the code hard to guess."]</p>
+        <span class="friends-choice-label" id="invite-hours-label">@L["Works for"]</span>
+        <div class="segmented-choice friends-choice" role="radiogroup" aria-labelledby="invite-hours-label">
+            @foreach (var (hours, label) in InviteDurations)
+            {
+                <label class="@(inviteHours == hours ? "is-on" : null)"><input type="radio" name="invite-hours" checked="@(inviteHours == hours)" disabled="@busy" @onchange="() => inviteHours = hours" /><span>@L[label]</span></label>
+            }
         </div>
-        <h2>@pack.Name</h2><p>By @pack.Username · @pack.Count @L[pack.Count == 1 ? "sticker" : "stickers"]</p><p class="helper">@L[pack.Animated ? "Animated" : "Still"] · Updated @pack.UpdatedAt.ToLocalTime().ToString("g")</p>
-        <OnlineOnly><button class="button" @onclick="() => Import(pack)" disabled="@busy"><Icon Name="folder-import" />@L["Import pack"]</button></OnlineOnly>
-    </article>
-}
-</div>
-@if (connected && total > 12) { <div class="settings-actions"><button class="button" @onclick="Previous" disabled="@(busy || offset == 0)">@L["Previous"]</button><span>@(offset+1)–@Math.Min(offset+12,total) of @total</span><button class="button" @onclick="Next" disabled="@(busy || offset+12 >= total)">@L["Next"]</button></div> }
+        <label class="friends-field">@L["How many can join"]<select @bind="inviteUses" disabled="@busy">@for(var count=1;count<=10;count++){<option value="@count">@count</option>}</select></label>
+    </div>
+    <div class="friends-created" hidden="@(!inviteCreated)">
+        <label class="friends-field">@L["Link"]<input @ref="inviteLinkOutput" readonly aria-label="@L["Invitation link to share"]" /></label>
+        <label class="friends-field">@L["Or this code"]<input @ref="inviteCodeOutput" readonly aria-label="@L["Invitation code to share"]" /></label>
+        <p class="helper">@L.Format(inviteUses == 1 ? "Works for {0}, for 1 person." : "Works for {0}, for {1} people.", L[DurationLabel(inviteHours)], inviteUses)</p>
+    </div>
+    @if (activeInvites.Count > 0)
+    {
+        <h3 class="friends-sheet-subtitle">@L["Active invites"]</h3>
+        <ul class="friends-invites">@foreach (var invite in activeInvites) { <li @key="invite.Id"><span><strong>@invite.Label</strong><small>@L.Format(invite.RemainingUses == 1 ? "{0} join left" : "{0} joins left", invite.RemainingUses) · @L.Format("Ends {0}", invite.ExpiresAt.ToLocalTime().ToString("g"))</small></span><button class="button" type="button" @onclick="() => RevokeInvite(invite.Id)" disabled="@busy" aria-label="@L.Format("Revoke {0}", invite.Label)">@L["Revoke"]</button></li> }</ul>
+    }</ChildContent>
+    <Actions>
+        @if (inviteCreated)
+        {
+            <button class="button primary" type="button" @onclick="ShareInvitation" disabled="@busy">@L["Share"]</button>
+            <button class="button" type="button" @onclick="CopyInvitation" disabled="@busy"><Icon Name="copy" />@L["Copy link"]</button>
+        }
+        else { <OnlineOnly><button class="button primary" type="button" @onclick="MakeInvitation" disabled="@busy">@L["Create invite link"]</button></OnlineOnly> }
+    </Actions>
+</BottomSheet>
+
+@* Start a shared pack (NewCollection). *@
+<BottomSheet Open="@(connected && showNewCollection)" Title="@L["Start a shared pack"]" Class="friends-sheet" OnClose="() => showNewCollection = false"><ChildContent>
+    @if ((connected && showNewCollection) && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    <label class="friends-field">@L["Name"]<input maxlength="128" placeholder="@L["e.g. Weekend"]" @bind="collectionName" @bind:event="oninput" disabled="@busy" /></label>
+    <p class="helper">@L["Everyone in your group can add stickers, change them and react."]</p></ChildContent>
+    <Actions><OnlineOnly><button class="button primary" type="button" @onclick="CreateCollection" disabled="@(busy || string.IsNullOrWhiteSpace(collectionName))">@L["Start shared pack"]</button></OnlineOnly></Actions>
+</BottomSheet>
+
+@* Leave group (LeaveGroup). *@
+<BottomSheet Open="@(connected && showLeave)" Title="@L["Leave this group?"]" Class="friends-sheet" OnClose="() => showLeave = false"><ChildContent>
+    @if ((connected && showLeave) && !string.IsNullOrEmpty(error)) { <p class="error" role="alert">@L.Error(error)</p> }
+    <p>@L["Your shared packs disappear for the others. Copies they already saved stay with them. Your own packs stay on this device."]</p></ChildContent>
+    <Actions>
+        <OnlineOnly><button class="button danger-button" type="button" @onclick="Disconnect" disabled="@busy">@L["Leave group"]</button></OnlineOnly>
+        <button class="button" type="button" @onclick="() => showLeave = false" disabled="@busy">@L["Stay"]</button>
+    </Actions>
+</BottomSheet>
 
 }

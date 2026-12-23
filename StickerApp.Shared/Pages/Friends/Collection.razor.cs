@@ -10,7 +10,7 @@ public partial class Collection
     private IJSObjectReference? module;
     private GroupCollectionDetail? detail;
     private bool busy,confirmDelete;
-    private Guid? reactionMenu,customFor;
+    private GroupSticker? reactFor;
     private string customEmoji="";
     private string error="",progress="";
     private Dictionary<Guid,string> previews=[];
@@ -45,10 +45,12 @@ public partial class Collection
     });
     private Task React(Guid sticker,string emoji)=>Run(async()=>
     {
-        reactionMenu=null;customFor=null;customEmoji="";progress="Saving reaction…";await module!.InvokeVoidAsync("react",CollectionId.ToString(),sticker.ToString(),emoji);
+        progress="Saving reaction…";await module!.InvokeVoidAsync("react",CollectionId.ToString(),sticker.ToString(),emoji);reactFor=null;customEmoji="";
         detail=await module!.InvokeAsync<GroupCollectionDetail>("collection",CollectionId.ToString());
     });
     private Task Delete()=>Run(async()=>{await module!.InvokeVoidAsync("removeCollection",CollectionId.ToString());Navigation.NavigateTo("friends");});
+    private void OpenReact(GroupSticker sticker){error="";customEmoji="";reactFor=sticker;}
+    private void CloseReact(){reactFor=null;customEmoji="";}
     private void Reveal(Guid id){if(!revealed.Remove(id))revealed.Add(id);}
     protected override async ValueTask DisposeInteropAsync(){if(module is not null)try{await module!.InvokeVoidAsync("clearPreviews");await module.DisposeAsync();}catch(JSDisconnectedException){}}
 }

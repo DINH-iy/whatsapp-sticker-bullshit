@@ -13,7 +13,12 @@ public partial class Friends
     private JoinPreview? joinPreview;
     private string inviteLabel="";
     private int inviteHours=24,inviteUses=1;
-    private bool inviteCreated, pendingNoticeShown;
+    private bool inviteCreated, pendingNoticeShown, showInvite, showNewCollection, showLeave;
+    private static readonly (int Hours,string Label)[] InviteDurations=[(1,"1 hour"),(24,"1 day"),(168,"7 days")];
+    private static string DurationLabel(int hours)=>InviteDurations.FirstOrDefault(choice=>choice.Hours==hours).Label??"1 day";
+    private string ServerHost=>HostOf(serverUrl);
+    private bool SheetOpen=>(joinPreview is not null && !connected)||(connected && (showInvite||showNewCollection||showLeave));
+    private static string HostOf(string url)=>Uri.TryCreate(url,UriKind.Absolute,out var uri)?uri.Authority:url;
     private List<InviteInfo> activeInvites=[];
     public sealed record JoinPreview(string GroupName,DateTimeOffset? ExpiresAt,int? RemainingUses,bool OwnerSetup,string ServerUrl);
     public sealed record InviteInfo(Guid Id,string Label,DateTimeOffset ExpiresAt,int RemainingUses);
@@ -73,7 +78,7 @@ public partial class Friends
     private Task Join()=>Run(async()=>
     {
         var profile=await Store.ReadProfileAsync();if(string.IsNullOrWhiteSpace(profile.Username))throw new InvalidOperationException("Add a username in your profile before joining.");
-        var result=await module!.InvokeAsync<Connection>("joinReviewed",profile.Username);connected=result.Connected;username=result.Username;serverUrl=result.ServerUrl;await Refresh();
+        var result=await module!.InvokeAsync<Connection>("joinReviewed",profile.Username);connected=result.Connected;username=result.Username;serverUrl=result.ServerUrl;joinPreview=null;await Refresh();
     });
     private Task PreviewInvite()=>Run(async()=>{progress="Checking invitation…";joinPreview=await module!.InvokeAsync<JoinPreview>("previewJoin",serverInput,inviteInput);});
     private Task MakeInvitation()=>Run(async()=>{progress="Creating invitation…";await module!.InvokeAsync<InviteInfo>("createInvitation",inviteLabel,inviteHours,inviteUses,inviteLinkOutput,inviteCodeOutput);inviteCreated=true;activeInvites=await module!.InvokeAsync<List<InviteInfo>>("invitations");});
@@ -93,7 +98,7 @@ public partial class Friends
             catch(JSException) { /* A missing preview does not block names or pack downloads. */ }
         }
     }
-    private Task CreateCollection()=>Run(async()=>{progress="Creating group collection…";var created=await module!.InvokeAsync<GroupCollectionCard>("createCollection",collectionName);collectionName="";await Refresh();notice=$"Created {created.Name}. Open it to add stickers.";});
+    private Task CreateCollection()=>Run(async()=>{progress="Creating group collection…";var created=await module!.InvokeAsync<GroupCollectionCard>("createCollection",collectionName);collectionName="";showNewCollection=false;Navigation.NavigateTo($"friends/collections/{created.Id}");});
     private Task Sync()=>Run(async()=> {progress="Syncing public packs…";var count=await new FriendsPackService(Store,JS).SyncPublicPacksAsync(value=>{progress=value;_ = InvokeAsync(StateHasChanged);});offset=0;await Refresh();notice=$"Synced {count} public packs.";});
     private Task Import(PackCard pack)=>Run(async()=>
     {
@@ -102,7 +107,9 @@ public partial class Friends
         await using var stream=await reference.OpenReadStreamAsync(StickerApp.Core.PackArchive.MaxArchiveBytes);
         await Store.ImportPackAsync(stream, forcePrivate: true);notice=$"Imported {pack.Name} into My Packs as a private copy, including available editable layers.";
     });
-    private Task Disconnect()=>Run(async()=>{await module!.InvokeVoidAsync("disconnect");connected=false;cards.Clear();previews.Clear();});
+    private Task Disconnect()=>Run(async()=>{await module!.InvokeVoidAsync("disconnect");connected=false;showLeave=showInvite=showNewCollection=false;cards.Clear();groupCollections.Clear();activeInvites.Clear();previews.Clear();});
+    private void OpenInvite(){inviteCreated=false;showInvite=true;}
+    private void CloseInvite(){showInvite=false;inviteCreated=false;}
     private static string Key(PackCard pack) => pack.OwnerId.ToString("N") + pack.PackId.ToString("N");
     private void Reveal(string id){if(!revealed.Remove(id))revealed.Add(id);}
     private async Task Next(){offset+=12;await Load();}

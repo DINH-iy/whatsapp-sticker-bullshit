@@ -1056,3 +1056,109 @@ button.starter-pick { position: relative; display: flex; flex-direction: column;
 .processing-menu progress::-webkit-progress-bar { background: var(--line); border-radius: 4px; }
 .processing-menu progress::-webkit-progress-value { background: var(--sound); border-radius: 4px; }
 .processing-menu progress::-moz-progress-bar { background: var(--sound); border-radius: 4px; }
+
+/* Friends (Join, Friends, FriendsEmpty, Invite, InviteReady, InviteCreated, NewCollection, LeaveGroup) and shared packs (Collection, CollectionEmpty, React, DeleteCollection). */
+.friends-join[hidden] { display: none; }
+.friends-join, .friends-membership, .friends-actions, .friends-section, .friends-empty, .friends-how, .friends-leave-row, .collection-stickers, .collection-rows, .collection-footer, .collection-header + .page-lead { max-width: 720px; }
+.friends-join { display: flex; flex-direction: column; gap: 14px; }
+.friends-hero { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-card); background: var(--pack-4); color: var(--on-pack); }
+.friends-hero-art { display: flex; gap: 4px; }
+.friends-hero-art img { width: 72px; height: 72px; object-fit: contain; }
+.friends-hero h2 { margin: 0; font-family: var(--font-heading); font-size: calc(24px * var(--app-font-scale, 1)); font-weight: 700; line-height: 1.2; }
+.friends-hero p { margin: 0; line-height: 1.4; }
+label.friends-field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-weight: 600; }
+.friends-field input, .friends-field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; font: inherit; font-weight: 400; }
+.friends-wide-action, .friends-join .online-feature-controls > .button { width: 100%; min-height: 52px; justify-content: center; }
+.friends-join .button.primary, .friends-actions .button.primary, .collection-footer .button.primary, .friends-empty .button.primary, .friends-sheet .bottom-sheet-actions .button.primary { border: 0; border-radius: 16px; background: var(--ink); color: #ffffff; font-weight: 700; }
+:root[data-theme="dark"] :is(.friends-join, .friends-actions, .collection-footer, .friends-empty, .friends-sheet .bottom-sheet-actions) .button.primary { background: var(--mint); color: #151719; }
+.friends-server-setup { margin: 0; }
+.friends-server-setup .app-disclosure-body { display: grid; gap: 10px; }
+.friends-busy { display: flex; align-items: center; gap: 8px; }
+.friends-invite-button { min-height: 44px; }
+
+.friends-membership { margin: -4px 0 12px; color: var(--muted); }
+.friends-membership small { display: block; margin-top: 2px; }
+.friends-actions .online-feature-controls { gap: 8px; }
+.friends-actions .button { min-height: 48px; }
+.friends-section { margin-top: 24px; }
+.friends-section h2 { margin: 0 0 10px; font-family: var(--font-heading); font-size: calc(20px * var(--app-font-scale, 1)); }
+.friends-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.friends-section-heading h2 { margin: 0; }
+.friends-collections, .friends-packs, .collection-stickers, .friends-invites { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.friends-collection { position: relative; display: grid; gap: 2px; padding: 14px 44px 14px 16px; border-radius: var(--radius-card); background: var(--collection, var(--pack-4)); color: #151719; text-decoration: none; }
+.friends-collection strong { font-family: var(--font-heading); font-size: calc(19px * var(--app-font-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.friends-collection span { font-weight: 600; }
+.friends-collection small { color: #3c4541; }
+.friends-collection > .app-icon { position: absolute; top: 50%; right: 14px; width: 20px; height: 20px; transform: translateY(-50%); }
+.friends-collection:hover { filter: brightness(1.04); }
+.friends-collection:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.friends-pack { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-card); background: var(--surface); }
+.friends-pack .friends-pack-preview { aspect-ratio: 1; border-radius: 16px; background: var(--soft); }
+.friends-pack .friends-pack-preview > .button { top: 4px; right: 4px; width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; }
+.friends-pack-text { display: grid; gap: 2px; min-width: 0; }
+.friends-pack-text strong { font-size: calc(17px * var(--app-font-scale, 1)); overflow-wrap: anywhere; }
+.friends-pack-text span { font-size: calc(14px * var(--app-font-scale, 1)); }
+.friends-pack-text small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.friends-pack .button { min-height: 44px; }
+@media (max-width: 420px) { .friends-pack { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; } .friends-pack .online-feature-controls > .button { padding-inline: 12px; } }
+.friends-pages { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.friends-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 24px auto 8px; padding: 0 12px; text-align: center; }
+.friends-empty img { width: 112px; height: 112px; object-fit: contain; }
+.friends-empty h2 { margin: 4px 0 0; font-family: var(--font-heading); font-size: calc(22px * var(--app-font-scale, 1)); }
+.friends-empty p { max-width: 34ch; margin: 0 0 8px; color: var(--muted); line-height: 1.45; }
+.friends-empty .button { min-height: 48px; }
+.friends-how { margin: 24px 0 8px; }
+.friends-leave-row { margin-bottom: 24px; }
+.row-item.danger-row strong { color: var(--danger); }
+
+/* Sheets */
+.friends-sheet .bottom-sheet-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.friends-sheet .bottom-sheet-actions .online-feature-controls { display: grid; }
+.friends-sheet .bottom-sheet-actions .button { width: 100%; min-height: 52px; justify-content: center; }
+.friends-sheet .bottom-sheet-body { display: grid; gap: 12px; }
+.friends-sheet .bottom-sheet-body > p { margin: 0; line-height: 1.45; }
+.friends-sheet-art { display: grid; place-items: center; }
+.friends-sheet-art img { width: 96px; height: 96px; object-fit: contain; }
+.friends-sheet-name { margin: 0; font-family: var(--font-heading); font-size: calc(22px * var(--app-font-scale, 1)); text-align: center; overflow-wrap: anywhere; }
+.friends-sheet-meta { color: var(--muted); text-align: center; }
+.friends-invite-form, .friends-created { display: grid; gap: 12px; }
+.friends-invite-form[hidden], .friends-created[hidden] { display: none; }
+.friends-invite-form > .helper { margin: -6px 0 0; }
+.friends-choice-label { font-size: calc(13px * var(--app-font-scale, 1)); font-weight: 600; }
+.segmented-choice.friends-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: -6px; }
+.friends-sheet-subtitle { margin: 8px 0 0; font-size: calc(16px * var(--app-font-scale, 1)); }
+.friends-invites li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--control, var(--soft)); }
+.friends-invites span { display: grid; gap: 2px; min-width: 0; }
+.friends-invites strong { overflow-wrap: anywhere; }
+.friends-invites small { color: var(--muted); }
+.friends-invites .button { min-height: 44px; }
+
+/* Shared pack */
+.page-header.collection-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.collection-header .page-back { grid-column: 1; grid-row: 1; }
+.collection-header h1 { grid-column: 1 / -1; grid-row: 2; overflow-wrap: anywhere; }
+.collection-header > .online-feature, .collection-header > fieldset { grid-column: 2; grid-row: 1; }
+.collection-revision { display: block; margin-top: 2px; font-size: calc(13px * var(--app-font-scale, 1)); }
+.collection-sticker { display: grid; gap: 10px; padding: 12px; border-radius: var(--radius-card); background: var(--surface); }
+.collection-sticker-main { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 12px; }
+.collection-sticker-preview { aspect-ratio: 1; border-radius: 16px; }
+.collection-sticker-preview > .button { top: 2px; right: 2px; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.collection-sticker-text { display: grid; gap: 2px; min-width: 0; }
+.collection-sticker-text strong { font-size: calc(17px * var(--app-font-scale, 1)); overflow-wrap: anywhere; }
+.collection-sticker-text small { color: var(--muted); }
+.collection-reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.collection-reactions .button { min-height: 40px; padding: 6px 12px; border-radius: 999px; }
+.collection-reactions .reaction-chip span { font-weight: 700; }
+.collection-reactions .reaction-chip.is-mine { outline: 2px solid #0b6b4a; outline-offset: -2px; }
+:root[data-theme="dark"] .collection-reactions .reaction-chip.is-mine { outline-color: var(--mint); }
+.collection-reactions .online-feature, .collection-reactions fieldset { margin-left: auto; }
+.collection-rows { margin-top: 20px; }
+.collection-rows > .app-disclosure { margin: 0; }
+.collection-footer { position: sticky; bottom: 0; z-index: 5; margin: 16px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: var(--surface); box-shadow: 0 -8px 24px rgb(0 0 0 / 8%); }
+.collection-footer .online-feature-controls { display: grid; }
+.collection-footer .button { width: 100%; min-height: 52px; justify-content: center; }
+@media (max-width: 699px) { .collection-footer { bottom: calc(var(--tab-bar-height, 0px) + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; } }
+@media (min-width: 700px) { .collection-footer { margin: 16px 0 0; border-radius: var(--radius-card); } }
+.react-choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.react-choices .button { min-height: 52px; padding: 0; font-size: 26px; justify-content: center; }
+@media (min-width: 700px) { .collection-stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
