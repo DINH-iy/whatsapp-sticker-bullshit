@@ -1,1 +1,16 @@
-<section class="settings-card friends-maintenance" aria-labelledby="friends-maintenance-title"><h2 id="friends-maintenance-title"><Icon Name="alert" />@L["Friends’ packs · Under maintenance"]</h2><FriendsGuideContent /><a class="button" href="">@L["Back to My Packs"]</a></section>
+@* Shown on Friends while the online part is switched off (FriendsFeature.UnderMaintenance). *@
+<header class="page-header"><h1>@L["Friends"]</h1></header>
+<section class="friends-soon" aria-labelledby="friends-maintenance-title">
+    <img class="friends-soon-art" src="_content/StickerApp.Shared/starter/kettle.webp" alt="" />
+    <h2 id="friends-maintenance-title">@L["Friends is coming later"]</h2>
+    <p>@L["Joining groups and sharing packs is switched off until the online part is ready. Your own packs keep working."]</p>
+</section>
+<h2 class="section-title">@L["What it will do"]</h2>
+<div class="row-list friends-soon-list">
+    <div class="row-item"><span><strong>@L["Join with an invite"]</strong><small>@L["A link or code, with a limit on joins"]</small></span></div>
+    <div class="row-item"><span><strong>@L["Share a pack with the group"]</strong><small>@L["Only packs you mark as public"]</small></span></div>
+    <div class="row-item"><span><strong>@L["Build a pack together"]</strong><small>@L["See who added what, and react"]</small></span></div>
+</div>
+<AppDisclosure Class="friends-soon-details"><Header>@L["Friends’ packs · Under maintenance"]</Header><ChildContent><FriendsGuideContent /></ChildContent></AppDisclosure>
+<a class="button primary friends-soon-action" href="">@L["Share a pack file for now"]</a>
+<p class="helper friends-soon-hint">@L["Open a pack, then choose Share or export."]</p>

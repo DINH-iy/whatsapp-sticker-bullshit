@@ -1,7 +1,38 @@
+@* The five-step tour shown once after setup, and again from Settings. Swipe, or use Next and the dots. *@
 <div class="app-guide-slides" tabindex="0" aria-label="@L["Getting started slides. Swipe or use Next."]">
-    <section class="app-guide-slide" aria-label="@L["1. Add your media"]"><div class="guide-visual guide-import" aria-hidden="true"><span><Icon Name="image" /></span><span><Icon Name="film" /></span><span><Icon Name="plus" /></span></div><h3>@L["Start with your media"]</h3><p>@L["Add an image, GIF or video from your device. Online imports are available too."]</p><small>@L["My Library → Add stickers"]</small></section>
-    <section class="app-guide-slide" aria-label="@L["2. Edit your sticker"]"><div class="guide-visual guide-edit" aria-hidden="true"><div class="guide-artwork"><Icon Name="smile" /></div><div class="guide-mini-tools"><Icon Name="crop" /><Icon Name="edit" /><Icon Name="wand" /></div></div><h3>@L["Make it your own"]</h3><p>@L["Crop, cut out, draw or adjust. Apply the tool, then use the top checkmark to save."]</p><small>@L["Tap a sticker or its pencil button"]</small></section>
-    <section class="app-guide-slide" aria-label="@L["3. Add text and layers"]"><div class="guide-visual guide-layers" aria-hidden="true"><strong>@L["TOP TEXT"]</strong><Icon Name="smile" /><span class="guide-star">★</span><strong>@L["BOTTOM TEXT"]</strong></div><h3>@L["Build with layers"]</h3><p>@L["Add text or shapes. Drag to move; use the handles to resize and rotate each layer."]</p><small>@L["Keep layers editable with a ZIP backup"]</small></section>
-    <section class="app-guide-slide" aria-label="@L["4. Organise your packs"]"><div class="guide-visual guide-packs" aria-hidden="true"><div><Icon Name="image" /><span>★ ♥ ●</span></div><div><Icon Name="image" /><span>☺ ★ ♥</span></div><div><Icon Name="image" /><span>● ☺ ★</span></div></div><h3>@L["Collect your favourites"]</h3><p>@L["Create a pack and add stickers from your library. One sticker can belong to several packs."]</p><small>@L["My Packs → New pack"]</small></section>
-    <section class="app-guide-slide" aria-label="@L["5. Export and explore"]"><div class="guide-visual guide-export" aria-hidden="true"><span><Icon Name="folder-import" /><strong>@L["ZIP"]</strong></span><Icon Name="share" /><span><Icon Name="whatsapp" /></span></div><h3>@L["Save, share and explore"]</h3><p>@L["Export editable backups or a WhatsApp pack. Change appearance, language and editor layout in Settings."]</p><small>@L["Reopen this tour using the ? button in the top navigation"]</small></section>
+    <section class="app-guide-slide guide-slide-1" aria-label="@L.Format("Step {0} of 5", 1)">
+        <div class="guide-art guide-art-pair" aria-hidden="true"><span class="guide-tile"><img src="_content/StickerApp.Shared/starter/toast.webp" alt="" /></span><span class="guide-tile guide-tile-big has-sound"><img src="_content/StickerApp.Shared/starter/goose.webp" alt="" /></span></div>
+        <h3>@L["Start with anything"]</h3>
+        <p>@L["Pictures, GIFs or videos from your phone. Or find something online."]</p>
+        <small>@L["Tap + in the middle"]</small>
+    </section>
+    <section class="app-guide-slide guide-slide-2" aria-label="@L.Format("Step {0} of 5", 2)">
+        <div class="guide-art guide-art-stack" aria-hidden="true"><strong class="guide-caption">@L["MEOW"]</strong><img src="_content/StickerApp.Shared/starter/cat.webp" alt="" /></div>
+        <h3>@L["Cut it, draw on it, stack it"]</h3>
+        <p>@L["Trace an outline, add text or shapes, and keep every layer editable."]</p>
+        <small>@L["Tap Edit on any sticker"]</small>
+    </section>
+    <section class="app-guide-slide guide-slide-3" aria-label="@L.Format("Step {0} of 5", 3)">
+        <div class="guide-art" aria-hidden="true"><span class="guide-tile guide-tile-big has-sound"><img src="_content/StickerApp.Shared/starter/kettle.webp" alt="" /></span></div>
+        <h3>@L["Give it a voice"]</h3>
+        <p>@L["Keep a video’s own sound, pick a meme sound or record yourself. An orange corner means it makes noise."]</p>
+        <small>@L["Tap Sound on any sticker"]</small>
+    </section>
+    <section class="app-guide-slide guide-slide-4" aria-label="@L.Format("Step {0} of 5", 4)">
+        <div class="guide-art guide-art-grid" aria-hidden="true">
+            @foreach (var (art, sound) in PackArt) { <span class="guide-tile @(sound ? "has-sound" : "")"><img src="_content/StickerApp.Shared/starter/@(art).webp" alt="" /></span> }
+        </div>
+        <h3>@L["Collect them in packs"]</h3>
+        <p>@L["A pack holds 3 to 30 stickers, and a sticker can live in several packs."]</p>
+        <small>@L["Tap New pack"]</small>
+    </section>
+    <section class="app-guide-slide guide-slide-5" aria-label="@L.Format("Step {0} of 5", 5)">
+        <div class="guide-art guide-art-chat" aria-hidden="true"><span class="guide-bubble">@L["Are you awake?"]</span><span class="guide-tile guide-tile-big has-sound"><img src="_content/StickerApp.Shared/starter/egg.webp" alt="" /></span></div>
+        <h3>@L["Send it to the group"]</h3>
+        <p>@L["Whole packs go to WhatsApp in one tap. A sticker with sound can also go on its own."]</p>
+        <small>@L["Tap Send to WhatsApp"]</small>
+    </section>
 </div>
+@code {
+    private static readonly (string Art, bool Sound)[] PackArt = [("goose", true), ("cat", false), ("frog", true), ("egg", false), ("nee", true), ("toast", false)];
+}

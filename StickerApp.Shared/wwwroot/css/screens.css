@@ -709,7 +709,8 @@ button.pack-fix-item { cursor: pointer; }
     .tool-cancel-dialog .dialog-actions { flex-direction: column-reverse; align-items: stretch; }
     .tool-cancel-dialog .dialog-actions .button { width: 100%; min-height: 48px; }
 }
-.tool-cancel-dialog .dialog-actions .button:not(.danger) { border: 0; background: var(--primary-background); color: var(--primary-text); }
+.tool-cancel-dialog .dialog-actions .button:not(.danger):not(.primary) { border: 0; background: var(--soft); color: var(--text); }
+.tool-cancel-dialog .toggle-row { flex-direction: row-reverse; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); }
 
 /* Layer editor: same shell as the image editor. */
 .layer-editor-dialog[open] { background: var(--background); border: 0; }
@@ -799,3 +800,108 @@ ol.numbered-steps > li::before { content: counter(step); position: absolute; lef
 .gif-download-actions { flex-direction: column; align-items: stretch; gap: 8px; }
 .gif-download-actions .button.primary { min-height: 52px; }
 .gif-download-actions .link-button { align-self: center; }
+
+/* Video to sticker: video first, then the trim timeline, then the size card; full screen on phones. */
+.video-import-dialog .video-import-editor { display: flex; flex-direction: column; gap: 12px; }
+.video-import-dialog .video-import-editor > .video-problem-panel { order: 0; }
+.video-import-dialog .video-import-editor > .media-loading-state { order: 1; }
+.video-import-dialog .video-import-editor > video { order: 2; border-radius: var(--radius-card); background: var(--ink); }
+.video-import-dialog .video-import-editor > .animation-timeline { order: 3; }
+.video-import-dialog .video-import-editor > .video-size-estimate { order: 4; margin: 0; border: 0; border-radius: var(--radius-card); background: var(--surface); }
+.video-import-dialog .video-import-editor > .video-size-estimate.estimate-too-large { background: #ffd9d4; color: var(--ink); }
+:root[data-theme="dark"] .video-import-dialog .video-import-editor > .video-size-estimate.estimate-too-large { background: #4a2622; color: var(--text); }
+.video-import-dialog .video-import-editor > .video-import-options { order: 5; }
+.video-import-dialog .video-import-editor > .video-limits-summary { order: 6; color: var(--muted); }
+.video-import-dialog .video-import-editor > .help-disclosure, .video-import-dialog .video-import-editor > details { order: 7; }
+.video-import-dialog .video-size-estimate .estimate-primary strong { font-size: calc(20px * var(--app-font-scale, 1)); }
+.video-import-dialog > .dialog-actions .button.primary { flex: 1 1 auto; min-height: 52px; }
+@media (max-width: 699px) {
+    .video-import-dialog[open] { top: var(--dialog-viewport-top, 0px); left: 0; transform: none; width: 100vw; max-width: none; height: var(--dialog-viewport-height, 100dvh); max-height: var(--dialog-viewport-height, 100dvh); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: var(--background); animation: none; }
+    .video-import-dialog .video-import-editor > .animation-timeline, .video-import-dialog .video-import-editor > .video-import-options { padding: 12px; border-radius: var(--radius-card); background: var(--surface); }
+}
+.video-import-dialog[open] > .dialog-actions { position: sticky; bottom: 0; z-index: 3; background: var(--surface); }
+@media (max-width: 699px) {
+    .video-import-dialog[open] > .dialog-actions { bottom: calc(-12px - env(safe-area-inset-bottom, 0px)); margin: 8px -16px calc(-12px - env(safe-area-inset-bottom, 0px)); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--background); }
+}
+
+/* Friends is coming later (maintenance). */
+.friends-soon { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px; border-radius: var(--radius-card); background: var(--pack-2); color: var(--on-pack); }
+.friends-soon-art { width: 96px; height: 96px; object-fit: contain; }
+.friends-soon h2 { margin: 4px 0 0; font-family: var(--font-heading); font-size: calc(22px * var(--app-font-scale, 1)); }
+.friends-soon p { margin: 0; line-height: 1.45; }
+.friends-soon-list { margin-bottom: 12px; }
+.friends-soon-list .row-item { cursor: default; }
+.friends-soon-details { margin: 0 0 16px; }
+.friends-soon-action { display: flex; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; }
+.friends-soon-hint { text-align: center; margin-top: 8px; }
+
+/* Settings: sections read as one grouped list per group, like the design's rows. */
+.settings-stack { gap: 0 !important; }
+.settings-stack > .settings-group-title { margin: 28px 0 10px; color: var(--text); font-family: var(--font-heading); font-size: calc(20px * var(--app-font-scale, 1)); font-weight: 800; }
+.settings-stack > .settings-group-title:first-child { margin-top: 8px; }
+.settings-stack > .settings-accordion { border: 0; border-radius: 0; box-shadow: none; }
+.settings-stack > .settings-accordion + .settings-accordion { border-top: 1px solid var(--line); }
+.settings-stack > :not(.settings-accordion) + .settings-accordion, .settings-stack > .settings-accordion:first-child { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
+.settings-stack > .settings-accordion:not(:has(+ .settings-accordion)) { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
+.settings-stack > .settings-accordion > summary, .settings-stack > .settings-accordion > .app-disclosure-summary { min-height: 56px; padding: 14px 16px; }
+.settings-stack > .settings-accordion > summary h2 { font-family: var(--font-body); font-size: calc(16px * var(--app-font-scale, 1)); font-weight: 600; }
+.settings-stack > .settings-accordion[open] > summary { border-bottom: 1px solid var(--line); }
+.settings-page-header .settings-section-actions .button { min-height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--accent); font-weight: 600; }
+.settings-page-header .settings-profile-link { border: 0; }
+.friends-soon ~ .section-title { margin: 24px 0 10px; font-family: var(--font-heading); font-size: calc(20px * var(--app-font-scale, 1)); }
+.friends-soon, .friends-soon ~ .row-list, .friends-soon ~ .friends-soon-details, .friends-soon ~ .friends-soon-action, .friends-soon ~ .friends-soon-hint { max-width: 720px; }
+
+/* Profile: mint summary card and tile stats. */
+.profile-sections .profile-summary { border: 0; background: var(--mint); color: var(--ink); }
+.profile-sections .profile-summary .helper { color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.profile-sections .profile-summary h2 { font-family: var(--font-heading); font-size: calc(22px * var(--app-font-scale, 1)); }
+.profile-sections .profile-summary .profile-avatar { border: 0; background: var(--surface); border-radius: 18px; color: var(--ink); }
+.profile-sections .profile-summary > .button { border: 0; background: var(--ink); color: #fff; }
+.profile-statistics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.profile-statistics-grid > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 12px; border-radius: 16px; background: var(--soft); min-width: 0; }
+.profile-statistics-grid dt { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); overflow-wrap: anywhere; }
+.profile-statistics-grid dd { margin: 0; font-family: var(--font-heading); font-size: calc(24px * var(--app-font-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.profile-statistics-grid dd small { display: block; font-family: var(--font-body); font-size: calc(12px * var(--app-font-scale, 1)); font-weight: 500; color: var(--muted); }
+@media (max-width: 380px) { .profile-statistics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.profile-sections .profile-summary > button.button { border: 0; background: var(--ink); color: #ffffff; }
+.profile-sections .profile-summary > button.button:hover:not(:disabled) { background: #2b2f33; }
+.profile-sections .profile-summary .profile-avatar { background: #ffffff; color: var(--ink); }
+
+/* Tour: one coloured screen per step, art on top, title, text, hint; Skip top right, dots and Next at the bottom. */
+.app-guide-dialog { --guide-bg: var(--pack-2); background: var(--guide-bg) !important; color: var(--ink); border: 0; transition: background-color .25s ease; }
+.app-guide-dialog.guide-step-2 { --guide-bg: var(--pack-3); }
+.app-guide-dialog.guide-step-3 { --guide-bg: var(--pack-6); }
+.app-guide-dialog.guide-step-4 { --guide-bg: var(--pack-1); }
+.app-guide-dialog.guide-step-5 { --guide-bg: var(--pack-4); }
+.app-guide-dialog .folder-dialog-heading { justify-content: flex-end; min-height: 44px; }
+.app-guide-dialog button.guide-skip, .app-guide-dialog .button.guide-skip:not(.primary):not(.sound) { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: #ffffff; color: var(--ink); font-weight: 700; }
+.app-guide-dialog .app-guide-slide { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 2px; text-align: start; }
+.app-guide-dialog .app-guide-slide h3 { margin: 18px 0 0; font-family: var(--font-heading); font-size: calc(30px * var(--app-font-scale, 1)); font-weight: 800; line-height: 1.1; color: var(--ink); }
+.app-guide-dialog .app-guide-slide p { margin: 0; font-size: calc(16px * var(--app-font-scale, 1)); line-height: 1.45; color: var(--ink); }
+.app-guide-dialog .app-guide-slide small { font-weight: 700; font-size: calc(14px * var(--app-font-scale, 1)); color: var(--ink); }
+.guide-art { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 220px; }
+.guide-tile { position: relative; display: grid; place-items: center; width: 130px; height: 130px; border-radius: 26px; background: #ffffff; overflow: hidden; }
+.guide-tile img { width: 76%; height: 76%; object-fit: contain; }
+.guide-tile-big { width: 180px; height: 180px; border-radius: 34px; }
+.guide-tile.has-sound::after { content: ""; position: absolute; right: 0; bottom: 0; width: 30%; height: 30%; background: linear-gradient(135deg, transparent 50%, var(--sound) 50%); }
+.guide-art-grid { display: grid; grid-template-columns: repeat(3, 88px); gap: 10px; justify-content: center; align-content: center; }
+.guide-art-grid .guide-tile { width: 88px; height: 88px; border-radius: 18px; }
+.guide-art-stack { flex-direction: column; gap: 0; }
+.guide-art-stack img { width: 190px; height: 190px; object-fit: contain; }
+.guide-caption { padding: 2px 10px; background: #ffffff; color: var(--ink); font-family: var(--font-sticker); font-size: calc(40px * var(--app-font-scale, 1)); line-height: 1.1; }
+.guide-art-chat { flex-direction: column; align-items: flex-end; width: min(100%, 300px); margin-inline: auto; box-sizing: border-box; padding-right: 8px; }
+.guide-bubble { align-self: flex-start; margin-left: 20px; padding: 10px 16px; border-radius: 18px 18px 18px 4px; background: #ffffff; color: var(--ink); }
+.app-guide-dialog .guide-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: transparent; }
+.app-guide-dialog .guide-progress { display: flex; gap: 6px; }
+.app-guide-dialog button.guide-dot { display: grid; place-items: center; width: 24px; min-width: 24px; height: 32px; min-height: 32px; padding: 0; border: 0; background: transparent; }
+.app-guide-dialog button.guide-dot::after { width: 10px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.app-guide-dialog button.guide-dot[aria-current="step"] { width: 36px; min-width: 36px; }
+.app-guide-dialog button.guide-dot[aria-current="step"]::after { width: 28px; background: var(--ink); }
+.app-guide-dialog .guide-progress { gap: 0; }
+.app-guide-dialog .guide-navigation .button.primary { min-height: 52px; padding: 0 22px; border: 0; background: var(--ink); color: #ffffff; }
+@media (max-width: 699px) {
+    .app-guide-dialog[open] { top: var(--dialog-viewport-top, 0px); left: 0; transform: none; width: 100vw; max-width: none; height: var(--dialog-viewport-height, 100dvh); max-height: var(--dialog-viewport-height, 100dvh); padding: calc(12px + env(safe-area-inset-top, 0px)) 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 0; display: flex; flex-direction: column; animation: none; }
+    .app-guide-dialog .app-guide-slides { flex: 1 1 auto; min-height: 0; }
+    .app-guide-dialog .app-guide-slide .guide-art { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .app-guide-dialog { transition: none; } }
