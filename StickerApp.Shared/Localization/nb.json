@@ -2294,5 +2294,19 @@
   "No GIFs found": "Fant ingen GIF-er",
   "What’s the mood?": "Hva er stemningen?",
   "Try another word, or something shorter.": "Prøv et annet ord, eller noe kortere.",
-  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Søk etter en reaksjon for å komme i gang. Prøv sint gås, sakte klapp eller mandag."
+  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Søk etter en reaksjon for å komme i gang. Prøv sint gås, sakte klapp eller mandag.",
+  "Check your files": "Sjekk filene dine",
+  "Goes in": "Havner i",
+  "Keep the originals?": "Beholde originalene?",
+  "Originals take more space, but let you trim and edit again later. Nothing is saved until you choose Add.": "Originaler tar mer plass, men lar deg klippe og redigere på nytt senere. Ingenting lagres før du velger Legg til.",
+  "Keep the original of {0}": "Behold originalen av {0}",
+  "What happens without the original?": "Hva skjer uten originalen?",
+  "Always use my defaults": "Bruk alltid standardvalgene mine",
+  "Skips this step next time": "Hopper over dette steget neste gang",
+  "Add this GIF?": "Legge til denne GIF-en?",
+  "Full size": "Full størrelse",
+  "Unknown": "Ukjent",
+  "Your limit": "Grensen din",
+  "About big GIFs": "Om store GIF-er",
+  "Add GIF": "Legg til GIF"
 }

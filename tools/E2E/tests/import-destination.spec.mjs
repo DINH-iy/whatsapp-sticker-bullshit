@@ -11,16 +11,16 @@ test('device imports use the open pack and offer a destination only in My Librar
     await expectImportsTarget(page, packId, 'Import destination');
     await page.getByRole('button', { name: 'Add stickers', exact: true }).click();
     await page.getByLabel('Choose image files', { exact: true }).filter({ visible: true }).setInputFiles({ name: 'In pack.png', mimeType: 'image/png', buffer: png() });
-    const dialog = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Check your files', exact: true });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('combobox', { name: 'Destination', exact: true })).toHaveCount(0);
+    await expect(dialog.getByRole('combobox', { name: 'Goes in', exact: true })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Add 1 files', exact: true }).click();
     await expect.poll(async () => (await app.library()).Packs[0].StickerIds.length).toBe(1);
     await waitReady(page, app, 'In pack');
     await openLibrary(page, app);
     await openAddSheet(page);
     await page.getByLabel('Choose image files', { exact: true }).filter({ visible: true }).setInputFiles({ name: 'Chosen pack.png', mimeType: 'image/png', buffer: png() });
-    await dialog.getByRole('combobox', { name: 'Destination', exact: true }).selectOption(packId);
+    await dialog.getByRole('combobox', { name: 'Goes in', exact: true }).selectOption(packId);
     await dialog.getByRole('button', { name: 'Add 1 files', exact: true }).click();
     await expect.poll(async () => (await app.library()).Packs[0].StickerIds.length).toBe(2);
 });
@@ -70,7 +70,7 @@ test('GIF search imports straight into the open pack without a pack picker', asy
         await page.getByRole('textbox', { name: 'Search KLIPY GIFs', exact: true }).fill('cat');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
         await page.getByRole('button', { name: 'Import Destination GIF', exact: true }).click();
-        await page.getByRole('button', { name: 'Download GIF', exact: true }).click();
+        await page.getByRole('button', { name: 'Add GIF', exact: true }).click();
         await expect.poll(async () => (await app.library()).Packs[0].StickerIds.length).toBe(count);
         const library = await app.library();
         expect(new Set(library.Packs[0].StickerIds)).toEqual(new Set(library.Stickers.map(image => image.Id)));
@@ -109,7 +109,7 @@ test('Change in the add sheet moves imports to another pack or the library', asy
     await expect(page).toHaveURL(new RegExp(`/packs/${second}\\?add=1$`));
     await expect(sheet).toContainText('Goes in Second destination');
     await sheet.getByLabel('Choose image files', { exact: true }).setInputFiles({ name: 'Moved.png', mimeType: 'image/png', buffer: png() });
-    const review = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
+    const review = page.getByRole('dialog', { name: 'Check your files', exact: true });
     await review.getByRole('button', { name: 'Add 1 files', exact: true }).click();
     await expect.poll(async () => (await app.library()).Packs.find(pack => pack.Id === second).StickerIds.length).toBe(1);
     expect((await app.library()).Packs.find(pack => pack.Id === first).StickerIds).toHaveLength(0);

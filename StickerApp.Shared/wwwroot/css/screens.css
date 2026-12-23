@@ -772,3 +772,30 @@ ol.numbered-steps > li::before { content: counter(step); position: absolute; lef
 .gif-search-form { display: flex; gap: 8px; }
 .gif-search-form .search { flex: 1 1 auto; min-width: 0; }
 .empty-state-panel.gif-empty { margin-top: 40px; }
+
+/* Check your files: one list card, checkbox per file, defaults switch, one Add button. */
+.import-original-dialog .import-original-heading { margin: 8px 0 0; font-family: var(--font-heading); font-size: calc(18px * var(--app-font-scale, 1)); }
+.import-original-dialog .import-original-list { gap: 0; margin: 10px 0; border-radius: var(--radius-card); background: var(--soft); overflow-y: auto; }
+.import-original-dialog .import-original-row { grid-template-columns: 40px minmax(0, 1fr) auto !important; gap: 12px; margin: 0; padding: 10px 14px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; cursor: pointer; }
+.import-original-dialog .import-original-row:last-child { border-bottom: 0; }
+.import-original-dialog .import-file-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--surface); color: var(--text); }
+.import-original-dialog .import-original-file strong { font-size: calc(15px * var(--app-font-scale, 1)); }
+.import-original-dialog .import-original-file .helper { font-size: calc(13px * var(--app-font-scale, 1)); }
+.import-original-dialog input.import-keep { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.import-original-dialog .import-defaults { justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); }
+.import-original-dialog .import-defaults > span { display: flex; flex-direction: column; gap: 2px; }
+.import-original-dialog .import-defaults small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.import-original-dialog .import-original-actions .button.primary { flex: 1 1 auto; min-height: 52px; }
+.import-original-dialog .import-destination select { width: 100%; }
+
+/* Add this GIF? */
+.gif-download-preview { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: var(--radius-card); background: var(--mint); }
+.gif-download-title { display: block; margin: 10px 0 4px; font-size: calc(16px * var(--app-font-scale, 1)); overflow-wrap: anywhere; }
+.gif-download-facts { margin: 8px 0; border-radius: var(--radius-card); background: var(--soft); overflow: hidden; }
+.gif-download-fact { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+.gif-download-fact:last-child { border-bottom: 0; }
+.gif-download-fact > span:first-child { flex: 1 1 auto; font-weight: 600; }
+.gif-download-fact > strong { color: var(--muted); font-weight: 500; }
+.gif-download-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+.gif-download-actions .button.primary { min-height: 52px; }
+.gif-download-actions .link-button { align-self: center; }

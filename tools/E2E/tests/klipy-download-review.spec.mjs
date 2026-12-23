@@ -20,21 +20,21 @@ for (const mode of ['metadata', 'headers', 'unknown', 'oversized']) {
         await page.getByRole('textbox', { name: 'Search KLIPY GIFs', exact: true }).fill('cat');
         await page.getByRole('button', { name: 'Search', exact: true }).click();
         await page.getByRole('button', { name: 'Import Sized GIF', exact: true }).click();
-        const dialog = page.getByRole('dialog', { name: 'Download this GIF?', exact: true });
+        const dialog = page.getByRole('dialog', { name: 'Add this GIF?', exact: true });
         await expect(dialog).toBeVisible();
         if (mode === 'unknown') await expect(dialog).toContainText('File size unavailable');
-        else await expect(dialog).toContainText(mode === 'metadata' ? /Full GIF size: 1[,.]0 MB/ : mode === 'headers' ? /Full GIF size: 2[,.]0 MB/ : /Full GIF size: 100[,.]0 MB/);
-        await expect(dialog).toContainText('Your import limit:');
+        else await expect(dialog).toContainText(mode === 'metadata' ? /Full size\s*1[,.]0 MB/ : mode === 'headers' ? /Full size\s*2[,.]0 MB/ : /Full size\s*100[,.]0 MB/);
+        await expect(dialog).toContainText('Your limit');
         expect(downloads).toBe(0);
         expect(heads).toBe(mode === 'metadata' || mode === 'oversized' ? 0 : 1);
         if (mode === 'oversized') {
-            await expect(dialog.getByRole('button', { name: 'Download GIF', exact: true })).toBeDisabled();
+            await expect(dialog.getByRole('button', { name: 'Add GIF', exact: true })).toBeDisabled();
             await expect(dialog).toContainText('exceeds your import limit');
-            await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await dialog.getByRole('button', { name: 'Cancel download', exact: true }).click();
         } else if (mode === 'unknown') {
-            await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await dialog.getByRole('button', { name: 'Cancel download', exact: true }).click();
         } else {
-            await dialog.getByRole('button', { name: 'Download GIF', exact: true }).click();
+            await dialog.getByRole('button', { name: 'Add GIF', exact: true }).click();
             await expect.poll(() => downloads).toBe(1);
             await expect.poll(async () => (await app.library()).Stickers.length).toBe(1);
         }

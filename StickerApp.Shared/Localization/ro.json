@@ -2294,5 +2294,19 @@
   "No GIFs found": "Niciun GIF găsit",
   "What’s the mood?": "Ce stare ai?",
   "Try another word, or something shorter.": "Încearcă alt cuvânt sau ceva mai scurt.",
-  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Caută o reacție ca să începi. Încearcă gâscă furioasă, aplauze lente sau luni."
+  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Caută o reacție ca să începi. Încearcă gâscă furioasă, aplauze lente sau luni.",
+  "Check your files": "Verifică fișierele",
+  "Goes in": "Merge în",
+  "Keep the originals?": "Păstrezi originalele?",
+  "Originals take more space, but let you trim and edit again later. Nothing is saved until you choose Add.": "Originalele ocupă mai mult spațiu, dar le poți tăia și edita din nou mai târziu. Nimic nu se salvează până nu alegi Adaugă.",
+  "Keep the original of {0}": "Păstrează originalul pentru {0}",
+  "What happens without the original?": "Ce se întâmplă fără original?",
+  "Always use my defaults": "Folosește mereu setările mele",
+  "Skips this step next time": "Sare peste acest pas data viitoare",
+  "Add this GIF?": "Adaugi acest GIF?",
+  "Full size": "Mărime completă",
+  "Unknown": "Necunoscută",
+  "Your limit": "Limita ta",
+  "About big GIFs": "Despre GIF-uri mari",
+  "Add GIF": "Adaugă GIF"
 }

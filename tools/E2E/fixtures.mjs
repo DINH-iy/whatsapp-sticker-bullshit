@@ -79,7 +79,7 @@ export async function importImage(page, app, { name = 'Artwork.png', mimeType = 
     await openAddSheet(page);
     const label = mimeType === 'image/gif' ? 'Choose GIF files' : 'Choose image files';
     await page.getByLabel(label, { exact: true }).setInputFiles({ name, mimeType, buffer });
-    const originals = page.getByRole('dialog', { name: 'Add images & GIFs', exact: true });
+    const originals = page.getByRole('dialog', { name: 'Check your files', exact: true });
     await expect(originals).toBeVisible();
     await originals.getByRole('button', { name: 'Add 1 files', exact: true }).click();
     await expect(originals).not.toBeVisible();

@@ -2294,5 +2294,19 @@
   "No GIFs found": "Keine GIFs gefunden",
   "What’s the mood?": "Wie ist die Stimmung?",
   "Try another word, or something shorter.": "Versuch ein anderes Wort oder etwas Kürzeres.",
-  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Such nach einer Reaktion, um loszulegen. Probier wütende Gans, langsames Klatschen oder Montag."
+  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Such nach einer Reaktion, um loszulegen. Probier wütende Gans, langsames Klatschen oder Montag.",
+  "Check your files": "Prüf deine Dateien",
+  "Goes in": "Kommt in",
+  "Keep the originals?": "Originale behalten?",
+  "Originals take more space, but let you trim and edit again later. Nothing is saved until you choose Add.": "Originale brauchen mehr Platz, aber du kannst sie später erneut kürzen und bearbeiten. Nichts wird gespeichert, bis du Hinzufügen wählst.",
+  "Keep the original of {0}": "Original von {0} behalten",
+  "What happens without the original?": "Was passiert ohne Original?",
+  "Always use my defaults": "Immer meine Standardwerte nutzen",
+  "Skips this step next time": "Überspringt diesen Schritt beim nächsten Mal",
+  "Add this GIF?": "Dieses GIF hinzufügen?",
+  "Full size": "Volle Größe",
+  "Unknown": "Unbekannt",
+  "Your limit": "Dein Limit",
+  "About big GIFs": "Über große GIFs",
+  "Add GIF": "GIF hinzufügen"
 }

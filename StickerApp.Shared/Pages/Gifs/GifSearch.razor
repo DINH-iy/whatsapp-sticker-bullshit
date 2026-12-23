@@ -130,5 +130,5 @@ else
 
 @if (pendingDownload is { } pending)
 {
-    <GifDownloadDialog GifTitle="@pending.Title" SizeBytes="@pendingDownloadBytes" LimitBytes="@Store.GifImportLimitBytes" DecimalUnits="@Store.DecimalStorageUnits" Checking="@checkingDownloadSize" OnConfirm="ConfirmGifDownload" OnCancel="CancelDownloadReview" />
+    <GifDownloadDialog GifTitle="@pending.Title" PreviewUrl="@pending.PreviewUrl" ShareUrl="@pending.ShareUrl" SizeBytes="@pendingDownloadBytes" LimitBytes="@Store.GifImportLimitBytes" DecimalUnits="@Store.DecimalStorageUnits" Checking="@checkingDownloadSize" OnConfirm="ConfirmGifDownload" OnCancel="CancelDownloadReview" />
 }

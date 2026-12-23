@@ -2294,5 +2294,19 @@
   "No GIFs found": "Geen GIF's gevonden",
   "What’s the mood?": "Wat is de stemming?",
   "Try another word, or something shorter.": "Probeer een ander woord, of iets korters.",
-  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Zoek een reactie om te beginnen. Probeer boze gans, langzaam klappen of maandag."
+  "Search for a reaction to get started. Try angry goose, slow clap or Monday.": "Zoek een reactie om te beginnen. Probeer boze gans, langzaam klappen of maandag.",
+  "Check your files": "Controleer je bestanden",
+  "Goes in": "Komt in",
+  "Keep the originals?": "Originelen bewaren?",
+  "Originals take more space, but let you trim and edit again later. Nothing is saved until you choose Add.": "Originelen nemen meer ruimte in, maar je kunt ze later opnieuw inkorten en bewerken. Er wordt niets bewaard tot je op Toevoegen tikt.",
+  "Keep the original of {0}": "Origineel van {0} bewaren",
+  "What happens without the original?": "Wat gebeurt er zonder origineel?",
+  "Always use my defaults": "Altijd mijn standaard gebruiken",
+  "Skips this step next time": "Slaat deze stap de volgende keer over",
+  "Add this GIF?": "Deze GIF toevoegen?",
+  "Full size": "Volledige grootte",
+  "Unknown": "Onbekend",
+  "Your limit": "Jouw limiet",
+  "About big GIFs": "Over grote GIF's",
+  "Add GIF": "GIF toevoegen"
 }
