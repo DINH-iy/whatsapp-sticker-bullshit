@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace StickerApp.Shared.Components.Surprises;
@@ -7,10 +8,16 @@ public partial class LocationSurprise
     private IJSObjectReference? module;
     private DotNetObjectReference<LocationSurprise>? reference;
     private bool isVisible;
-    private bool isDisposed;
+    private bool isDisposed, focusClose;
+    private Microsoft.AspNetCore.Components.ElementReference closeButton;
 
     protected override async Task OnAfterRenderInteropAsync(bool firstRender)
     {
+        if (focusClose)
+        {
+            focusClose = false;
+            try { await closeButton.FocusAsync(); } catch (JSException) { }
+        }
         if (!firstRender) return;
 
         try
@@ -32,6 +39,7 @@ public partial class LocationSurprise
     {
         if (isDisposed) return Task.CompletedTask;
         isVisible = true;
+        focusClose = true;
         return InvokeAsync(StateHasChanged);
     }
 
@@ -42,6 +50,8 @@ public partial class LocationSurprise
         isVisible = false;
         return InvokeAsync(StateHasChanged);
     }
+
+    private Task SurpriseKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) => e.Key == "Escape" ? HideSurprise() : Task.CompletedTask;
 
     protected override async ValueTask DisposeInteropAsync()
     {

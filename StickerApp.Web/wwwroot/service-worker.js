@@ -1,6 +1,6 @@
 // This is a connected Blazor app. Cache only a safe offline page and install icons,
 // never library HTML, sticker media, credentials, SignalR traffic, or user logs.
-const cacheName = 'stick-it-shell-v1';
+const cacheName = 'stick-it-shell-v2';
 const shell = ['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

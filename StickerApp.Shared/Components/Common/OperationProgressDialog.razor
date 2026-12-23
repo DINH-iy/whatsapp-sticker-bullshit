@@ -15,7 +15,8 @@ else
 @code {
     [Parameter] public bool Blocking { get; set; } = true;
     private RenderFragment Card => @<div class="operation-progress-card">
-        <span class="feedback-spinner" aria-hidden="true"></span>
+        @if (Blocking) { <img class="operation-progress-art" src="_content/StickerApp.Shared/starter/goose.webp" alt="" /> }
+        else { <span class="feedback-spinner" aria-hidden="true"></span> }
         <h2 id="@titleId" role="status">@L.Message(Title)</h2>
         @if (!string.IsNullOrWhiteSpace(Detail)) { <p class="operation-progress-detail" role="status">@L.Message(Detail)</p> }
         @if (Progress is { } percent)

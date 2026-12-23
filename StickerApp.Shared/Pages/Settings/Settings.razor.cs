@@ -116,6 +116,8 @@ public partial class Settings
         catch (JSException) { themeError = "Could not save the Rainbow setting."; }
     }
 
+    private static readonly (string Value, string Label)[] ThemeChoices = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
+
     private async Task ChangeTheme(ChangeEventArgs e)
     {
         themeError = null;

@@ -4,7 +4,7 @@
 
 @if (errorReference is not null) {
     <div class="notice notice-error" role="alert">
-        <p>@L["Something went wrong. Please contact the developer and send your logs from Settings → Diagnostics."] @errorReference</p>
+        <p>@L["Something went wrong. Please contact the developer and send your logs from Settings → Developer → Diagnostics & error logs."] @errorReference</p>
         <a class="button" href="settings#diagnostics">@L["Open diagnostics"]</a>
         <button class="button" type="button" @onclick="() => errorReference = null">@L["Close"]</button>
     </div>

@@ -97,6 +97,9 @@ public partial class GifSearch
         public bool HasNextPage { get; set; }
     }
 
+    protected override void OnInitialized() => Connection.Changed += ConnectionChanged;
+    private void ConnectionChanged() => _ = InvokeAsync(StateHasChanged);
+
     protected override async Task OnAfterRenderInteropAsync(bool firstRender)
     {
         if (!firstRender)
@@ -264,6 +267,7 @@ public partial class GifSearch
 
     protected override void OnRemoving()
     {
+        Connection.Changed -= ConnectionChanged;
         isDisposed = true;
         sizeCancellation?.Cancel();
         if (!importCommitting) importCancellation?.Cancel();
@@ -274,6 +278,7 @@ public partial class GifSearch
     }
     protected override async ValueTask DisposeInteropAsync()
     {
+        Connection.Changed -= ConnectionChanged;
         isDisposed = true;
         sizeCancellation?.Cancel();
         if (!importCommitting) importCancellation?.Cancel();

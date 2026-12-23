@@ -30,12 +30,13 @@
     <SettingsSection Title="@L["Appearance"]">
 <section class="settings-card" aria-labelledby="appearance-title">
         <h2 id="appearance-title">@L["Appearance"]</h2>
-        <label for="theme">@L["Theme"]</label>
-        <select id="theme" value="@theme" @onchange="ChangeTheme" disabled="@(!ready)">
-            <option value="system">@L["Use system setting"]</option>
-            <option value="light">@L["Light"]</option>
-            <option value="dark">@L["Dark"]</option>
-        </select>
+        <h3 class="settings-subheading" id="theme-label">@L["Theme"]</h3>
+        <div class="segmented-choice settings-theme-choice" role="radiogroup" aria-labelledby="theme-label">
+            @foreach (var (value, label) in ThemeChoices)
+            {
+                <label class="@(theme == value ? "is-on" : null)"><input type="radio" name="settings-theme" value="@value" checked="@(theme == value)" disabled="@(!ready)" @onchange="ChangeTheme" /><span>@L[label]</span></label>
+            }
+        </div>
         <p class="helper">@L["Choose a theme, or follow your device. Your choice is saved on this device."]</p>
         <h3 class="settings-subheading">@L["Color theme"]</h3>
         <div class="color-options" role="group" aria-label="@L["Color theme"]">

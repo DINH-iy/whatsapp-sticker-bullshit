@@ -35,7 +35,7 @@ else
     </form></OnlineOnly>
 
     <HelpDisclosure Summary="@L["About importing GIFs"]">
-        <p class="helper">@L["Choose Import to save a GIF to your library, then choose a pack or keep it in My Library. Imports use your GIF original-file setting; sticker preparation runs automatically. The full GIF size is checked before download; choose Download GIF to confirm."]</p>
+        <p class="helper">@L["Choose Import to save a GIF to your library, then choose a pack or keep it in My Library. Imports use your GIF original-file setting; sticker preparation runs automatically. The full GIF size is checked before download; choose Add GIF to confirm."]</p>
     </HelpDisclosure>
     @if (IsImporting)
     {
@@ -92,6 +92,23 @@ else
     @if (isLoading)
     {
         <p class="helper" role="status">@L["Finding GIFs…"]</p>
+    }
+    else if (results.Count == 0 && error is null && !Connection.Online)
+    {
+        <section class="empty-state-panel gif-empty gif-offline" role="status">
+            <StickerTile><img src="_content/StickerApp.Shared/starter/rain-cloud.webp" alt="" /></StickerTile>
+            <h2>@L["No internet right now"]</h2>
+            <p>@L["Searching for GIFs needs a connection. Everything on your device still works."]</p>
+            <p class="gif-offline-later">@L["This page picks up again by itself when you are back online."]</p>
+        </section>
+        <section class="gif-offline-works" aria-labelledby="gif-offline-works-title">
+            <h3 id="gif-offline-works-title">@L["Works offline"]</h3>
+            <ul class="row-list">
+                <li class="row-item"><Icon Name="image-plus" /><span>@L["Photo, GIF or video from your device"]</span></li>
+                <li class="row-item"><Icon Name="edit" /><span>@L["Edit a sticker or its sound"]</span></li>
+                <li class="row-item"><Icon Name="folder" /><span>@L["Open a pack file"]</span></li>
+            </ul>
+        </section>
     }
     else if (results.Count == 0 && error is null)
     {

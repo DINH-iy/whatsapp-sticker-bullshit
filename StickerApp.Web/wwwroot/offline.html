@@ -1,6 +1,30 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101114"><title>Reconnect · Stik-er-in</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101114;color:#e5e7eb;font:16px system-ui;padding:24px;box-sizing:border-box}main{max-width:420px}img{width:72px;border-radius:16px}p{line-height:1.6;color:#b0b4bf}button{font:inherit;border:0;border-radius:10px;padding:12px 20px;background:#80d4b0;color:#101114;font-weight:600}</style></head>
-<body><main><img src="/icons/icon-192.png" alt=""><h1>Reconnect to Stik-er-in</h1><p>This version needs a connection to the computer hosting your library. Make sure it is running, then try again. Offline editing is not available yet.</p><button onclick="location.reload()">Try again</button></main></body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#eef2f0"><title>Reconnect · Stik-er-in</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f0;--text:#151719;--muted:#4d5752}
+@media (prefers-color-scheme:dark){:root{--bg:#151719;--text:#f1f5f3;--muted:#a9b2ae}}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{max-width:340px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+img{width:120px;height:120px;border-radius:28px}
+h1{margin:0;font:800 32px/1.05 Gabarito,system-ui,sans-serif;letter-spacing:-.02em}
+p{margin:0;color:var(--muted);text-wrap:pretty}
+button{min-width:200px;min-height:52px;margin-top:6px;padding:0 20px;border:0;border-radius:16px;background:var(--text);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid #71d9ad;outline-offset:3px}
+</style></head>
+<body><main><img src="/icons/icon-192.png" alt=""><h1 data-t="title">Can’t reach your library</h1><p data-t="text">This version runs from the computer that holds your stickers. Check that it’s on, then try again.</p><button type="button" id="retry" data-t="retry">Try again</button></main>
+<script>
+(function(){
+var t={
+nl:{title:"Je bibliotheek is niet bereikbaar",text:"Deze versie draait op de computer waar je stickers op staan. Kijk of die aanstaat en probeer het opnieuw.",retry:"Opnieuw proberen"},
+de:{title:"Deine Bibliothek ist nicht erreichbar",text:"Diese Version läuft auf dem Computer mit deinen Stickern. Prüfe, ob er eingeschaltet ist, und versuch es noch einmal.",retry:"Erneut versuchen"},
+ro:{title:"Biblioteca ta nu poate fi accesată",text:"Această versiune rulează de pe calculatorul care are stickerele tale. Verifică dacă e pornit, apoi încearcă din nou.",retry:"Încearcă din nou"},
+nb:{title:"Får ikke kontakt med biblioteket ditt",text:"Denne versjonen kjører fra datamaskinen som har klistremerkene dine. Sjekk at den er på, og prøv igjen.",retry:"Prøv igjen"}};
+var lang;try{lang=localStorage.getItem('stickers.language')}catch(e){}
+if(!t[lang]){var n=(navigator.language||'').slice(0,2);lang=n==='no'||n==='nn'?'nb':n}
+var s=t[lang];if(s){document.documentElement.lang=lang;document.title=s.title+' · Stik-er-in';document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=s[e.getAttribute('data-t')]})}
+document.getElementById('retry').addEventListener('click',function(){location.reload()});
+})();
+</script>
+</body>
 </html>

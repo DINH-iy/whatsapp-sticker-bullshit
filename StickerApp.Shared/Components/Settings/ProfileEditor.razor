@@ -4,10 +4,30 @@
 
 @if (Onboarding)
 {
-    <dialog @ref="dialog" class="folder-dialog create-pack-dialog" aria-labelledby="profile-setup-title" @oncancel="Skip" @oncancel:preventDefault>
-        <h2 id="profile-setup-title">@L["Welcome to Stik-er-in"]</h2>
-        <p class="helper">@L["Make it yours. Your profile is stored locally; no account or password needed."]</p>
-        @Fields
+    <dialog @ref="dialog" class="folder-dialog welcome-dialog" aria-labelledby="profile-setup-title" @oncancel="Skip" @oncancel:preventDefault>
+        <form class="welcome-form" @onsubmit="Save" @onsubmit:preventDefault>
+            <div class="welcome-art" aria-hidden="true">
+                @foreach (var art in WelcomeArt) { <img src="_content/StickerApp.Shared/starter/@(art).webp" alt="" /> }
+            </div>
+            <h2 id="profile-setup-title">@L["Welcome to Stik-er-in"]</h2>
+            <p class="welcome-lead">@L["Make it yours. Everything stays on this device, with no account or password."]</p>
+            <label class="welcome-field">@L["Username"]<input id="profile-username" maxlength="40" @bind="username" disabled="@saving" autocomplete="nickname" placeholder="@L["Your public name"]" /></label>
+            <div class="segmented-choice welcome-theme" role="radiogroup" aria-label="@L["Theme"]">
+                @foreach (var (value, label) in ThemeChoices)
+                {
+                    <label class="@(theme == value ? "is-on" : null)"><input type="radio" name="welcome-theme" value="@value" checked="@(theme == value)" disabled="@(!ready || saving)" @onchange="() => theme = value" /><span>@L[label]</span></label>
+                }
+            </div>
+            <div class="welcome-switches">
+                <label class="toggle-row row-switch"><span>@L["Blur NSFW stickers"]</span><input type="checkbox" role="switch" @bind="blur" disabled="@saving" /></label>
+                <label class="toggle-row row-switch"><span>@L["Keep originals of GIFs and videos"]</span><input type="checkbox" role="switch" @bind="keepSources" disabled="@saving" /></label>
+            </div>
+            @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+            <div class="welcome-actions">
+                <button class="button primary" type="submit" disabled="@(!ready || saving)">@L[saving ? "Saving…" : "Start"]</button>
+                <button class="text-button" type="button" @onclick="Skip" disabled="@saving">@L["Set up later"]</button>
+            </div>
+        </form>
     </dialog>
 }
 else
@@ -19,6 +39,8 @@ else
 }
 
 @code {
+    private static readonly string[] WelcomeArt = ["goose", "nee", "frog"];
+    private static readonly (string Value, string Label)[] ThemeChoices = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
     [Parameter] public bool Onboarding { get; set; }
     [Parameter] public bool ShowOverviewLink { get; set; } = true;
     [Parameter] public EventCallback OnFinished { get; set; }
@@ -41,21 +63,12 @@ else
             <label>@L["Username"]<input id="profile-username" maxlength="40" @bind="username" disabled="@saving" autocomplete="nickname" placeholder="@L["Your public name"]" /></label>
             <label>@L["First name"]<input id="profile-firstname" maxlength="80" @bind="firstName" disabled="@saving" autocomplete="given-name" /></label>
         </div>
-        @if (Onboarding)
-        {
-            <label for="profile-theme" class="settings-field-label">@L["Theme"]</label>
-            <select id="profile-theme" @bind="theme" disabled="@(!ready || saving)"><option value="system">@L["Use system setting"]</option><option value="dark">@L["Dark"]</option><option value="light">@L["Light"]</option></select>
-            <label class="toggle-row"><input type="checkbox" @bind="blur" disabled="@saving" />@L["Blur NSFW previews"]</label>
-            <label class="toggle-row"><input type="checkbox" @bind="keepSources" disabled="@saving" />@L["Keep animation originals for editing"]</label>
-            <p class="helper">@L["Everything else, including fonts and vibration, can be changed in Settings."]</p>
-        }
         @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
         @if (notice is not null) { <p role="status">@L.Message(notice)</p> }
         <div class="dialog-actions profile-form-actions">
-            @if (Onboarding) { <button class="button" type="button" @onclick="Skip" disabled="@saving">@L["Set up later"]</button> }
-            else { <AppDisclosure Class="profile-info"><Header>@L["About your profile"]</Header><ChildContent><p class="helper">Stored locally in app storage. Your username is suggested as the publisher for new packs. Your first name and photo are not included in pack exports.</p></ChildContent></AppDisclosure> }
-            @if (!Onboarding && ShowOverviewLink) { <a class="button" href="profile">@L["Profile & stats"]<Icon Name="right" /></a> }
-            <button class="button primary" type="submit" disabled="@(!ready || saving)">@L[saving ? "Saving…" : Onboarding ? "Get started" : "Save profile"]</button>
+            <AppDisclosure Class="profile-info"><Header>@L["About your profile"]</Header><ChildContent><p class="helper">Stored locally in app storage. Your username is suggested as the publisher for new packs. Your first name and photo are not included in pack exports.</p></ChildContent></AppDisclosure>
+            @if (ShowOverviewLink) { <a class="button" href="profile">@L["Profile & stats"]<Icon Name="right" /></a> }
+            <button class="button primary" type="submit" disabled="@(!ready || saving)">@L[saving ? "Saving…" : "Save profile"]</button>
         </div>
     </form>;
 
