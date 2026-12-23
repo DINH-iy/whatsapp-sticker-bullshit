@@ -1447,3 +1447,13 @@ label.import-search input[type="search"] { border: 0; box-shadow: none; }
 .offline-nav-item .app-icon { opacity: .8; }
 .settings-card ol.editor-layout-order > li > span.editor-layout-order-number { flex: 0 0 40px; }
 .editor-design-preview .demo-category-tabs .button.demo-category-active { color: #0b6b4a; }
+
+/* Smoother screen changes. A thumbnail that is still loading shows nothing (never the browser's
+   broken-image icon and alt text) and then fades in; one already in memory is there at once. */
+img[data-thumbnail-key]:not([src]), img[data-thumbnail-state="waiting"] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { img[data-thumbnail-key] { transition: opacity .14s ease-out; } }
+/* Quick work (like opening the library) finishes before the progress screen would show,
+   so it no longer flashes; slower work still shows it after half a second. */
+.operation-progress-overlay[open], .operation-progress-overlay[open]::backdrop { animation: progress-wait .5s step-end both; }
+.operation-progress-overlay::backdrop { backdrop-filter: none; }
+@keyframes progress-wait { from { opacity: 0; } to { opacity: 1; } }

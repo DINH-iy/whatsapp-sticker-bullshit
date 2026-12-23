@@ -32,7 +32,6 @@
 .folder-dialog[open] { animation: dialog-arrive 180ms ease-out; }
 .folder-dialog[open]::backdrop, .dialog-fallback-backdrop,
 .modal-backdrop { animation: feedback-fade 150ms ease-out; }
-[role="tabpanel"]:not([hidden]) { animation: feedback-fade 160ms ease-out; }
 
 @keyframes menu-arrive {
     from { opacity: 0; transform: translateY(-5px); }

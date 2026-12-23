@@ -65,8 +65,15 @@ export function watch(image, reference, key, animated) {
     image.dataset.thumbnailState = 'waiting';
     // Preserve the poster when reattaching the same item; a different key must
     // never briefly show the previous item's artwork.
-    if (image.dataset.thumbnailBoundKey !== key || !image.getAttribute('src')) image.src = placeholder;
+    const previousKey = image.dataset.thumbnailBoundKey;
     image.dataset.thumbnailBoundKey = key;
+    // A poster already in memory is shown at once, before the first paint, so
+    // coming back to a screen never flashes empty tiles.
+    if (memory.has(key)) {
+        const source = memory.get(key); memory.delete(key); memory.set(key, source);
+        if (image.getAttribute('src') !== source) image.src = source;
+        image.dataset.thumbnailState = 'ready'; image.dataset.thumbnailCache = 'hit';
+    } else if (previousKey !== key || !image.getAttribute('src')) image.src = placeholder;
     const load = async () => {
         if (disposed || loading || !near || document.hidden) return;
         loading = true;
@@ -95,4 +102,23 @@ export function watch(image, reference, key, animated) {
     const visible = () => { if (!document.hidden && near && image.dataset.thumbnailState !== 'ready') load(); };
     observer.observe(image); document.addEventListener('visibilitychange', visible);
     return { dispose() { disposed = true; observer.disconnect(); document.removeEventListener('visibilitychange', visible); } };
+}
+// Blazor adds tiles before it can ask this module to watch them, which would
+// leave a frame or two of empty tiles. Posters already in memory are filled in
+// as soon as the tile appears, before the browser paints it.
+function fillFromMemory(image) {
+    const key = image.dataset.thumbnailKey;
+    if (!key || !memory.has(key) || image.getAttribute('src')) return;
+    image.src = memory.get(key);
+    image.dataset.thumbnailState = 'ready'; image.dataset.thumbnailBoundKey = key; image.dataset.thumbnailCache = 'hit';
+}
+if (globalThis.MutationObserver && globalThis.document?.body) {
+    new MutationObserver(records => {
+        if (memory.size === 0) return;
+        for (const record of records) for (const node of record.addedNodes) {
+            if (node.nodeType !== 1) continue;
+            if (node.matches('img[data-thumbnail-key]')) fillFromMemory(node);
+            else if (node.firstElementChild) for (const image of node.querySelectorAll('img[data-thumbnail-key]')) fillFromMemory(image);
+        }
+    }).observe(document.body, { childList: true, subtree: true });
 }
