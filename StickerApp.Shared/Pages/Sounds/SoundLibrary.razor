@@ -58,6 +58,14 @@
     }
     @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
 
+    @if (sticker is not null)
+    {
+        <section class="sound-library-more" aria-labelledby="sound-library-more-title">
+            <h2 id="sound-library-more-title">@L["Looking for a famous one?"]</h2>
+            <a href="@($"{EditorUrl}&tab=record")"><span><strong>@L["Record it"]</strong><span>@L["Hold your phone near it, or do the voice"]</span></span><Icon Name="right" /></a>
+        </section>
+    }
+
     @if (sticker is not null && Selected is { } current)
     {
         var playing = Player.PlayingClip == current.Key;

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using StickerApp.Core;
+using StickerApp.Shared.Services;
 using StickerApp.Shared.Services.Media;
 
 namespace StickerApp.Shared.Pages.Sounds;
@@ -15,6 +16,9 @@ public partial class SoundEditor
     /// <summary>A meme sound or saved sound chosen in the sound library.</summary>
     [SupplyParameterFromQuery(Name = "pick")] public string? PickRequested { get; set; }
     [SupplyParameterFromQuery(Name = "saved")] public Guid? SavedRequested { get; set; }
+    /// <summary>Opens on one source tab, such as record from the sound library.</summary>
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabRequested { get; set; }
+    [Inject] private IMicrophoneAccess Microphone { get; set; } = default!;
     [Inject] private LibraryStore Store { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private NavigationManager Navigation { get; set; } = default!;
@@ -23,7 +27,10 @@ public partial class SoundEditor
 
     private const int Bars = 54, MinClipMs = 100, QuickCount = 6;
     private Sticker? sticker;
-    private bool missing, busy, fade, previewing, catalogLoaded;
+    private bool missing, busy, fade, previewing, catalogLoaded, recording, savedOwn;
+    private int recordMs;
+    /// <summary>"ask" before the first recording, "blocked" when only Settings can allow the microphone.</summary>
+    private string? micSheet;
     private string tab = "sounds";
     private string? source, sourceId, soundName, notice, error, previewKey;
     private int durationMs, startMs, endMs, volume = 100, previewPlay;
@@ -41,8 +48,8 @@ public partial class SoundEditor
     /// <summary>Only pages inside the app: the library or a pack.</summary>
     private string From => FromRequested is { } from && Regex.IsMatch(from, "^(library|packs/[0-9a-fA-F-]{36})(\\?[A-Za-z0-9=&-]*)?$") ? from : "library";
 
-    // Original (from a video) and Record join these when their parts are built.
-    private static readonly (string Value, string Label)[] Sources = [("sounds", "Sounds"), ("file", "File")];
+    // Original (from a video) joins these when its part is built.
+    private static readonly (string Value, string Label)[] Sources = [("sounds", "Sounds"), ("record", "Record"), ("file", "File")];
 
     private IEnumerable<BundledSound> QuickSounds
     {
@@ -80,6 +87,7 @@ public partial class SoundEditor
         catch (Exception exception) when (exception is JSException or System.Text.Json.JsonException) { Log.Write("Warning", "Sounds", "The meme sound list could not be read.", exception); }
         catalogLoaded = true;
         if (!await LoadPickedAsync()) await LoadCurrentAsync();
+        if (TabRequested is { } requested && Sources.Any(item => item.Value == requested)) tab = requested;
         StateHasChanged();
     }
 
@@ -123,7 +131,7 @@ public partial class SoundEditor
             var hasSource = current.SoundSourceFileName is not null;
             var bytes = await Store.ReadStickerSoundAsync(current, hasSource) ?? throw new InvalidOperationException("The sound file is missing.");
             using var stream = new DotNetStreamReference(new MemoryStream(bytes));
-            tab = edit?.Source == "saved" ? "sounds" : "file";
+            tab = edit?.Source switch { "saved" => "sounds", "recording" => "record", _ => "file" };
             await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), hasSource ? edit?.Source ?? "file" : "current", edit?.SourceId,
                 current.SoundName ?? "Sound", hasSource ? edit : null);
         });
@@ -144,6 +152,7 @@ public partial class SoundEditor
         volume = edit is null ? 100 : (int)Math.Round(Math.Clamp(edit.Volume, 0, 1) * 100);
         fade = edit?.FadeOut ?? false;
         notice = result.Longer ? "Only the first 30 seconds can be trimmed." : null;
+        savedOwn = false;
         syncHandles = true;
     }
 
@@ -224,6 +233,76 @@ public partial class SoundEditor
         previewing = false; previewKey = null;
         if (!IsDisposed) StateHasChanged();
     }
+
+    private async Task SelectTab(string value)
+    {
+        if (recording) await FinishRecordingAsync();
+        tab = value;
+    }
+
+    private async Task ToggleRecording()
+    {
+        if (recording) { await FinishRecordingAsync(); return; }
+        if (busy || editor is null) return;
+        error = null;
+        switch (await Microphone.CheckAsync())
+        {
+            case DeviceAccess.Granted: await StartRecordingAsync(); break;
+            case DeviceAccess.Blocked: micSheet = "blocked"; break;
+            case DeviceAccess.Unavailable: error = "Recording does not work here. Use a file or a meme sound."; break;
+            default: micSheet = "ask"; break;
+        }
+    }
+
+    private async Task AllowMicrophone()
+    {
+        micSheet = null;
+        switch (await Microphone.RequestAsync())
+        {
+            case DeviceAccess.Granted: await StartRecordingAsync(); break;
+            case DeviceAccess.Blocked: micSheet = "blocked"; break;
+            case DeviceAccess.Unavailable: error = "Recording does not work here. Use a file or a meme sound."; break;
+        }
+    }
+
+    private void OpenSettings() { micSheet = null; Microphone.OpenSettings(); }
+
+    private void PickASound() { micSheet = null; tab = "sounds"; }
+
+    private async Task StartRecordingAsync()
+    {
+        if (editor is null || recording) return;
+        await StopPreviewAsync();
+        string state;
+        try { state = await editor.InvokeAsync<string>("startRecording", SoundRules.MaxSoundMs); }
+        catch (JSException exception) { Log.Write("Warning", "Sounds", "Recording could not start.", exception); state = "unavailable"; }
+        switch (state)
+        {
+            case "recording": recording = true; recordMs = 0; break;
+            case "denied": micSheet = "blocked"; break;
+            default: error = "Recording does not work here. Use a file or a meme sound."; break;
+        }
+    }
+
+    /// <summary>Stops the microphone and opens the recording for trimming. Runs once, whether the person tapped stop or 5 seconds passed.</summary>
+    private async Task FinishRecordingAsync()
+    {
+        if (!recording || editor is null) return;
+        recording = false;
+        await Work(() => LoadAsync(() => editor.InvokeAsync<LoadResult>("stopRecording"), "recording", null, L["Your recording"]));
+    }
+
+    [JSInvokable] public Task RecordProgress(int ms) => InvokeAsync(() => { if (recording) { recordMs = ms; StateHasChanged(); } });
+    [JSInvokable] public Task RecordFinished() => InvokeAsync(async () => { await FinishRecordingAsync(); if (!IsDisposed) StateHasChanged(); });
+
+    private Task SaveOwn() => Work(async () =>
+    {
+        if (editor is null) return;
+        await StopPreviewAsync();
+        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade);
+        await Store.SaveOwnSoundAsync(soundName ?? "Sound", wav);
+        savedOwn = true;
+    });
 
     private Task UseSound() => Work(async () =>
     {

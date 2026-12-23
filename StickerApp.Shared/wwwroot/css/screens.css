@@ -455,6 +455,25 @@ button.pack-fix-item { cursor: pointer; }
 .sound-file-name { font-weight: 600; overflow-wrap: anywhere; }
 .sound-file-button { position: relative; cursor: pointer; }
 .sound-file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sound-record-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 20px; background: var(--surface); }
+.sound-editor .sound-record-panel button.sound-record-button { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; padding: 0; border: 5px solid #ffd3bf; border-radius: 50%; background: #ff7a3d; color: #151719; cursor: pointer; }
+.sound-record-button span { width: 24px; height: 24px; border-radius: 50%; background: #151719; transition: border-radius .15s ease; }
+.sound-record-button.is-recording span { border-radius: 6px; }
+.sound-record-button.is-recording { animation: sound-record-pulse 1.2s ease-in-out infinite; }
+.sound-record-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sound-record-button:disabled { opacity: .55; cursor: default; }
+.sound-record-label { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sound-record-panel .helper { margin: 0; text-align: center; }
+@keyframes sound-record-pulse { 50% { box-shadow: 0 0 0 8px rgb(255 122 61 / .22); } }
+@media (prefers-reduced-motion: reduce) { .sound-record-button.is-recording { animation: none; } .sound-record-button span { transition: none; } }
+.sound-library-more { border-radius: 20px; background: var(--surface); overflow: hidden; }
+.sound-library-more h2 { margin: 0; padding: 14px 14px 6px; font-family: var(--font-heading); font-weight: 700; font-size: calc(20px * var(--app-font-scale, 1)); line-height: 1.2; }
+.sound-library-more a { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; color: var(--text); text-decoration: none; }
+.sound-library-more a + a { border-top: 1px solid var(--line); }
+.sound-library-more a > span { flex: 1; min-width: 0; }
+.sound-library-more strong { display: block; font-weight: 600; }
+.sound-library-more a > span > span { color: var(--muted); font-size: 14px; }
+.sound-library-more a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .sound-editor-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: auto; }
 .sound-editor-actions .sound-use { width: 100%; min-height: 52px; border-radius: 16px; }
 .pack-focus .button.sound { flex: none; }

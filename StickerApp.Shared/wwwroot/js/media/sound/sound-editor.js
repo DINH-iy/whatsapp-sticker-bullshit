@@ -41,7 +41,13 @@ async function decode(arrayBuffer) {
 }
 
 class SoundEditor {
-    constructor(reference) { this.reference = reference; this.samples = null; this.previews = 0; prepare(); }
+    constructor(reference) {
+        this.reference = reference; this.samples = null; this.previews = 0; this.recording = null;
+        // Leaving the app ends a recording and keeps what was heard so far.
+        this.onHidden = () => { if (document.hidden && this.recording) this.#endRecording(true); };
+        document.addEventListener('visibilitychange', this.onHidden);
+        prepare();
+    }
 
     async #use(arrayBuffer) {
         const { samples, longer } = await decode(arrayBuffer);
@@ -110,6 +116,55 @@ class SoundEditor {
 
     stop() { stopPlayback(); }
 
+    /** Starts the microphone. Returns 'recording', 'denied' (the person or the system said no) or 'unavailable'. */
+    async startRecording(maxMs = MAX_SOUND_MS) {
+        if (this.recording) return 'recording';
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return 'unavailable';
+        stopPlayback();
+        let stream;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }); }
+        catch (error) { return error?.name === 'NotAllowedError' || error?.name === 'SecurityError' ? 'denied' : 'unavailable'; }
+        let recorder;
+        try { recorder = new MediaRecorder(stream); }
+        catch { stream.getTracks().forEach(track => track.stop()); return 'unavailable'; }
+        const chunks = [], started = performance.now();
+        recorder.ondataavailable = event => event.data.size && chunks.push(event.data);
+        const done = new Promise(resolve => recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })));
+        const elapsed = () => Math.min(maxMs, Math.round(performance.now() - started));
+        const ticker = setInterval(() => this.reference.invokeMethodAsync('RecordProgress', elapsed()).catch(() => {}), 100);
+        const timer = setTimeout(() => this.#endRecording(true), maxMs);
+        this.recording = { stream, recorder, done, ticker, timer, elapsed };
+        recorder.start();
+        return 'recording';
+    }
+
+    #endRecording(tell) {
+        const recording = this.recording;
+        if (!recording || recording.ended) return;
+        recording.ended = true;
+        clearInterval(recording.ticker); clearTimeout(recording.timer);
+        if (recording.recorder.state !== 'inactive') recording.recorder.stop();
+        recording.stream.getTracks().forEach(track => track.stop());
+        if (tell) this.reference.invokeMethodAsync('RecordFinished').catch(() => {});
+    }
+
+    /** Stops the microphone and loads what was recorded, ready to trim. */
+    async stopRecording() {
+        const recording = this.recording;
+        if (!recording) throw new Error('Record a sound first.');
+        this.#endRecording(false);
+        this.recording = null;
+        const blob = await recording.done;
+        if (!blob.size) throw new Error('Nothing was recorded. Try again.');
+        return this.#use(await blob.arrayBuffer());
+    }
+
+    /** Throws a recording away, for Cancel and when the page closes. */
+    cancelRecording() {
+        this.#endRecording(false);
+        this.recording = null;
+    }
+
     /** The finished sound as a WAV Blob. */
     result(startMs, endMs, volume, fade) { return new Blob([wav(this.#clip(startMs, endMs, volume, fade))], { type: 'audio/wav' }); }
 
@@ -119,7 +174,11 @@ class SoundEditor {
         return new Blob([wav(toInt16(this.samples))], { type: 'audio/wav' });
     }
 
-    dispose() { stopPlayback(); this.samples = null; }
+    dispose() {
+        this.cancelRecording();
+        document.removeEventListener('visibilitychange', this.onHidden);
+        stopPlayback(); this.samples = null;
+    }
 }
 
 export function open(reference) { return new SoundEditor(reference); }
