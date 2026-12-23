@@ -19,7 +19,21 @@ public partial class Home
     }
 
     private Task EditorKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs args) =>
-        args.Key == "Escape" ? CancelEditing() : Task.CompletedTask;
+        args.Key == "Escape" ? RequestCancelEditing() : Task.CompletedTask;
+
+    private bool confirmDropEdits;
+    private bool EditorChanged => editing is not null && (transformed || replacement is not null || editName != editing.Name || editNsfw != editing.Nsfw
+        || gifDuration > 0 && (trimStart > 0.001 || trimEnd < gifDuration - 0.001));
+    private bool CanCancelEditing => !((busy && !editorLoading && !openingLayers) || (customizing && !editorToolsLoading));
+
+    // Cancel asks first when something was changed, so a stray tap doesn't lose work.
+    private Task RequestCancelEditing()
+    {
+        if (!CanCancelEditing) return Task.CompletedTask;
+        if (EditorChanged && !EditorOpening) { confirmDropEdits = true; return Task.CompletedTask; }
+        return CancelEditing();
+    }
+    private Task DropEdits() { confirmDropEdits = false; return CancelEditing(); }
 
     private void EditorToolsReady()
     {
@@ -31,6 +45,7 @@ public partial class Home
     private async Task CancelEditing()
     {
         if ((busy && !editorLoading && !openingLayers) || (customizing && !editorToolsLoading)) return;
+        confirmDropEdits = false;
         if (openingLayers) await CancelLayerOpening();
         ++editorSession; // Late file reads or GIF results belong to the closed editor.
         editing = null;

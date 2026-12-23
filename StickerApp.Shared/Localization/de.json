@@ -2287,5 +2287,8 @@
   "Colour tolerance": "Farbtoleranz",
   "Yellow": "Gelb",
   "Lavender": "Lavendel",
-  "Pick a colour": "Farbe wählen"
+  "Pick a colour": "Farbe wählen",
+  "Drop your changes?": "Änderungen verwerfen?",
+  "Closing now loses the changes you made to this sticker.": "Wenn du jetzt schließt, gehen deine Änderungen an diesem Sticker verloren.",
+  "Drop changes": "Verwerfen"
 }

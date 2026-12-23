@@ -2287,5 +2287,8 @@
   "Colour tolerance": "Fargetoleranse",
   "Yellow": "Gul",
   "Lavender": "Lavendel",
-  "Pick a colour": "Velg en farge"
+  "Pick a colour": "Velg en farge",
+  "Drop your changes?": "Forkaste endringene?",
+  "Closing now loses the changes you made to this sticker.": "Lukker du nå, mister du endringene du gjorde på dette klistremerket.",
+  "Drop changes": "Forkast"
 }

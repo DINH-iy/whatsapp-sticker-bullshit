@@ -131,3 +131,19 @@ test('transparent-only artwork rejects maximum fit and cancellation preserves it
     expect((await app.library()).Stickers[0].FileName).toBe(before.FileName);
     expect(hash(await app.bytes(before.FileName))).toBe(fingerprint);
 });
+
+test('cancelling after a change asks first; keep editing stays, drop changes closes without saving', async ({ page, app }) => {
+    await openLibrary(page, app);
+    const name = await importImage(page, app, { buffer: png() }); await waitReady(page, app, name);
+    const editor = await editImage(page, name);
+    await renameEdited(page, editor, 'Never saved');
+    await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const ask = page.getByRole('dialog', { name: 'Drop your changes?', exact: true });
+    await expect(ask).toBeVisible();
+    await ask.getByRole('button', { name: 'Keep editing', exact: true }).click();
+    await expect(ask).not.toBeVisible(); await expect(editor).toBeVisible();
+    await editor.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await ask.getByRole('button', { name: 'Drop changes', exact: true }).click();
+    await expect(editor).not.toBeVisible();
+    expect((await app.library()).Stickers.map(sticker => sticker.Name)).toEqual([name]);
+});

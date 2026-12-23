@@ -2287,5 +2287,8 @@
   "Colour tolerance": "Kleurtolerantie",
   "Yellow": "Geel",
   "Lavender": "Lavendel",
-  "Pick a colour": "Kies een kleur"
+  "Pick a colour": "Kies een kleur",
+  "Drop your changes?": "Wijzigingen weggooien?",
+  "Closing now loses the changes you made to this sticker.": "Als je nu sluit, ben je de wijzigingen aan deze sticker kwijt.",
+  "Drop changes": "Weggooien"
 }

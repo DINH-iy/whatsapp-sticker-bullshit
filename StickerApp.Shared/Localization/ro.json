@@ -2287,5 +2287,8 @@
   "Colour tolerance": "Toleranța culorii",
   "Yellow": "Galben",
   "Lavender": "Lavandă",
-  "Pick a colour": "Alege o culoare"
+  "Pick a colour": "Alege o culoare",
+  "Drop your changes?": "Renunți la modificări?",
+  "Closing now loses the changes you made to this sticker.": "Dacă închizi acum, pierzi modificările făcute acestui sticker.",
+  "Drop changes": "Renunță"
 }

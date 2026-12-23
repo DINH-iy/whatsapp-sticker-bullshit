@@ -2,17 +2,20 @@
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 
 <dialog @ref="dialog" class="folder-dialog tool-cancel-dialog" aria-labelledby="tool-cancel-title" aria-describedby="tool-cancel-message" @onkeydown="HandleKey" @onkeydown:stopPropagation>
-    <h2 id="tool-cancel-title">@L["Cancel tool changes?"]</h2>
-    <p id="tool-cancel-message">@L["Changes made with the current tool will be discarded."]</p>
+    <h2 id="tool-cancel-title">@L[Title]</h2>
+    <p id="tool-cancel-message">@L[Message]</p>
     <div class="dialog-actions">
         <button class="button" type="button" @onclick="OnKeep">@L["Keep editing"]</button>
-        <button class="button danger" type="button" @onclick="OnDiscard">@L["Discard changes"]</button>
+        <button class="button danger" type="button" @onclick="OnDiscard">@L[DiscardLabel]</button>
     </div>
 </dialog>
 
 @code {
     [Parameter] public EventCallback OnKeep { get; set; }
     [Parameter] public EventCallback OnDiscard { get; set; }
+    [Parameter] public string Title { get; set; } = "Cancel tool changes?";
+    [Parameter] public string Message { get; set; } = "Changes made with the current tool will be discarded.";
+    [Parameter] public string DiscardLabel { get; set; } = "Discard changes";
     private ElementReference dialog;
     private IJSObjectReference? module;
     protected override async Task OnAfterRenderInteropAsync(bool firstRender)

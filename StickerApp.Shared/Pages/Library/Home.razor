@@ -492,7 +492,7 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
 {
     <dialog @ref="editDialog" class="folder-dialog image-edit-dialog" aria-labelledby="edit-title" aria-busy="@(busy || EditorOpening ? "true" : "false")" @onkeydown="EditorKeyDown">
         <div class="editor-dialog-heading">
-            <button class="text-button editor-cancel" type="button" @onclick="CancelEditing" hidden="@editorToolActive" disabled="@((busy && !editorLoading && !openingLayers) || (customizing && !editorToolsLoading))" title="@L["Cancel editing"]">@L["Cancel"]</button>
+            <button class="text-button editor-cancel" type="button" @onclick="RequestCancelEditing" hidden="@editorToolActive" disabled="@(!CanCancelEditing)" title="@L["Cancel editing"]">@L["Cancel"]</button>
             <h2 id="edit-title">@L[IsGif ? "Edit GIF" : editing.Animated || replacementAnimated ? "Edit animated image" : "Edit image"]</h2>
             <div class="editor-header-actions" hidden="@editorToolActive">
                 @if (!EditorOpening && !ShowsCustomizer) { <button class="text-button" type="button" @onclick="SaveCopy" disabled="@(busy || customizing)">@L["Save a copy"]</button> }
@@ -564,6 +564,10 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
             }
         </div>
         @if (editError is not null) { <p class="error" role="alert">@L.Error(editError)</p> }
+        @if (confirmDropEdits)
+        {
+            <ConfirmToolCancel Title="Drop your changes?" Message="Closing now loses the changes you made to this sticker." DiscardLabel="Drop changes" OnKeep="() => confirmDropEdits = false" OnDiscard="DropEdits" />
+        }
     </dialog>
 }
 @if (openingLayers || savingEditor)
