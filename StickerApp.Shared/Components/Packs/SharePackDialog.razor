@@ -30,7 +30,7 @@
             <p class="helper" role="status">@L["Waiting for automatic preparation. If a sticker needs attention, open its info button and edit it. You can save an editable backup at any time."]</p>
         }
         <button class="button primary" type="button" @onclick="SaveFile" disabled="@(!isReady || isWorking || WaitingForPreparation)">
-            <Icon Name="download" /> @Sharing.FileActionLabel
+            @if (isWorking && !publishing) { <span class="button-ring" aria-hidden="true"></span>@L["Making your file"] } else { <Icon Name="download" /> @Sharing.FileActionLabel }
         </button>
         <p class="helper">@L["Send the pack file through chat, email, or Drive. The recipient imports it with Import pack in the Stickers app."]</p>
         <AppDisclosure Class="share-more"><Header>@L["Still images and GIFs together"]</Header><ChildContent>
@@ -49,7 +49,7 @@
             <p class="helper">@L["To create links, add your sharing server in"] <a href="settings?tab=developer#pack-sharing">@L["Settings → Developer → Pack sharing"]</a>.</p>
         }
         <button class="button" type="button" @onclick="PublishLink" disabled="@(!isReady || isWorking || !canPublish || WaitingForPreparation)">
-            <Icon Name="link" /> @L["Create share link"]
+            @if (isWorking && publishing) { <span class="button-ring" aria-hidden="true"></span>@L["Making your link"] } else { <Icon Name="link" /> @L["Create share link"] }
         </button>
     </section>
 </OnlineOnly>

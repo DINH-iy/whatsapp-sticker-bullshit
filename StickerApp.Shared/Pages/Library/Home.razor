@@ -17,7 +17,7 @@
 
 <PageTitle>@(CurrentPack?.Name ?? L["My Library"]) · Stik-er-in</PageTitle>
 
-@if (CurrentPack?.Collection is { } collectionLink)
+@if (!ShowPlaceholder && CurrentPack?.Collection is { } collectionLink)
 {
     <div class="status-info group-working-copy"><p>Group working copy · Revision @collectionLink.Revision. Your edits stay private here. Online group updates are under maintenance and will be added later.</p><div class="settings-actions"><OnlineOnly><button class="button" @onclick="UpdateGroupCollection" disabled="@(busy || FriendsFeature.UnderMaintenance)"><Icon Name="upload" />@L["Update group collection"]</button></OnlineOnly><a class="button" href="friends/collections/@collectionLink.CollectionId">@L["View shared collection"]</a></div></div>
 }
@@ -68,7 +68,18 @@ else
     </header>
     <p class="screen-intro">@L.Format(selected.Count == 1 ? "Tap to pick. {0} sticker, {1} in total." : "Tap to pick. {0} stickers, {1} in total.", selected.Count, Size(SelectedBytes))@if (PickPack is { } pickPack) { <span> @L.Format("They go in {0}.", pickPack.Name)</span> }</p>
 }
-else if (CurrentPack is { } heroPack)
+else if (ShowPlaceholder && PackId is { } loadingPackId)
+{
+    <header class="pack-hero library-page-header pack-hero-placeholder" style="@PackPalette.Style(loadingPackId)">
+        <div class="pack-hero-bar">
+            <a class="button icon-button" href="" aria-label="@L["Back to packs"]"><Icon Name="left" /></a>
+        </div>
+        <div class="pack-hero-title page-title" aria-hidden="true">
+            <div class="pack-heading-text"><span class="list-placeholder-line"></span><span class="list-placeholder-line"></span></div>
+        </div>
+    </header>
+}
+else if (!ShowPlaceholder && CurrentPack is { } heroPack)
 {
     <header class="pack-hero library-page-header" style="@PackPalette.Style(heroPack.Id)">
         <div class="pack-hero-bar">
@@ -118,8 +129,8 @@ else
 }
 @if (busy)
 {
-    @if (!EditorOpening && !openingLayers && !savingEditor) {
-        <OperationProgressDialog Title="@(loadingLibrary ? "Loading stickers…" : busyText)" Detail="@(loadingLibrary ? "Getting your pack and previews ready." : null)" CanCancel="false" />
+    @if (!loadingLibrary && !EditorOpening && !openingLayers && !savingEditor) {
+        <OperationProgressDialog Title="@busyText" CanCancel="false" />
     }
 }
 
@@ -146,6 +157,10 @@ var visibleImages = Visible; var scopeCount = CurrentPack is null ? library.Stic
             <a class="link-button" href="starter">@L["Browse ready-made ones"]</a>
         </section>
     }
+}
+else if (ShowPlaceholder)
+{
+    <ListPlaceholder Kind="@(PackId is null ? "library" : "pack")" />
 }
 else if (browse is not null)
 {
@@ -356,7 +371,7 @@ else
         }
     </nav>
 }
-else if (CurrentPack is { } sendPack && PackImages.Count > 0)
+else if (!ShowPlaceholder && CurrentPack is { } sendPack && PackImages.Count > 0)
 {
     <section class="pack-send-bar" aria-label="@L["Selected sticker"]">
         @if (FocusedImage is { } focus)

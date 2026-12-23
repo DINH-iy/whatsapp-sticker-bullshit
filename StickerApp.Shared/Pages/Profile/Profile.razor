@@ -58,7 +58,15 @@
     </section>
     </div>
 }
-else if (error is null) { <p role="status">@L["Loading your profile…"]</p> }
+else if (error is null)
+{
+    <div class="list-placeholder profile-placeholder" aria-busy="true">
+        <div class="profile-placeholder-summary" aria-hidden="true"><span class="profile-placeholder-avatar"></span><span class="row-placeholder-text"><span class="list-placeholder-line"></span><span class="list-placeholder-line list-placeholder-line-short"></span></span></div>
+        <div class="profile-placeholder-stats" aria-hidden="true"><span></span><span></span><span></span></div>
+        <span class="list-placeholder-line list-placeholder-line-short profile-placeholder-heading" aria-hidden="true"></span>
+        <RowPlaceholder Label="Loading your profile…" Count="4" />
+    </div>
+}
 @code {
     private ProfileOverview? overview;
     private bool editing;

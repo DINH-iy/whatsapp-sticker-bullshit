@@ -2352,7 +2352,6 @@
   "Reading the clip and preparing its preview.": "Der Clip wird gelesen und die Vorschau vorbereitet.",
   "Videos up to 20 MB are supported.": "Videos bis 20 MB werden unterstützt.",
   "Fit video limits": "An Videolimits anpassen",
-  "Checking sticker size…": "Stickergröße wird geprüft…",
   "maximum": "maximal",
   "Estimated WhatsApp sticker": "Geschätzter WhatsApp-Sticker",
   "Choose a shorter clip or fewer frames before converting.": "Wähle vor dem Umwandeln einen kürzeren Clip oder weniger Bilder.",
@@ -2617,7 +2616,6 @@
   "CAPS": "GROSS",
   "Filled": "Gefüllt",
   "Flow": "Umbruch",
-  "Getting your pack and previews ready.": "Dein Paket und die Vorschauen werden vorbereitet.",
   "Gradient, shadow & background": "Verlauf, Schatten und Hintergrund",
   "Keep the original": "Original behalten",
   "Lets you go back to the full image or video": "So kannst du zum ganzen Bild oder Video zurück",
@@ -2686,5 +2684,10 @@
   "Loading": "Wird geladen",
   "Close Stik-er-in fully and open it again.": "Schließe Stik-er-in ganz und öffne es erneut.",
   "Still stuck? Restart your device. Your stickers stay saved on it.": "Hängt es immer noch? Starte dein Gerät neu. Deine Sticker bleiben darauf gespeichert.",
-  "Loading keeps going while you wait.": "Das Laden läuft weiter, während du wartest."
+  "Loading keeps going while you wait.": "Das Laden läuft weiter, während du wartest.",
+  "Making your file": "Deine Datei wird erstellt",
+  "Making your link": "Dein Link wird erstellt",
+  "Checking the size": "Größe wird geprüft",
+  "You can keep trimming": "Du kannst weiter kürzen",
+  "Meme": "Meme"
 }

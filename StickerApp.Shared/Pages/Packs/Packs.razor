@@ -58,7 +58,11 @@
         </label>
     </section>
 }
-else if (browse is not null)
+else if (browse is null)
+{
+    <ListPlaceholder Kind="packs" />
+}
+else
 {
 <div class="toolbar browse-toolbar">
     <label class="browse-search"><Icon Name="search" /><span class="visually-hidden">@L["Search"]</span><input type="search" class="search" aria-label="@L["Search packs"]" placeholder="@L["Search packs or publishers"]" @bind="search" @bind:event="oninput" /></label>

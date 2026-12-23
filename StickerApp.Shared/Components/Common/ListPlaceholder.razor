@@ -1,0 +1,29 @@
+@* Grey stand-ins shaped like the real list while it loads (LibraryLoading, PackLoading, PacksLoading).
+   They fade in only after 300 ms, so quick loads show nothing. The header above stays real. *@
+<div class="list-placeholder list-placeholder-@Kind" aria-busy="true">
+    <p class="visually-hidden" role="status">@L[Kind == "packs" ? "Loading your packs…" : "Loading stickers…"]</p>
+    <div class="list-placeholder-toolbar" aria-hidden="true">
+        @if (Kind != "pack") { <span class="list-placeholder-search"></span> }
+        @if (Kind != "packs") {
+        <span class="list-placeholder-chips"><span></span><span></span><span></span>@if (Kind == "library") { <span></span> }</span> }
+    </div>
+    @if (Kind == "packs")
+    {
+        <div class="image-grid pack-grid" aria-hidden="true">
+            @for (var card = 0; card < 3; card++)
+            {
+                <div class="list-placeholder-packcard"><span class="list-placeholder-row">@for (var i = 0; i < 4; i++) { <span class="list-placeholder-sticker"></span> }</span><span class="list-placeholder-line"></span><span class="list-placeholder-line list-placeholder-line-short"></span></div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="image-grid sticker-grid @(Kind == "pack" ? "pack-stickers" : "library-stickers")" aria-hidden="true">
+            @for (var i = 0; i < (Kind == "pack" ? 9 : 20); i++)
+            {
+                <div class="list-placeholder-tile"><span class="list-placeholder-card"><span class="list-placeholder-sticker"></span></span>@if (Kind == "pack") { <span class="list-placeholder-line list-placeholder-caption"></span> }</div>
+            }
+        </div>
+    }
+</div>
+@code { [Parameter, EditorRequired] public string Kind { get; set; } = "library"; }

@@ -2352,7 +2352,6 @@
   "Reading the clip and preparing its preview.": "Leser klippet og gjør klar forhåndsvisningen.",
   "Videos up to 20 MB are supported.": "Videoer opptil 20 MB støttes.",
   "Fit video limits": "Tilpass til videogrensene",
-  "Checking sticker size…": "Sjekker størrelsen på klistremerket…",
   "maximum": "maks",
   "Estimated WhatsApp sticker": "Beregnet WhatsApp-klistremerke",
   "Choose a shorter clip or fewer frames before converting.": "Velg et kortere klipp eller færre bilder før du konverterer.",
@@ -2617,7 +2616,6 @@
   "CAPS": "STORE",
   "Filled": "Fylt",
   "Flow": "Flyt",
-  "Getting your pack and previews ready.": "Gjør klar pakken og forhåndsvisningene.",
   "Gradient, shadow & background": "Gradering, skygge og bakgrunn",
   "Keep the original": "Behold originalen",
   "Lets you go back to the full image or video": "Lar deg gå tilbake til hele bildet eller videoen",
@@ -2686,5 +2684,10 @@
   "Loading": "Laster inn",
   "Close Stik-er-in fully and open it again.": "Lukk Stik-er-in helt og åpne den igjen.",
   "Still stuck? Restart your device. Your stickers stay saved on it.": "Fortsatt fast? Start enheten på nytt. Klistremerkene blir liggende lagret på den.",
-  "Loading keeps going while you wait.": "Innlastingen fortsetter mens du venter."
+  "Loading keeps going while you wait.": "Innlastingen fortsetter mens du venter.",
+  "Making your file": "Lager filen din",
+  "Making your link": "Lager lenken din",
+  "Checking the size": "Sjekker størrelsen",
+  "You can keep trimming": "Du kan fortsette å klippe",
+  "Meme": "Meme"
 }

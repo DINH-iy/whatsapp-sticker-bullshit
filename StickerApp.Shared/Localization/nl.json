@@ -2352,7 +2352,6 @@
   "Reading the clip and preparing its preview.": "De clip wordt gelezen en het voorbeeld klaargezet.",
   "Videos up to 20 MB are supported.": "Video’s tot 20 MB worden ondersteund.",
   "Fit video limits": "Binnen videolimieten brengen",
-  "Checking sticker size…": "Stickergrootte controleren…",
   "maximum": "maximaal",
   "Estimated WhatsApp sticker": "Geschatte WhatsApp-sticker",
   "Choose a shorter clip or fewer frames before converting.": "Kies een kortere clip of minder frames voordat je omzet.",
@@ -2617,7 +2616,6 @@
   "CAPS": "HOOFDLETTERS",
   "Filled": "Gevuld",
   "Flow": "Doorloop",
-  "Getting your pack and previews ready.": "Je pakket en voorbeelden worden klaargezet.",
   "Gradient, shadow & background": "Verloop, schaduw en achtergrond",
   "Keep the original": "Origineel bewaren",
   "Lets you go back to the full image or video": "Zo kun je terug naar de volledige afbeelding of video",
@@ -2686,5 +2684,10 @@
   "Loading": "Laden",
   "Close Stik-er-in fully and open it again.": "Sluit Stik-er-in helemaal af en open het opnieuw.",
   "Still stuck? Restart your device. Your stickers stay saved on it.": "Nog steeds vast? Herstart je apparaat. Je stickers blijven erop bewaard.",
-  "Loading keeps going while you wait.": "Het laden gaat door terwijl je wacht."
+  "Loading keeps going while you wait.": "Het laden gaat door terwijl je wacht.",
+  "Making your file": "Je bestand maken",
+  "Making your link": "Je link maken",
+  "Checking the size": "Grootte controleren",
+  "You can keep trimming": "Je kunt blijven inkorten",
+  "Meme": "Meme"
 }

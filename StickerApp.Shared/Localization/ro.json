@@ -2352,7 +2352,6 @@
   "Reading the clip and preparing its preview.": "Se citește clipul și se pregătește previzualizarea.",
   "Videos up to 20 MB are supported.": "Sunt acceptate videoclipuri de până la 20 MB.",
   "Fit video limits": "Încadrează în limitele video",
-  "Checking sticker size…": "Se verifică dimensiunea stickerului…",
   "maximum": "maxim",
   "Estimated WhatsApp sticker": "Sticker WhatsApp estimat",
   "Choose a shorter clip or fewer frames before converting.": "Alege un clip mai scurt sau mai puține cadre înainte de conversie.",
@@ -2617,7 +2616,6 @@
   "CAPS": "MAJUSCULE",
   "Filled": "Umplută",
   "Flow": "Flux",
-  "Getting your pack and previews ready.": "Pregătim pachetul și previzualizările.",
   "Gradient, shadow & background": "Degrade, umbră și fundal",
   "Keep the original": "Păstrează originalul",
   "Lets you go back to the full image or video": "Poți reveni la imaginea sau videoclipul complet",
@@ -2686,5 +2684,10 @@
   "Loading": "Se încarcă",
   "Close Stik-er-in fully and open it again.": "Închide complet Stik-er-in și deschide-l din nou.",
   "Still stuck? Restart your device. Your stickers stay saved on it.": "Tot blocat? Repornește dispozitivul. Autocolantele rămân salvate pe el.",
-  "Loading keeps going while you wait.": "Încărcarea continuă cât aștepți."
+  "Loading keeps going while you wait.": "Încărcarea continuă cât aștepți.",
+  "Making your file": "Îți facem fișierul",
+  "Making your link": "Îți facem linkul",
+  "Checking the size": "Verificăm dimensiunea",
+  "You can keep trimming": "Poți continua să tai",
+  "Meme": "Meme"
 }

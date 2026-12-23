@@ -2352,7 +2352,6 @@
   "Reading the clip and preparing its preview.": "Reading the clip and preparing its preview.",
   "Videos up to 20 MB are supported.": "Videos up to 20 MB are supported.",
   "Fit video limits": "Fit video limits",
-  "Checking sticker size…": "Checking sticker size…",
   "maximum": "maximum",
   "Estimated WhatsApp sticker": "Estimated WhatsApp sticker",
   "Choose a shorter clip or fewer frames before converting.": "Choose a shorter clip or fewer frames before converting.",
@@ -2617,7 +2616,6 @@
   "CAPS": "CAPS",
   "Filled": "Filled",
   "Flow": "Flow",
-  "Getting your pack and previews ready.": "Getting your pack and previews ready.",
   "Gradient, shadow & background": "Gradient, shadow & background",
   "Keep the original": "Keep the original",
   "Lets you go back to the full image or video": "Lets you go back to the full image or video",
@@ -2686,5 +2684,10 @@
   "Loading": "Loading",
   "Close Stik-er-in fully and open it again.": "Close Stik-er-in fully and open it again.",
   "Still stuck? Restart your device. Your stickers stay saved on it.": "Still stuck? Restart your device. Your stickers stay saved on it.",
-  "Loading keeps going while you wait.": "Loading keeps going while you wait."
+  "Loading keeps going while you wait.": "Loading keeps going while you wait.",
+  "Making your file": "Making your file",
+  "Making your link": "Making your link",
+  "Checking the size": "Checking the size",
+  "You can keep trimming": "You can keep trimming",
+  "Meme": "Meme"
 }

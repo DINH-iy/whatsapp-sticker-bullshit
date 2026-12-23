@@ -54,6 +54,10 @@ else
         <h2 class="gif-results-heading">@L.Format("Results for “{0}”", activeQuery)</h2>
     }
 
+    @if (isLoading)
+    {
+        <p class="gif-finding" role="status">@L["Finding GIFs…"]</p>
+    }
     <div class="gif-grid" aria-label="@L["KLIPY GIF results"]" aria-busy="@(isLoading ? "true" : "false")">
         @foreach (var gif in results)
         {
@@ -87,11 +91,18 @@ else
                 </div>
             </article>
         }
+        @if (isLoading)
+        {
+            @for (var i = 0; i < (results.Count == 0 ? 6 : 2); i++)
+            {
+                <div class="gif-card gif-card-placeholder" aria-hidden="true"><span class="gif-placeholder-media"></span><span class="list-placeholder-line"></span><span class="list-placeholder-line list-placeholder-line-short"></span><span class="gif-placeholder-button"></span></div>
+            }
+        }
     </div>
 
     @if (isLoading)
     {
-        <p class="helper" role="status">@L["Finding GIFs…"]</p>
+        @* Grey cards sit at the end of the grid above while results load. *@
     }
     else if (results.Count == 0 && error is null && !Connection.Online)
     {

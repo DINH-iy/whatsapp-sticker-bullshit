@@ -23,6 +23,7 @@ public partial class SharePackDialog
     private bool isWorking;
     private bool canPublish;
     private string progress = "";
+    private bool publishing;
     private string? error;
     private string? copyNotice;
 
@@ -57,6 +58,7 @@ public partial class SharePackDialog
     {
         if (isWorking) return;
         isWorking = true;
+        publishing = publish;
         result = null;
         copyNotice = error = null;
         progress = publish ? "Preparing and uploading pack…" : "Preparing pack file…";

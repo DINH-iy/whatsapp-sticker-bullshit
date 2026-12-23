@@ -25,7 +25,7 @@
                     <div class="problem-heading"><span class="problem-mark" aria-hidden="true">!</span><strong>@L[validationMessage]</strong></div>
                     <div class="estimate-actions"><button class="button" type="button" @onclick="FitVideoLimits">@L["Fit video limits"]</button></div>
                 }
-                else if (estimating) { <div class="estimate-loading"><span class="feedback-spinner" aria-hidden="true"></span><span>@L["Checking sticker size…"]</span></div> }
+                else if (estimating) { <div class="estimate-loading"><span class="feedback-spinner" aria-hidden="true"></span><span><strong>@L["Checking the size"]</strong><small>@L["You can keep trimming"]</small></span></div> }
                 else if (sizeEstimate is { } estimate) {
                     <div class="estimate-heading"><span class="estimate-status">@L[estimate.TooLarge ? "Clip needs shortening" : estimate.NearLimit ? "Size may be too large" : "Ready to create"]</span><span class="estimate-limit">500 KB @L["maximum"]</span></div>
                     <div class="estimate-primary"><strong>@EstimateSize(estimate.StickerLow)–@EstimateSize(estimate.StickerHigh)</strong><span>@L["Estimated WhatsApp sticker"]</span></div>

@@ -1457,3 +1457,61 @@ img[data-thumbnail-key]:not([src]), img[data-thumbnail-state="waiting"] { opacit
 .operation-progress-overlay[open], .operation-progress-overlay[open]::backdrop { animation: progress-wait .5s step-end both; }
 .operation-progress-overlay::backdrop { backdrop-filter: none; }
 @keyframes progress-wait { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Loading placeholders: grey sticker shapes the size of the real list, shown after 300 ms ---- */
+.list-placeholder { animation: list-placeholder-appear 0s .3s both; }
+.list-placeholder-toolbar { display: flex; flex-direction: column; gap: 12px; margin: 0 0 18px; }
+.list-placeholder-search { height: 46px; border-radius: var(--radius-control); background: var(--surface); }
+.list-placeholder-chips { display: flex; gap: 8px; }
+.list-placeholder-chips > span { width: 48px; height: 40px; border-radius: 12px; background: var(--surface); }
+.list-placeholder-chips > span:nth-child(2) { width: 56px; }
+.list-placeholder-chips > span:nth-child(3) { width: 98px; }
+.list-placeholder-chips > span:nth-child(4) { width: 74px; }
+
+.list-placeholder-tile { display: flex; flex-direction: column; gap: 10px; }
+.list-placeholder-card { aspect-ratio: 1; display: grid; place-items: center; border-radius: 18px; background: var(--surface); }
+.list-placeholder-pack .list-placeholder-card { border-radius: 22px; }
+.pack-hero-placeholder .pack-heading-text { flex: 1; }
+.list-placeholder-card > .list-placeholder-sticker { width: 60%; }
+.list-placeholder-sticker {
+    display: block; aspect-ratio: 1; border-radius: 14%; background: var(--soft);
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+}
+.list-placeholder-line { display: block; width: 62%; height: 20px; border-radius: 10px; background: var(--soft); }
+.list-placeholder-line-short { width: 42%; height: 12px; border-radius: 6px; }
+.list-placeholder-caption { width: 56%; height: 10px; margin: 0 0 0 2px; border-radius: 5px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.list-placeholder-packcard { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border-radius: 24px; background: var(--surface); }
+.list-placeholder-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 8px; }
+.list-placeholder-row .list-placeholder-sticker { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+    .list-placeholder-sticker, .list-placeholder-line { animation: list-placeholder-pulse 1.6s ease-in-out .3s infinite; }
+}
+@keyframes list-placeholder-appear { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes list-placeholder-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.pack-hero-placeholder .pack-hero-title { min-height: 56px; }
+.pack-hero-placeholder .list-placeholder-line { background: color-mix(in srgb, var(--on-pack, #151719) 16%, transparent); }
+.pack-hero-placeholder .list-placeholder-line:first-child { width: 58%; height: 30px; border-radius: 10px; }
+.pack-hero-placeholder .list-placeholder-line + .list-placeholder-line { width: 38%; height: 14px; margin-top: 10px; }
+.row-placeholder-item { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px; }
+.row-placeholder-item + .row-placeholder-item { border-top: 1px solid var(--line); }
+.row-placeholder-item > .list-placeholder-sticker { flex: none; width: 48px; border-radius: 12px; clip-path: none; }
+.row-placeholder-text { display: grid; flex: 1; gap: 8px; min-width: 0; }
+.row-placeholder-text .list-placeholder-line { height: 14px; border-radius: 7px; }
+.row-placeholder-text .list-placeholder-line-short { width: 30%; height: 10px; }
+.profile-placeholder .row-placeholder { animation: none; }
+.profile-placeholder-summary { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 16px; border-radius: var(--radius-card); background: var(--surface); }
+.profile-placeholder-avatar { flex: none; width: 84px; height: 84px; border-radius: 22px; background: var(--soft); }
+.profile-placeholder-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.profile-placeholder-stats > span { height: 80px; border-radius: 16px; background: var(--surface); }
+.profile-placeholder-heading { width: 100px; margin-bottom: 14px; }
+.gif-finding { margin: 0 0 12px; font-weight: 600; }
+.gif-card.gif-card-placeholder { gap: 10px; padding: 8px 8px 12px; animation: list-placeholder-appear 0s .3s both; }
+.gif-placeholder-media { display: block; aspect-ratio: 3 / 2; border-radius: var(--radius-control); background: var(--soft); }
+.gif-card-placeholder .list-placeholder-line { height: 12px; margin-left: 4px; }
+.gif-card-placeholder .list-placeholder-line-short { height: 10px; }
+.gif-placeholder-button { display: block; height: 40px; margin-top: 4px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--soft) 60%, var(--surface)); }
+@media (prefers-reduced-motion: no-preference) { .gif-placeholder-media, .profile-placeholder-avatar { animation: list-placeholder-pulse 1.6s ease-in-out .3s infinite; } }
+.estimate-loading > span:last-child { display: grid; gap: 2px; }
+.estimate-loading small { color: var(--muted); }
+.button-ring { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; border-radius: 50%; animation: feedback-spin 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .button-ring { animation: none; border-top-color: color-mix(in srgb, currentColor 30%, transparent); } }

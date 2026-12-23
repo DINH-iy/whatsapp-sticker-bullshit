@@ -57,6 +57,8 @@ public partial class Home
     private string editSource = "";
     private bool busy;
     private bool loadingLibrary;
+    // While the first load, or a switch to another pack or the library, is still reading: grey stand-ins, not the old list.
+    private bool ShowPlaceholder => loadingLibrary && (browse is null || activePack != PackId);
     private bool editorLoading, editorToolsLoading;
     private bool EditorOpening => editorLoading || editorToolsLoading;
     private bool renamingPack;
