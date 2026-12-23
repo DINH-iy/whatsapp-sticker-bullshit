@@ -44,12 +44,15 @@ public sealed class StickerContentProvider : ContentProvider
         }
         if (segments[0] == "stickers" && segments.Count == 2)
         {
-            var cursor = new MatrixCursor(new[] { "sticker_file_name", "sticker_emoji", "sticker_accessibility_text" });
-            foreach (var s in ReadPacks(segments[1]).SelectMany(p => p.Stickers))
-            {
-                var row = cursor.NewRow() ?? throw new InvalidOperationException("Cannot create cursor row.");
-                row.Add(new Java.Lang.String(s.FileName)); row.Add(new Java.Lang.String("\U0001F642")); row.Add(new Java.Lang.String(s.Name));
-            }
+            // sticker_sound_file_name: WhatsApp's sticker sound API; empty for a silent sticker.
+            var cursor = new MatrixCursor(new[] { "sticker_file_name", "sticker_emoji", "sticker_accessibility_text", "sticker_sound_file_name" });
+            foreach (var pack in ReadPacks(segments[1]))
+                foreach (var s in pack.Stickers)
+                {
+                    var row = cursor.NewRow() ?? throw new InvalidOperationException("Cannot create cursor row.");
+                    row.Add(new Java.Lang.String(s.FileName)); row.Add(new Java.Lang.String("\U0001F642")); row.Add(new Java.Lang.String(s.Name));
+                    row.Add(new Java.Lang.String(pack.Sounds?.GetValueOrDefault(s.FileName) ?? ""));
+                }
             return cursor;
         }
         throw new Java.Lang.IllegalArgumentException("Unknown sticker URI.");
@@ -61,7 +64,7 @@ public sealed class StickerContentProvider : ContentProvider
         var s = uri.PathSegments;
         if (s is null || s.Count != 3 || s[0] != "stickers_asset") return null;
         var pack = ReadPacks(s[1]).SingleOrDefault();
-        if (pack is null || (s[2] != "tray.png" && !pack.Stickers.Any(sticker => sticker.FileName == s[2]))) return null;
+        if (pack is null || (s[2] != "tray.png" && !pack.Stickers.Any(sticker => sticker.FileName == s[2]) && pack.Sounds?.ContainsValue(s[2]) != true)) return null;
         var path = Path.Combine(pack.Folder, s[2]);
         if (!File.Exists(path)) return null;
         var descriptor = ParcelFileDescriptor.Open(new Java.IO.File(path), ParcelFileMode.ReadOnly);
@@ -76,7 +79,7 @@ public sealed class StickerContentProvider : ContentProvider
         {
             "metadata" => $"vnd.android.cursor.{(s.Count == 1 ? "dir" : "item")}/vnd.{AndroidWhatsAppExporter.Authority}.metadata",
             "stickers" => $"vnd.android.cursor.dir/vnd.{AndroidWhatsAppExporter.Authority}.stickers",
-            "stickers_asset" when s.Count == 3 => s[2] == "tray.png" ? "image/png" : "image/webp",
+            "stickers_asset" when s.Count == 3 => Path.GetExtension(s[2]) switch { ".png" => "image/png", ".opus" or ".ogg" => "audio/ogg", ".m4a" => "audio/mp4", _ => "image/webp" },
             _ => null
         };
     }

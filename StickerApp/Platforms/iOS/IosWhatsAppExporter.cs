@@ -2,17 +2,19 @@ using CoreGraphics;
 using Foundation;
 using ImageIO;
 using StickerApp.Core;
+using StickerApp.Shared.Services;
+using StickerApp.Shared.Services.Media;
 using System.Text.Json;
 using UIKit;
 
 namespace StickerApp.Services;
 
-public sealed class IosWhatsAppExporter(LibraryStore store) : IWhatsAppExporter
+public sealed class IosWhatsAppExporter(LibraryStore store, ISoundStickerExporter soundEncoder, AppLog log) : IWhatsAppExporter
 {
     private const string PasteboardType = "net.whatsapp.third-party.sticker-pack";
     public bool IsAvailable => true;
 
-    public async Task ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers)
+    public async Task<PackExportResult> ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers)
     {
         var errors = PackRules.Validate(pack, stickers);
         if (errors.Count > 0)
@@ -27,6 +29,10 @@ public sealed class IosWhatsAppExporter(LibraryStore store) : IWhatsAppExporter
             images.Add(WhatsAppSticker.PrepareForExport(bytes));
         }
 
+        // WhatsApp's sticker sound API: each sticker may carry sound_data (.m4a here), base64 like its image.
+        var (sounds, lost) = await PackSounds.EncodeAsync(store, soundEncoder, stickers, log);
+        var soundOf = sounds.ToDictionary(sound => sound.Sticker.Id, sound => sound.File.Bytes);
+
         await MainThread.InvokeOnMainThreadAsync(async () =>
         {
             using var url = new NSUrl("whatsapp://stickerPack");
@@ -40,10 +46,11 @@ public sealed class IosWhatsAppExporter(LibraryStore store) : IWhatsAppExporter
                 publisher = pack.Publisher,
                 animated_sticker_pack = true,
                 tray_image = Convert.ToBase64String(CreateTrayIcon(pack.CoverImage is null ? images[0] : PackCover.ReadBytes(pack.CoverImage))),
-                stickers = images.Select(bytes => new
+                stickers = images.Select((bytes, index) =>
                 {
-                    image_data = Convert.ToBase64String(bytes),
-                    emojis = Array.Empty<string>()
+                    var entry = new Dictionary<string, object> { ["image_data"] = Convert.ToBase64String(bytes), ["emojis"] = Array.Empty<string>() };
+                    if (soundOf.TryGetValue(stickers[index].Id, out var sound)) entry["sound_data"] = Convert.ToBase64String(sound);
+                    return entry;
                 })
             });
 
@@ -61,6 +68,7 @@ public sealed class IosWhatsAppExporter(LibraryStore store) : IWhatsAppExporter
             if (!await UIApplication.SharedApplication.OpenUrlAsync(url, new UIApplicationOpenUrlOptions()))
                 throw new InvalidOperationException("Install or update WhatsApp, then try exporting the pack again.");
         });
+        return new PackExportResult(sounds.Count, lost);
     }
 
     private static byte[] CreateTrayIcon(byte[] firstSticker)

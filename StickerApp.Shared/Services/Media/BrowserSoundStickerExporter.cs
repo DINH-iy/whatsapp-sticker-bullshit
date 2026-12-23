@@ -35,6 +35,9 @@ public sealed class BrowserSoundStickerExporter(IJSRuntime js, IPackFileSaver sa
 
     public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("Open the Android or iPhone app to add packs with sound to WhatsApp.");
+
+    public bool CanOpenWhatsApp => false;
+    public Task<bool> OpenWhatsAppAsync() => Task.FromResult(false);
 }
 
 /// <summary>Browser microphone: the browser shows its own prompt when recording starts.</summary>

@@ -98,13 +98,17 @@ public sealed class StickerLibrary
 public interface IWhatsAppExporter
 {
     bool IsAvailable { get; }
-    Task ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers);
+    /// <summary>Adds the pack to WhatsApp. Sticker sounds go along where WhatsApp's sticker sound API allows it.</summary>
+    Task<PackExportResult> ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers);
 }
+
+/// <summary>How many stickers went with their sound, and how many arrived silent because their sound could not be sent.</summary>
+public sealed record PackExportResult(int WithSound, int LostSound);
 
 public sealed class BrowserWhatsAppExporter : IWhatsAppExporter
 {
     public bool IsAvailable => false;
-    public Task ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers) =>
+    public Task<PackExportResult> ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers) =>
         throw new NotSupportedException("Open the Android or iPhone app to add packs to WhatsApp.");
 }
 

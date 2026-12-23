@@ -1,0 +1,37 @@
+@inject LibraryStore Store
+@implements IDisposable
+<section class="settings-card sound-settings" aria-labelledby="sound-settings-title">
+    <h2 id="sound-settings-title">@L["Sound"]</h2>
+    <label class="toggle-row sound-setting"><span><strong>@L["Play when I tap a sticker"]</strong><small>@L["Off keeps the app quiet everywhere"]</small></span>
+        <input type="checkbox" role="switch" checked="@Store.PlaySoundOnTap" @onchange="args => Save(Store.SetPlaySoundOnTapAsync, args)" disabled="@saving" /></label>
+    <label class="toggle-row sound-setting"><span><strong>@L["Keep sound from videos"]</strong><small>@L["New video stickers start with their own sound"]</small></span>
+        <input type="checkbox" role="switch" checked="@Store.KeepVideoSound" @onchange="args => Save(Store.SetKeepVideoSoundAsync, args)" disabled="@saving" /></label>
+    <label class="toggle-row sound-setting"><span><strong>@L["Match loudness"]</strong><small>@L["Evens out quiet and shouty recordings"]</small></span>
+        <input type="checkbox" role="switch" checked="@Store.MatchSoundLoudness" @onchange="args => Save(Store.SetMatchSoundLoudnessAsync, args)" disabled="@saving" /></label>
+    <p class="sound-setting-count"><strong>@L["Saved sounds"]</strong><span>@savedSounds</span></p>
+    <p class="helper">@L["Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker."]</p>
+    @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+</section>
+@code {
+    private bool saving;
+    private string? error;
+    private int savedSounds;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.Changed += Refresh;
+        savedSounds = (await Store.ReadAsync()).Sounds.Count;
+    }
+
+    private void Refresh() => _ = InvokeAsync(async () => { savedSounds = (await Store.ReadAsync()).Sounds.Count; StateHasChanged(); });
+
+    private async Task Save(Func<bool, Task> save, ChangeEventArgs args)
+    {
+        saving = true; error = null;
+        try { await save(args.Value is true); }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException) { error = ex.Message; }
+        finally { saving = false; }
+    }
+
+    public void Dispose() => Store.Changed -= Refresh;
+}

@@ -278,6 +278,46 @@ static class SoundStorageChecks
             finally { VideoShareInbox.Folder = previous; }
         });
 
+        await Check("remote sounds are off by default, keep only files whose SHA-256 matches, download once and drop what is no longer listed", async store =>
+        {
+            Require(RemoteSoundCatalog.Address is null, "Remote sounds are switched on without an address from the owner");
+            byte[] honk = Tone(300), boing = Tone(200, 660);
+            string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var files = new Dictionary<string, byte[]> { ["/honk.wav"] = honk, ["/boing.wav"] = boing, ["/liar.wav"] = honk };
+            string List(params (string Id, string File, string Sha)[] items) => JsonSerializer.Serialize(items.Select(item => new
+            {
+                id = item.Id, name = item.Id, category = "funny", seconds = 0.3, url = "https://sounds.example" + item.File, sha256 = item.Sha, source = "Test", licence = "CC0"
+            }));
+            var list = List(("honk", "/honk.wav", Hash(honk)), ("boing", "/boing.wav", Hash(boing)), ("liar", "/liar.wav", Hash(Tone(100, 880))));
+            var handler = new FakeHttp(path => path == "/sounds.json" ? System.Text.Encoding.UTF8.GetBytes(list) : files.GetValueOrDefault(path));
+            using var http = new HttpClient(handler);
+            var folder = Path.Combine(store.Root, RemoteSoundCatalog.DirectoryName);
+            var address = new Uri("https://sounds.example/sounds.json");
+
+            Require(await RemoteSoundCatalog.UpdateAsync(address, http, folder) == 2, "A file with the wrong SHA-256 was kept");
+            var cached = RemoteSoundCatalog.ReadCached(folder);
+            Require(cached.Select(sound => sound.Id).SequenceEqual(new[] { "honk", "boing" }), "The downloaded sounds were not listed in order");
+            Require(File.ReadAllBytes(Path.Combine(folder, cached[0].File)).SequenceEqual(honk), "A downloaded sound was changed");
+            var downloads = handler.Requests;
+            Require(await RemoteSoundCatalog.UpdateAsync(address, http, folder) == 2 && handler.Requests - downloads == 2, "Kept sounds were downloaded again");
+
+            list = List(("boing", "/boing.wav", Hash(boing)));
+            Require(await RemoteSoundCatalog.UpdateAsync(address, http, folder) == 1, "The shorter list was not used");
+            Require(!File.Exists(Path.Combine(folder, cached[0].File)), "A sound no longer listed was kept");
+
+            Require(RemoteSoundCatalog.Parse(List(("plain", "/x.wav", Hash(honk)))).Count == 1, "A valid line was refused");
+            var bad = JsonSerializer.Serialize(new object[]
+            {
+                new { id = "http", name = "x", category = "funny", seconds = 0.3, url = "http://sounds.example/x.wav", sha256 = Hash(honk), source = "s", licence = "l" },
+                new { id = "short", name = "x", category = "funny", seconds = 0.3, url = "https://sounds.example/x.wav", sha256 = "abc", source = "s", licence = "l" },
+                new { id = "exe", name = "x", category = "funny", seconds = 0.3, url = "https://sounds.example/x.exe", sha256 = Hash(honk), source = "s", licence = "l" },
+                new { id = "long", name = "x", category = "funny", seconds = 9.0, url = "https://sounds.example/x.wav", sha256 = Hash(honk), source = "s", licence = "l" },
+                new { id = "nolicence", name = "x", category = "funny", seconds = 0.3, url = "https://sounds.example/x.wav", sha256 = Hash(honk), source = "s", licence = "" },
+            });
+            Require(RemoteSoundCatalog.Parse(bad).Count == 0, "A line that breaks the rules was taken");
+            await Throws<InvalidOperationException>(() => RemoteSoundCatalog.UpdateAsync(new Uri("http://sounds.example/sounds.json"), http, folder), "A plain http list was read");
+        });
+
         return checks;
     }
 
@@ -298,6 +338,17 @@ static class SoundStorageChecks
         try { await action(); }
         catch (InvalidOperationException) { return; }
         throw new Exception("Expected the change to be refused");
+    }
+
+    sealed class FakeHttp(Func<string, byte[]?> files) : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests++;
+            var bytes = files(request.RequestUri!.AbsolutePath);
+            return Task.FromResult(bytes is null ? new HttpResponseMessage(System.Net.HttpStatusCode.NotFound) : new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        }
     }
 
     static async Task Throws<T>(Func<Task> action, string message) where T : Exception

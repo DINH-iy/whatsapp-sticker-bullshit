@@ -377,7 +377,12 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
                 <a class="button sound" href="@($"stickers/{focus.Id}/sound?from=packs/{sendPack.Id}")" aria-label="@L.Format(focus.HasSound ? "Change the sound of {0}" : "Add a sound to {0}", focus.Name)">@L[focus.HasSound ? "Sound" : "Add sound"]</a>
             </div>
         }
-        @if (Exporter.IsAvailable)
+        @if (PackHasSound)
+        {
+            @* Stickers with sound get the send page: one sticker as a video, or the whole pack with its sounds. *@
+            <a class="button primary pack-send-button" href="@($"packs/{sendPack.Id}/send" + (focusedId is { } sendFocus && PackImages.Any(image => image.Id == sendFocus && image.HasSound) ? $"?sticker={sendFocus}" : ""))">@L["Send to WhatsApp"]</a>
+        }
+        else if (Exporter.IsAvailable)
         {
             <button class="button primary pack-send-button" title="@L["Add this pack to WhatsApp"]" @onclick="Export" disabled="@(busy || Validation.Count > 0)">@L["Send to WhatsApp"]</button>
         }

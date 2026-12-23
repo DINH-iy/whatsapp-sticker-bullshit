@@ -3,24 +3,29 @@ using Android.Database;
 using Android.Widget;
 using Path = System.IO.Path;
 using StickerApp.Core;
+using StickerApp.Shared.Services;
+using StickerApp.Shared.Services.Media;
 using System.Text.Json;
 
 namespace StickerApp.Services;
 
-public sealed record ExportedPack(StickerPack Pack, List<Sticker> Stickers, string Folder);
+/// <param name="Sounds">Sticker file name to its sound file in <paramref name="Folder"/>, for WhatsApp's sticker sound API.</param>
+public sealed record ExportedPack(StickerPack Pack, List<Sticker> Stickers, string Folder, Dictionary<string, string>? Sounds = null);
 
-public sealed class AndroidWhatsAppExporter(LibraryStore store) : IWhatsAppExporter
+public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExporter soundEncoder, AppLog log) : IWhatsAppExporter
 {
     public const string Authority = "com.stickerstudio.app.stickers";
     public bool IsAvailable => true;
     internal static string ExportRoot => Path.Combine(FileSystem.AppDataDirectory, "exports");
 
-    public async Task ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers)
+    public async Task<PackExportResult> ExportAsync(StickerPack pack, IReadOnlyList<Sticker> stickers)
     {
         var errors = PackRules.Validate(pack, stickers);
         if (errors.Count > 0) throw new InvalidOperationException(string.Join(" ", errors));
         // Keep immutable snapshots so WhatsApp never reads a half-edited pack.
-        var exportVersion = pack.Version + "-animated-v2";
+        var (sounds, lost) = await PackSounds.EncodeAsync(store, soundEncoder, stickers, log);
+        // A new version whenever the sounds change, so WhatsApp reads the pack again.
+        var exportVersion = pack.Version + "-animated-v2" + (sounds.Count > 0 ? "-sound-" + SoundVersion(sounds) : "");
         var folder = Path.Combine(ExportRoot, pack.Id.ToString("N"), exportVersion);
         Directory.CreateDirectory(folder);
         foreach (var s in stickers)
@@ -28,6 +33,13 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store) : IWhatsAppExpor
             var bytes = await File.ReadAllBytesAsync(store.MediaPath(s.FileName));
             bytes = WhatsAppSticker.PrepareForExport(bytes);
             await File.WriteAllBytesAsync(Path.Combine(folder, s.FileName), bytes);
+        }
+        var soundFiles = new Dictionary<string, string>();
+        foreach (var sound in sounds)
+        {
+            var name = Path.GetFileNameWithoutExtension(sound.Sticker.FileName) + sound.File.Extension;
+            await File.WriteAllBytesAsync(Path.Combine(folder, name), sound.File.Bytes);
+            soundFiles[sound.Sticker.FileName] = name;
         }
         var coverBytes = pack.CoverImage is null ? null : PackCover.ReadBytes(pack.CoverImage);
         using var image = (coverBytes is null
@@ -50,7 +62,7 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store) : IWhatsAppExpor
             StickerIds = pack.StickerIds.ToList(),
             CoverImage = pack.CoverImage
         };
-        await File.WriteAllTextAsync(manifest + ".tmp", JsonSerializer.Serialize(new ExportedPack(exportedPack, stickers.ToList(), folder)));
+        await File.WriteAllTextAsync(manifest + ".tmp", JsonSerializer.Serialize(new ExportedPack(exportedPack, stickers.ToList(), folder, soundFiles)));
         File.Move(manifest + ".tmp", manifest, true);
         var result = await global::StickerApp.MainActivity.AddStickerPackAsync(pack.Id.ToString("N"), Authority, pack.Name);
         if (!result)
@@ -68,6 +80,13 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store) : IWhatsAppExpor
             resolver?.NotifyChange(global::Android.Net.Uri.Parse($"content://{Authority}/stickers/{pack.Id:N}"), null);
             Toast.MakeText(global::Android.App.Application.Context, "Added to WhatsApp", ToastLength.Short)?.Show();
         });
+        return new PackExportResult(sounds.Count, lost);
+    }
+
+    private static string SoundVersion(IEnumerable<PackSounds.Encoded> sounds)
+    {
+        var text = string.Join("|", sounds.Select(sound => sound.Sticker.SoundFileName));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..8].ToLowerInvariant();
     }
 
     private static bool IsWhitelisted(string identifier)

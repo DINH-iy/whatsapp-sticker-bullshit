@@ -1,0 +1,126 @@
+@page "/packs/{PackId:guid}/send"
+@inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
+@using StickerApp.Shared.Services
+
+<PageTitle>@L["Send to WhatsApp"]</PageTitle>
+<div class="send-page">
+    <header class="sound-editor-header">
+        <a class="sound-editor-cancel" href="@($"packs/{PackId}")">@L["Back"]</a>
+        <h1>@L["Send to WhatsApp"]</h1>
+        <span aria-hidden="true"></span>
+    </header>
+
+    @if (pack is null)
+    {
+        <p class="helper" role="status">@L[missing ? "This pack no longer exists." : "Loading…"]</p>
+    }
+    else
+    {
+        <div class="send-layout">
+            <aside class="send-preview" aria-hidden="true">
+                @if (wholePack)
+                {
+                    <div class="send-preview-grid">
+                        @foreach (var item in stickers.Take(9))
+                        {
+                            <StickerTile HasSound="@item.HasSound" SoundLabel=""><LibraryThumbnail Image="item" Alt="" /></StickerTile>
+                        }
+                    </div>
+                }
+                else if (chosen is not null)
+                {
+                    <StickerTile HasSound="true" SoundLabel=""><LibraryThumbnail Image="chosen" Alt="" /></StickerTile>
+                }
+            </aside>
+
+            <div class="send-main">
+                <div class="send-choice" role="radiogroup" aria-label="@L["What to send"]">
+                    @if (chosen is not null)
+                    {
+                        <button type="button" role="radio" aria-checked="@(!wholePack ? "true" : "false")" @onclick="() => wholePack = false" disabled="@busy">
+                            <strong>@chosen.Name</strong><span>@L["With sound"]</span>
+                        </button>
+                    }
+                    <button type="button" role="radio" aria-checked="@(wholePack ? "true" : "false")" @onclick="() => wholePack = true" disabled="@busy">
+                        <strong>@L["Whole pack"]</strong><span>@PackSummary</span>
+                    </button>
+                </div>
+
+                @if (!wholePack && chosen is not null)
+                {
+                    @if (soundStickers.Count > 1)
+                    {
+                        <div class="send-pick" role="radiogroup" aria-label="@L["Which sticker"]">
+                            @foreach (var item in soundStickers)
+                            {
+                                <button type="button" role="radio" aria-checked="@(item.Id == chosen.Id ? "true" : "false")" aria-label="@item.Name" @onclick="() => Choose(item)" disabled="@busy">
+                                    <StickerTile HasSound="true" SoundLabel=""><LibraryThumbnail Image="item" Alt="" /></StickerTile>
+                                </button>
+                            }
+                        </div>
+                    }
+                    <section class="send-steps" aria-labelledby="send-steps-title">
+                        <h2 id="send-steps-title">@L["You finish this one in WhatsApp"]</h2>
+                        <ol>
+                            <li>@L.Format(Exporter.Destination == SoundVideoDestination.Photos ? "We save {0} to your photos, sound included." : "We download {0}, sound included.", VideoName)</li>
+                            <li>@L.Format("In a chat, open stickers, tap Create and pick {0}.", VideoName)</li>
+                            <li>@L["Tap the sound button and choose Original sound."]</li>
+                        </ol>
+                        <p class="helper">@L["WhatsApp is still rolling out sound stickers, so some friends may not hear it yet."]</p>
+                    </section>
+                }
+                else
+                {
+                    @if (LostCount > 0)
+                    {
+                        <section class="send-warning" aria-labelledby="send-warning-title">
+                            <h2 id="send-warning-title">@(LostCount == 1 ? L["One of these loses its sound"] : L.Format("{0} of these lose their sound", LostCount))</h2>
+                            <p>@L[Exporter.CanEncodePackSounds
+                                ? "Their sound could not be prepared for WhatsApp. They arrive as silent stickers. Send them one at a time to keep the sound."
+                                : "Packs with sound need the Android or iPhone app. Here they arrive as silent stickers. Send them one at a time to keep the sound."]</p>
+                        </section>
+                    }
+                    else if (SoundCount > 0)
+                    {
+                        <p class="helper">@L["Sounds go along with the pack. Friends on an older WhatsApp see the stickers without sound."]</p>
+                    }
+                }
+
+                @if (notice is not null) { <p class="status-info" role="status">@L[notice]</p> }
+                @if (error is not null)
+                {
+                    <p class="error" role="alert">@L.Error(error)</p>
+                    @if (photosBlocked && Microphone.CanOpenSettings) { <button class="button" type="button" @onclick="Microphone.OpenSettings">@L["Open phone settings"]</button> }
+                }
+
+                <div class="send-actions">
+                    @if (!wholePack && chosen is not null)
+                    {
+                        @if (Exporter.Destination == SoundVideoDestination.None)
+                        {
+                            <p class="helper">@L["This device cannot make sticker videos."]</p>
+                        }
+                        else if (Exporter.CanOpenWhatsApp)
+                        {
+                            <button class="button primary" type="button" @onclick="() => SendVideo(true)" disabled="@busy">@L[busy ? "Making the video…" : "Save and open WhatsApp"]</button>
+                            <button class="link-button" type="button" @onclick="() => SendVideo(false)" disabled="@busy">@L["Only save the video"]</button>
+                        }
+                        else
+                        {
+                            <button class="button primary" type="button" @onclick="() => SendVideo(false)" disabled="@busy">@L[busy ? "Making the video…" : "Download the video"]</button>
+                        }
+                    }
+                    else
+                    {
+                        @if (WhatsApp.IsAvailable)
+                        {
+                            <button class="button primary" type="button" @onclick="SendPack" disabled="@(busy || problems.Count > 0)">@L[busy ? "Adding pack…" : "Add pack to WhatsApp"]</button>
+                        }
+                        <a class="@(WhatsApp.IsAvailable ? "link-button" : "button primary")" href="@($"packs/{PackId}?share=1")">@L["Share as a file or link"]</a>
+                        @foreach (var problem in problems) { <p class="error">@L.Error(problem)</p> }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

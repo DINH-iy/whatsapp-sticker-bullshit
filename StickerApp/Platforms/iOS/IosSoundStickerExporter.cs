@@ -21,6 +21,14 @@ public sealed class IosSoundStickerExporter : ISoundStickerExporter
     public SoundVideoDestination Destination => SoundVideoDestination.Photos;
     public string EncoderName => "iOS AVAssetWriter";
     public bool CanEncodePackSounds => true;
+    public bool CanOpenWhatsApp => true;
+
+    public Task<bool> OpenWhatsAppAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        using var url = new NSUrl("whatsapp://");
+        return UIKit.UIApplication.SharedApplication.CanOpenUrl(url)
+            && await UIKit.UIApplication.SharedApplication.OpenUrlAsync(url, new UIKit.UIApplicationOpenUrlOptions());
+    });
 
     public async Task<byte[]> CreateVideoAsync(SoundVideoRequest request, CancellationToken cancellationToken = default)
     {

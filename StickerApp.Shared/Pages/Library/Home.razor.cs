@@ -14,6 +14,8 @@ public partial class Home
     [Parameter] public Guid? PackId { get; set; }
     /// <summary>The tab bar's + opens the add sheet with <c>?add=1</c>.</summary>
     [SupplyParameterFromQuery(Name = "add")] public int? AddRequested { get; set; }
+    /// <summary>?share=1 opens the pack's share and export sheet, for "Share as a file or link" on the send page.</summary>
+    [SupplyParameterFromQuery(Name = "share")] public int? ShareRequested { get; set; }
     private bool addSheetOpen, parametersSeen;
     private Guid? parametersPackId;
     private int? parametersAdd;
@@ -184,6 +186,7 @@ public partial class Home
         }
         finally { loadingLibrary = false; }
         if (noticeAfterLoad is { } after) { notice = after; noticeIsError = false; noticeAfterLoad = null; }
+        if (ShareRequested == 1 && CurrentPack is { } sharing) packToShare = sharing;
     }
 
     private Task Reload() => Reload(PackId);
@@ -311,9 +314,7 @@ public partial class Home
         if (CurrentPack is { } p)
         {
             await Exporter.ExportAsync(p, PackImages);
-            notice = Exporter.IsAvailable
-                ? "Pack updated. Open WhatsApp’s sticker picker to use it."
-                : "Pack export is ready. Open the Android or iPhone app to add it to WhatsApp.";
+            notice = "Pack updated. Open WhatsApp’s sticker picker to use it.";
         }
     });
     protected override void OnRemoving() => disposed = true;

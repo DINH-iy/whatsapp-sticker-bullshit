@@ -20,6 +20,20 @@ public sealed class AndroidSoundStickerExporter : ISoundStickerExporter
     public SoundVideoDestination Destination => SoundVideoDestination.Photos;
     public string EncoderName => "Android MediaCodec";
     public bool CanEncodePackSounds => true;
+    public bool CanOpenWhatsApp => true;
+
+    public Task<bool> OpenWhatsAppAsync() => MainThread.InvokeOnMainThreadAsync(() =>
+    {
+        var context = global::Android.App.Application.Context;
+        foreach (var package in new[] { "com.whatsapp", "com.whatsapp.w4b" })
+        {
+            if (context.PackageManager?.GetLaunchIntentForPackage(package) is not { } intent) continue;
+            intent.AddFlags(ActivityFlags.NewTask);
+            context.StartActivity(intent);
+            return true;
+        }
+        return false;
+    });
 
     public Task<byte[]> CreateVideoAsync(SoundVideoRequest request, CancellationToken cancellationToken = default)
     {

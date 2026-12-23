@@ -47,6 +47,11 @@ public interface ISoundStickerExporter
 
     /// <summary>Encodes mono PCM for a WhatsApp pack: Opus in Ogg where available, otherwise AAC in M4A without an edit list.</summary>
     Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default);
+
+    /// <summary>Whether this host can open WhatsApp after saving a video.</summary>
+    bool CanOpenWhatsApp { get; }
+    /// <summary>Opens WhatsApp (or WhatsApp Business). False when neither is installed.</summary>
+    Task<bool> OpenWhatsAppAsync();
 }
 
 /// <summary>Microphone permission. Ask only when the person taps Record.</summary>

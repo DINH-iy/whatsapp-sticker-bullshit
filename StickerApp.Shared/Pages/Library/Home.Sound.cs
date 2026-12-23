@@ -26,7 +26,8 @@ public partial class Home
     /// <summary>A tap in a pack: a sticker with sound plays (or stops); a silent one is picked or let go.</summary>
     private async Task ActivatePackImage(Sticker image)
     {
-        if (image.HasSound)
+        // "Play when I tap a sticker" off: taps only pick, so the app stays quiet.
+        if (image.HasSound && Store.PlaySoundOnTap)
         {
             focusedId = image.Id;
             try { await SoundPlayer.ToggleAsync(image); }
@@ -49,9 +50,9 @@ public partial class Home
 
     private string SoundStatus(Sticker image) => SoundPlayer.IsPlaying(image.Id)
         ? L.Format("Playing {0} of {1}", SoundPlayer.Play, StickerSoundPlayer.Plays)
-        : L.Format("{0}, tap to play", Seconds(image.SoundDurationMs));
+        : Store.PlaySoundOnTap ? L.Format("{0}, tap to play", Seconds(image.SoundDurationMs)) : Seconds(image.SoundDurationMs);
 
-    private string PackTileLabel(Sticker image) => !image.HasSound ? image.Name
+    private string PackTileLabel(Sticker image) => !image.HasSound || !Store.PlaySoundOnTap ? image.Name
         : SoundPlayer.IsPlaying(image.Id) ? L.Format("{0}, stop sound", image.Name) : L.Format("{0}, play sound", image.Name);
 
     private void StopSound()
