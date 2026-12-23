@@ -12,6 +12,8 @@ namespace StickerApp.Shared.Pages.Sounds;
 public partial class SoundEditor
 {
     [Parameter] public Guid StickerId { get; set; }
+    /// <summary>A video shared from another app, when only its sound is kept (sounds/new?shared=1).</summary>
+    [SupplyParameterFromQuery(Name = "shared")] public int? SharedRequested { get; set; }
     [SupplyParameterFromQuery(Name = "from")] public string? FromRequested { get; set; }
     /// <summary>A meme sound or saved sound chosen in the sound library.</summary>
     [SupplyParameterFromQuery(Name = "pick")] public string? PickRequested { get; set; }
@@ -27,7 +29,9 @@ public partial class SoundEditor
 
     private const int Bars = 54, MinClipMs = 100, QuickCount = 6;
     private Sticker? sticker;
-    private bool missing, busy, fade, previewing, catalogLoaded, recording, savedOwn;
+    private bool missing, busy, fade, previewing, catalogLoaded, recording, savedOwn, loud = true;
+    private SharedVideo? sharedVideo;
+    private ElementReference videoInput;
     private int recordMs;
     /// <summary>"ask" before the first recording, "blocked" when only Settings can allow the microphone.</summary>
     private string? micSheet;
@@ -42,7 +46,13 @@ public partial class SoundEditor
     private IJSObjectReference? module, editor;
     private DotNetObjectReference<SoundEditor>? reference;
 
-    private string Title => sticker?.HasSound == true ? "Change sound" : "Add sound";
+    /// <summary>No sticker: the sound is only kept in my sounds.</summary>
+    private bool SoundOnly => StickerId == Guid.Empty;
+    private string Title => SoundOnly ? "Sound from a video" : sticker?.HasSound == true ? "Change sound" : "Add sound";
+    /// <summary>Bundled meme sounds are already even; everything else can be made loud enough.</summary>
+    private bool CanMatchLoudness => source is not ("library" or null);
+    private bool Loud => loud && CanMatchLoudness;
+    private bool CanSaveOwn => source is "recording" or "file" or "video";
     private bool HasClip => durationMs > 0;
 
     /// <summary>Only pages inside the app: the library or a pack.</summary>
@@ -67,6 +77,12 @@ public partial class SoundEditor
 
     protected override async Task OnParametersSetAsync()
     {
+        if (SoundOnly)
+        {
+            sharedVideo = SharedRequested is 1 ? VideoShareInbox.Peek() : null;
+            missing = sharedVideo is null;
+            return;
+        }
         var library = await Store.ReadAsync();
         sticker = library.Stickers.FirstOrDefault(item => item.Id == StickerId);
         missing = sticker is null;
@@ -79,14 +95,15 @@ public partial class SoundEditor
             syncHandles = false;
             await module.InvokeVoidAsync("setHandles", startInput, Value(startMs), endInput, Value(endMs));
         }
-        if (!firstRender || sticker is null) return;
+        if (!firstRender || (sticker is null && sharedVideo is null)) return;
         module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/media/sound/sound-editor.js");
         reference = DotNetObjectReference.Create(this);
         editor = await module.InvokeAsync<IJSObjectReference>("open", reference);
         try { catalog = await Bundled.ReadAsync(); }
         catch (Exception exception) when (exception is JSException or System.Text.Json.JsonException) { Log.Write("Warning", "Sounds", "The meme sound list could not be read.", exception); }
         catalogLoaded = true;
-        if (!await LoadPickedAsync()) await LoadCurrentAsync();
+        if (sharedVideo is { } shared) await LoadSharedAsync(shared);
+        else if (!await LoadPickedAsync()) await LoadCurrentAsync();
         if (TabRequested is { } requested && Sources.Any(item => item.Value == requested)) tab = requested;
         StateHasChanged();
     }
@@ -114,6 +131,13 @@ public partial class SoundEditor
         }
         return false;
     }
+
+    private Task LoadSharedAsync(SharedVideo shared) => Work(async () =>
+    {
+        await using var file = File.OpenRead(shared.Path);
+        using var stream = new DotNetStreamReference(file, leaveOpen: true);
+        await LoadAsync(() => editor!.InvokeAsync<LoadResult>("loadVideoStream", stream), "video", null, Path.GetFileNameWithoutExtension(shared.Name));
+    });
 
     /// <summary>A sticker that has a sound opens on it, with its trim, so it can be changed.</summary>
     private async Task LoadCurrentAsync()
@@ -151,6 +175,7 @@ public partial class SoundEditor
         if (endMs - startMs > SoundRules.MaxSoundMs) endMs = startMs + SoundRules.MaxSoundMs;
         volume = edit is null ? 100 : (int)Math.Round(Math.Clamp(edit.Volume, 0, 1) * 100);
         fade = edit?.FadeOut ?? false;
+        loud = edit?.MatchLoudness ?? true;
         notice = result.Longer ? "Only the first 30 seconds can be trimmed." : null;
         savedOwn = false;
         syncHandles = true;
@@ -167,6 +192,26 @@ public partial class SoundEditor
         await LoadAsync(() => editor!.InvokeAsync<LoadResult>("loadFile", fileInput), "file", null, "Sound");
         await StartPreviewAsync();
     });
+
+    private Task VideoChosen(ChangeEventArgs args) => Work(async () =>
+    {
+        await LoadAsync(() => editor!.InvokeAsync<LoadResult>("loadVideoFile", videoInput), "video", null, "Video sound");
+        await StartPreviewAsync();
+    });
+
+    private void ToggleLoud(ChangeEventArgs args)
+    {
+        loud = args.Value is true || args.Value?.ToString() == "true";
+        savedOwn = false;
+        _ = StopPreviewAsync();
+    }
+
+    private void SetName(ChangeEventArgs args)
+    {
+        var value = args.Value?.ToString()?.Trim() ?? "";
+        soundName = value.Length > 60 ? value[..60] : value;
+        savedOwn = false;
+    }
 
     private void SetStart(ChangeEventArgs args)
     {
@@ -209,7 +254,7 @@ public partial class SoundEditor
     {
         if (editor is null || !HasClip) return;
         previewing = true; previewPlay = 1;
-        previewKey = await editor.InvokeAsync<string>("preview", startMs, endMs, volume / 100.0, fade);
+        previewKey = await editor.InvokeAsync<string>("preview", startMs, endMs, volume / 100.0, fade, Loud);
     }
 
     private async Task StopPreviewAsync()
@@ -299,21 +344,35 @@ public partial class SoundEditor
     {
         if (editor is null) return;
         await StopPreviewAsync();
-        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade);
-        await Store.SaveOwnSoundAsync(soundName ?? "Sound", wav);
+        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade, Loud);
+        await Store.SaveOwnSoundAsync(SoundName, wav);
         savedOwn = true;
+        if (SoundOnly && sharedVideo is { } shared)
+        {
+            VideoShareInbox.Remove(shared.Path);
+            sharedVideo = null;
+        }
     });
+
+    private string SoundName => string.IsNullOrWhiteSpace(soundName) ? "Sound" : soundName;
+
+    /// <summary>Cancel on a shared video throws it away; elsewhere it only goes back.</summary>
+    private void Cancel()
+    {
+        if (SoundOnly && sharedVideo is { } shared && !savedOwn) VideoShareInbox.Remove(shared.Path);
+        Navigation.NavigateTo(From);
+    }
 
     private Task UseSound() => Work(async () =>
     {
         if (editor is null || sticker is null) return;
         await StopPreviewAsync();
-        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade);
+        var wav = await ReadBlobAsync("result", startMs, endMs, volume / 100.0, fade, Loud);
         // Meme sounds can be loaded again from the app; other sources are kept so the trim can change later.
         var kept = source is "library" ? null : await ReadBlobAsync("source");
-        var edit = new SoundEdit { Source = source ?? "file", SourceId = sourceId, StartMs = startMs, EndMs = endMs, Volume = volume / 100.0, FadeOut = fade };
+        var edit = new SoundEdit { Source = source ?? "file", SourceId = sourceId, StartMs = startMs, EndMs = endMs, Volume = volume / 100.0, FadeOut = fade, MatchLoudness = Loud };
         if (kept is not null && kept.Length > SoundRules.MaxSourceFileBytes) kept = null;
-        await Store.SetStickerSoundAsync(sticker.Id, wav, soundName ?? "Sound", kept is null && source is not "library" ? null : edit, kept);
+        await Store.SetStickerSoundAsync(sticker.Id, wav, SoundName, kept is null && source is not "library" ? null : edit, kept);
         Navigation.NavigateTo(From);
     });
 

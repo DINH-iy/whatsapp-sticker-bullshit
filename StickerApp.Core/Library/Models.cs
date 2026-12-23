@@ -44,6 +44,8 @@ public sealed class SoundEdit
     public int EndMs { get; set; }
     public double Volume { get; set; } = 1;
     public bool FadeOut { get; set; }
+    /// <summary>Evened out to the loudness of other sounds ("Make it loud enough").</summary>
+    public bool MatchLoudness { get; set; }
 }
 
 /// <summary>A sound kept for reuse: a hearted meme sound (BundledId) or one the user made (FileName).</summary>

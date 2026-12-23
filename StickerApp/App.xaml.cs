@@ -19,7 +19,7 @@ public partial class App : Application
         window.Stopped += (_, _) => { activity.SetActive(false); page.SetForeground(false); };
         window.Resumed += (_, _) => { activity.SetActive(true); page.SetForeground(true); };
         window.Destroying += (_, _) => { activity.SetActive(false); page.SetForeground(false); };
-        window.Resumed += (_, _) => shares.CheckInbox();
+        window.Resumed += (_, _) => { shares.CheckInbox(); StickerApp.Core.VideoShareInbox.Check(); };
         return window;
     }
 }

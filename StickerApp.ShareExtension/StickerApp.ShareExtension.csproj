@@ -13,5 +13,6 @@
   <ItemGroup>
     <Compile Include="../StickerApp.Core/Pinterest/PinterestShareLink.cs" Link="PinterestShareLink.cs" />
     <Compile Include="../StickerApp.Core/Pinterest/PinterestShareInboxFiles.cs" Link="PinterestShareInboxFiles.cs" />
+    <Compile Include="../StickerApp.Core/Sounds/VideoShareInbox.cs" Link="VideoShareInbox.cs" />
   </ItemGroup>
 </Project>

@@ -1,16 +1,27 @@
 @page "/stickers/{StickerId:guid}/sound"
+@page "/sounds/new"
 @inherits StickerApp.Shared.Components.Infrastructure.InteropComponentBase
 @using System.Globalization
 
 <PageTitle>@L[Title]</PageTitle>
 <div class="sound-editor">
     <header class="sound-editor-header">
-        <a class="sound-editor-cancel" href="@From">@L["Cancel"]</a>
+        @if (SoundOnly) { <button class="link-button sound-editor-cancel" type="button" @onclick="Cancel">@L[savedOwn ? "Done" : "Cancel"]</button> }
+        else { <a class="sound-editor-cancel" href="@From">@L["Cancel"]</a> }
         <h1>@L[Title]</h1>
         <span aria-hidden="true"></span>
     </header>
 
-    @if (sticker is null)
+    @if (SoundOnly && sharedVideo is null && !savedOwn)
+    {
+        <p class="helper" role="status">@L["This shared video is no longer waiting. Share it again from the other app."]</p>
+    }
+    else if (SoundOnly)
+    {
+        <p class="sound-editor-video"><Icon Name="film" /><span><strong>@(sharedVideo?.Name ?? soundName)</strong><span>@L["Keep only the sound"]</span></span></p>
+        @SoundBody
+    }
+    else if (sticker is null)
     {
         <p class="helper" role="status">@L[missing ? "This sticker no longer exists." : "Loading…"]</p>
     }
@@ -28,29 +39,7 @@
             }
         </div>
 
-        @if (HasClip && !recording)
-        {
-            <section class="sound-trim" aria-label="@L["Trim sound"]">
-                <div class="sound-trim-heading"><strong>@soundName</strong><span>@L.Format("{0} of 5 s max", Seconds(endMs - startMs))</span></div>
-                <div class="sound-wave">
-                    <div class="sound-wave-bars" aria-hidden="true">
-                        @for (var bar = 0; bar < peaks.Count; bar++)
-                        {
-                            var at = (bar + 0.5) * durationMs / peaks.Count;
-                            <i class="@(at >= startMs && at <= endMs ? "is-kept" : "")" style="height:@(Math.Max(8, peaks[bar] * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></i>
-                        }
-                    </div>
-                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim start, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="startInput" @oninput="SetStart" />
-                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim end, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="endInput" @oninput="SetEnd" />
-                </div>
-                <div class="sound-trim-controls">
-                    <button class="button sound" type="button" @onclick="TogglePreview" disabled="@busy">@L[previewing ? "Stop" : "Play 3×"]</button>
-                    <button class="button sound-fade" type="button" aria-pressed="@(fade ? "true" : "false")" @onclick="() => fade = !fade">@L["Fade out"]</button>
-                    <label class="sound-volume"><span>@L["Volume"]</span><input type="range" min="0" max="100" step="5" value="@volume" @oninput="SetVolume" aria-valuetext="@($"{volume}%")" /></label>
-                </div>
-                @if (previewing) { <p class="sound-preview-status" role="status">@L.Format("Playing {0} of {1}", previewPlay, 3)</p> }
-            </section>
-        }
+        @SoundBody
 
         @if (tab == "sounds")
         {
@@ -86,6 +75,10 @@
                     @L[source == "file" ? "Choose another file" : "Choose file"]
                     <input class="visually-hidden" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" @ref="fileInput" @onchange="FileChosen" disabled="@busy" aria-label="@L["Choose a sound file"]" />
                 </label>
+                <label class="link-button sound-file-video">
+                    @L[source == "video" ? "Pick another video" : "Or take the sound from a video"]
+                    <input class="visually-hidden" type="file" accept="video/*,.mp4,.mov,.m4v,.webm" @ref="videoInput" @onchange="VideoChosen" disabled="@busy" aria-label="@L["Choose a video for its sound"]" />
+                </label>
             </div>
         }
 
@@ -94,7 +87,7 @@
 
         <div class="sound-editor-actions">
             <button class="button primary sound-use" type="button" @onclick="UseSound" disabled="@(!HasClip || busy || recording)">@L["Use this sound"]</button>
-            @if (HasClip && !recording && source is "recording" or "file" or "video")
+            @if (HasClip && !recording && CanSaveOwn)
             {
                 @if (savedOwn) { <p class="helper" role="status">@L["Saved to my sounds"]</p> }
                 else { <button class="button" type="button" @onclick="SaveOwn" disabled="@busy">@L["Save to my sounds"]</button> }
@@ -103,6 +96,59 @@
         </div>
     }
 </div>
+
+@code {
+    private RenderFragment SoundBody => __builder =>
+    {
+        @if (HasClip && !recording)
+        {
+            <section class="sound-trim" aria-label="@L["Trim sound"]">
+                <div class="sound-trim-heading"><strong>@soundName</strong><span>@L.Format("{0} of 5 s max", Seconds(endMs - startMs))</span></div>
+                <div class="sound-wave">
+                    <div class="sound-wave-bars" aria-hidden="true">
+                        @for (var bar = 0; bar < peaks.Count; bar++)
+                        {
+                            var at = (bar + 0.5) * durationMs / peaks.Count;
+                            <i class="@(at >= startMs && at <= endMs ? "is-kept" : "")" style="height:@(Math.Max(8, peaks[bar] * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></i>
+                        }
+                    </div>
+                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim start, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="startInput" @oninput="SetStart" />
+                    <input class="sound-trim-handle" type="range" aria-label="@L["Trim end, seconds"]" min="0" max="@Value(durationMs)" step="0.05" @ref="endInput" @oninput="SetEnd" />
+                </div>
+                <div class="sound-trim-controls">
+                    <button class="button sound" type="button" @onclick="TogglePreview" disabled="@busy">@L[previewing ? "Stop" : "Play 3×"]</button>
+                    <button class="button sound-fade" type="button" aria-pressed="@(fade ? "true" : "false")" @onclick="() => fade = !fade">@L["Fade out"]</button>
+                    <label class="sound-volume"><span>@L["Volume"]</span><input type="range" min="0" max="100" step="5" value="@volume" @oninput="SetVolume" aria-valuetext="@($"{volume}%")" /></label>
+                </div>
+                @if (previewing) { <p class="sound-preview-status" role="status">@L.Format("Playing {0} of {1}", previewPlay, 3)</p> }
+                @if (source == "video" || SoundOnly)
+                {
+                    <label class="sound-name"><span>@L["Name"]</span><input type="text" maxlength="60" value="@soundName" @onchange="SetName" disabled="@busy" /></label>
+                }
+                @if (CanMatchLoudness)
+                {
+                    <label class="sound-option"><span><strong>@L["Make it loud enough"]</strong><small>@L["Matches your other sounds"]</small></span>
+                        <input type="checkbox" role="switch" checked="@loud" @onchange="ToggleLoud" disabled="@busy" /></label>
+                }
+            </section>
+        }
+
+
+        @if (SoundOnly)
+        {
+            @if (notice is not null) { <p class="helper" role="status">@L[notice]</p> }
+            @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+            <div class="sound-editor-actions">
+                @if (savedOwn)
+                {
+                    <p class="helper" role="status">@L["Saved to my sounds. Pick it under Saved when you add a sound to a sticker."]</p>
+                    <a class="button primary sound-use" href="library">@L["Done"]</a>
+                }
+                else { <button class="button primary sound-use" type="button" @onclick="SaveOwn" disabled="@(!HasClip || busy)">@L["Save to my sounds"]</button> }
+            </div>
+        }
+    };
+}
 
 @if (micSheet == "ask")
 {

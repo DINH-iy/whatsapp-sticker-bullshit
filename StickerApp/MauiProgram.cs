@@ -29,6 +29,13 @@ public static class MauiProgram
 #endif
 
         PackFileInbox.Folder = Path.Combine(FileSystem.AppDataDirectory, "PackInbox");
+#if IOS
+        // The share extension writes shared videos into the app group; the app reads them from there.
+        VideoShareInbox.Folder = Foundation.NSFileManager.DefaultManager.GetContainerUrl(PinterestShareLink.AppGroup)?.Path is { } group
+            ? Path.Combine(group, VideoShareInbox.DirectoryName) : Path.Combine(FileSystem.AppDataDirectory, VideoShareInbox.DirectoryName);
+#else
+        VideoShareInbox.Folder = Path.Combine(FileSystem.AppDataDirectory, VideoShareInbox.DirectoryName);
+#endif
         var diagnostics = new AppLog(Path.Combine(FileSystem.AppDataDirectory, "logs"));
         builder.Services.AddSingleton(diagnostics);
         builder.Logging.AddProvider(new AppLogProvider(diagnostics));

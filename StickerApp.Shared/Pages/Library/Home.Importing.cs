@@ -15,6 +15,38 @@ public partial class Home
     private string? pendingImportNote;
     private int importPickerVersion;
     private bool showVideoImport;
+    [SupplyParameterFromQuery(Name = "video")] public string? VideoRequested { get; set; }
+    /// <summary>For a shared video: 1 keeps its sound on the sticker, 0 makes a silent sticker.</summary>
+    [SupplyParameterFromQuery(Name = "sound")] public int? SoundRequested { get; set; }
+    private SharedVideo? sharedVideo;
+    private Stream? sharedVideoStream;
+
+    /// <summary>A video shared from another app, chosen as a sticker in the "Use this video" sheet.</summary>
+    private void OpenSharedVideo()
+    {
+        if (VideoRequested != "shared" || sharedVideo is not null || VideoShareInbox.Peek() is not { } shared) return;
+        try { sharedVideoStream = File.OpenRead(shared.Path); sharedVideo = shared; }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Write("Warning", "Shared video", "The shared video could not be opened.", exception);
+            VideoShareInbox.Remove(shared.Path);
+            notice = "The shared video could not be opened. Share it again from the other app."; noticeIsError = true;
+        }
+    }
+
+    private void CloseSharedVideo()
+    {
+        sharedVideoStream?.Dispose(); sharedVideoStream = null;
+        if (sharedVideo is { } shared) VideoShareInbox.Remove(shared.Path);
+        sharedVideo = null;
+        Navigation.NavigateTo(activePack is { } pack ? $"packs/{pack}" : "library", replace: true);
+    }
+
+    private async Task SharedVideoImported(Guid id)
+    {
+        CloseSharedVideo();
+        await VideoImported(id);
+    }
     private async Task VideoImported(Guid id)
     {
         showVideoImport = false;

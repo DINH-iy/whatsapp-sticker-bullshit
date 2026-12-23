@@ -240,6 +240,44 @@ static class SoundStorageChecks
             Console.WriteLine("PASS the bundled sound list has a file, source and licence per sound and leaves out bad entries");
         }
 
+        await Check("a shared video waits in the inbox with its name, oldest first, and links, empty and oversized files are refused", async store =>
+        {
+            var folder = Path.Combine(store.Root, VideoShareInbox.DirectoryName);
+            var previous = VideoShareInbox.Folder;
+            VideoShareInbox.Folder = folder;
+            try
+            {
+                var changes = 0;
+                void Count() => changes++;
+                VideoShareInbox.Changed += Count;
+                Require(VideoShareInbox.Peek() is null, "An empty inbox had a video");
+                Require(VideoShareInbox.MaxVideoBytes == LibraryStore.MaxVideoImportBytes, "Shared videos and video imports have different limits");
+                await VideoShareInbox.ReceiveAsync(new MemoryStream([1, 2, 3, 4]), "/storage/emulated/0/DCIM/goose park.mp4", "video/mp4");
+                await Task.Delay(2);
+                await VideoShareInbox.ReceiveAsync(new MemoryStream([5, 6]), null, "video/quicktime");
+                var first = VideoShareInbox.Peek() ?? throw new InvalidOperationException("A shared video was not waiting");
+                Require(first.Name == "goose park.mp4" && first.Bytes == 4, $"The shared video was {first.Name}, {first.Bytes} bytes");
+                Require(changes == 2, "The page was not told a video arrived");
+                await Throws<InvalidDataException>(() => VideoShareInbox.ReceiveAsync(new MemoryStream([1]), "https://www.tiktok.com/@goose/video/1", "text/plain"), "A link was taken as a video");
+                await Throws<InvalidDataException>(() => VideoShareInbox.ReceiveAsync(new MemoryStream(), "empty.mp4", "video/mp4"), "An empty video was taken");
+                await Throws<InvalidDataException>(() => VideoShareInbox.ReceiveAsync(new MemoryStream(new byte[VideoShareInbox.MaxVideoBytes + 1]), "big.mp4", "video/mp4"), "A video over 20 MB was taken");
+                Require(Directory.GetFiles(folder).Length == 4, "A refused video left files behind: " + string.Join(", ", Directory.GetFiles(folder).Select(Path.GetFileName)));
+
+                var outside = Path.Combine(store.Root, "outside.video");
+                await File.WriteAllBytesAsync(outside, [1]);
+                VideoShareInbox.Remove(outside);
+                Require(File.Exists(outside), "Remove deleted a file outside the inbox");
+                VideoShareInbox.Remove(first.Path);
+                var second = VideoShareInbox.Peek() ?? throw new InvalidOperationException("The second video was lost");
+                Require(second.Name == "Shared video" && second.Bytes == 2, "The second video was not next");
+                for (var i = 0; i < VideoShareInbox.MaxPending - 1; i++) await VideoShareInbox.ReceiveAsync(new MemoryStream([9]), $"clip {i}.mov");
+                await Throws<IOException>(() => VideoShareInbox.ReceiveAsync(new MemoryStream([9]), "one too many.mp4"), "More than five waiting videos were taken");
+                Require(VideoShareInbox.CleanName("a\\b/c\u0007.mp4") == "c.mp4" && VideoShareInbox.CleanName("  ") == "Shared video", "Shared names were not cleaned");
+                VideoShareInbox.Changed -= Count;
+            }
+            finally { VideoShareInbox.Folder = previous; }
+        });
+
         return checks;
     }
 
@@ -260,5 +298,12 @@ static class SoundStorageChecks
         try { await action(); }
         catch (InvalidOperationException) { return; }
         throw new Exception("Expected the change to be refused");
+    }
+
+    static async Task Throws<T>(Func<Task> action, string message) where T : Exception
+    {
+        try { await action(); }
+        catch (T) { return; }
+        throw new Exception(message);
     }
 }

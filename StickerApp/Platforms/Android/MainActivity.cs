@@ -9,6 +9,8 @@ namespace StickerApp;
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable }, DataScheme = "stikerin", DataHost = "join")]
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable }, DataSchemes = new[] { "content", "file" }, DataMimeTypes = new[] { "application/zip", "application/x-zip-compressed", "application/octet-stream", "application/x-wastickers", "application/vnd.wastickers", "application/x-wasticker", "application/x-wassticker" })]
 [IntentFilter(new[] { Intent.ActionView }, Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable }, DataSchemes = new[] { "content", "file" }, DataHost = "*", DataPathPatterns = new[] { ".*\\.wastickers", ".*\\.wasticker", ".*\\.wassticker" }, DataMimeType = "*/*")]
+// A video shared from another app (gallery, WhatsApp, a video app): only files, never links.
+[IntentFilter(new[] { Intent.ActionSend }, Categories = new[] { Intent.CategoryDefault }, DataMimeType = "video/*")]
 [Activity(Exported = true, LaunchMode = LaunchMode.SingleTop, Theme = "@style/Maui.MainTheme.NoActionBar", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
@@ -24,6 +26,7 @@ public class MainActivity : MauiAppCompatActivity
         base.OnCreate(savedInstanceState);
         StickerApp.Core.GroupInviteInbox.Receive(Intent?.DataString);
         ReceivePack(Intent);
+        if (savedInstanceState is null) ReceiveVideo(Intent);
         // Native system bars use the neutral app background rather than MAUI's default purple.
         if (Window is { } window &&
             AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView) is { } controller)
@@ -35,6 +38,39 @@ public class MainActivity : MauiAppCompatActivity
         base.OnNewIntent(intent);
         StickerApp.Core.GroupInviteInbox.Receive(intent?.DataString);
         ReceivePack(intent);
+        ReceiveVideo(intent);
+    }
+
+    private async void ReceiveVideo(Intent? intent)
+    {
+        if (intent?.Action != Intent.ActionSend || intent.Type?.StartsWith("video/", StringComparison.OrdinalIgnoreCase) != true) return;
+        var type = intent.Type;
+        var uri = OperatingSystem.IsAndroidVersionAtLeast(33)
+            ? intent.GetParcelableExtra(Intent.ExtraStream, Java.Lang.Class.FromType(typeof(Android.Net.Uri))) as Android.Net.Uri
+#pragma warning disable CA1422 // The typed overload only exists from Android 13.
+            : intent.GetParcelableExtra(Intent.ExtraStream) as Android.Net.Uri;
+#pragma warning restore CA1422
+        // Handled once: a rotation or a return to the app must not add it again.
+        intent.SetAction(null);
+        if (uri is null) { StickerApp.Core.VideoShareInbox.ReportError("Share a video file. Links and other files can’t be used here."); return; }
+        try
+        {
+            var name = DisplayName(uri);
+            using var stream = ContentResolver?.OpenInputStream(uri) ?? throw new IOException("Could not open the shared video.");
+            await StickerApp.Core.VideoShareInbox.ReceiveAsync(stream, name, type);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or Java.Lang.SecurityException or Java.IO.IOException or InvalidOperationException)
+        { StickerApp.Core.VideoShareInbox.ReportError(ex.Message); }
+    }
+
+    private string? DisplayName(Android.Net.Uri uri)
+    {
+        try
+        {
+            using var cursor = ContentResolver?.Query(uri, [Android.Provider.IOpenableColumns.DisplayName], null, null, null);
+            return cursor is not null && cursor.MoveToFirst() ? cursor.GetString(0) : uri.LastPathSegment;
+        }
+        catch (Java.Lang.Exception) { return uri.LastPathSegment; }
     }
 
     private async void ReceivePack(Intent? intent)

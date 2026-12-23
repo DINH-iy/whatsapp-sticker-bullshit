@@ -7,6 +7,8 @@ export const MAX_SOUND_MS = 5000;
 export const MAX_SOURCE_MS = 30_000;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const FADE_MS = 300;
+// "Make it loud enough": about -14 dBFS RMS, never past -1 dBFS peak, so quiet and shouty sounds end up alike.
+const TARGET_RMS = 0.2, MAX_PEAK = 0.89, MIN_GAIN = 0.25, MAX_GAIN = 8;
 
 function wav(samples) {
     const bytes = new Uint8Array(44 + samples.length * 2), view = new DataView(bytes.buffer);
@@ -72,6 +74,26 @@ class SoundEditor {
         return { ...result, name: file.name.replace(/\.[^.]+$/, '') };
     }
 
+    /** The sound of the first video in a file input; the picture is ignored. */
+    async loadVideoFile(input) {
+        const file = input?.files?.[0];
+        if (!file) throw new Error('Choose a video.');
+        if (file.size > MAX_FILE_BYTES) throw new Error('Choose a video up to 20 MB.');
+        const result = await this.#useVideo(await file.arrayBuffer());
+        input.value = '';
+        return { ...result, name: file.name.replace(/\.[^.]+$/, '') };
+    }
+
+    /** A shared video that .NET has. */
+    async loadVideoStream(streamReference) {
+        return this.#useVideo(await streamReference.arrayBuffer());
+    }
+
+    async #useVideo(arrayBuffer) {
+        try { return await this.#use(arrayBuffer); }
+        catch { throw new Error('This video has no sound that can be used.'); }
+    }
+
     /** A WAV that .NET already has, such as the sticker's kept source. */
     async loadStream(streamReference) {
         return this.#use(await streamReference.arrayBuffer());
@@ -93,12 +115,19 @@ class SoundEditor {
         return bars.map(value => Math.round(value / loudest * 1000) / 1000);
     }
 
-    #clip(startMs, endMs, volume, fade) {
+    #clip(startMs, endMs, volume, fade, loud = false) {
         if (!this.samples) throw new Error('Choose a sound first.');
         const from = Math.max(0, Math.round(startMs * SAMPLE_RATE / 1000));
         const to = Math.min(this.samples.length, from + Math.round(MAX_SOUND_MS * SAMPLE_RATE / 1000), Math.round(endMs * SAMPLE_RATE / 1000));
         if (to - from < SAMPLE_RATE / 10) throw new Error('Keep at least a tenth of a second.');
-        const clip = this.samples.slice(from, to), gain = Math.max(0, Math.min(1, volume));
+        const clip = this.samples.slice(from, to);
+        let gain = Math.max(0, Math.min(1, volume));
+        if (loud) {
+            let peak = 0, sum = 0;
+            for (let i = 0; i < clip.length; i++) { const value = Math.abs(clip[i]); sum += value * value; if (value > peak) peak = value; }
+            const rms = Math.sqrt(sum / clip.length);
+            if (peak > 0.0005) gain *= Math.max(MIN_GAIN, Math.min(MAX_GAIN, MAX_PEAK / peak, TARGET_RMS / Math.max(rms, 0.00001)));
+        }
         const fadeLength = fade ? Math.min(Math.round(FADE_MS * SAMPLE_RATE / 1000), Math.floor(clip.length / 3)) : 0;
         for (let i = 0; i < clip.length; i++) {
             const left = clip.length - i;
@@ -108,9 +137,9 @@ class SoundEditor {
     }
 
     /** Plays the trimmed sound three times. Progress goes to reference.SoundProgress / SoundEnded / SoundStopped. */
-    async preview(startMs, endMs, volume, fade) {
+    async preview(startMs, endMs, volume, fade, loud = false) {
         const key = 'editor-preview-' + ++this.previews;
-        await play(key, wav(this.#clip(startMs, endMs, volume, fade)), this.reference, 3);
+        await play(key, wav(this.#clip(startMs, endMs, volume, fade, loud)), this.reference, 3);
         return key;
     }
 
@@ -166,7 +195,7 @@ class SoundEditor {
     }
 
     /** The finished sound as a WAV Blob. */
-    result(startMs, endMs, volume, fade) { return new Blob([wav(this.#clip(startMs, endMs, volume, fade))], { type: 'audio/wav' }); }
+    result(startMs, endMs, volume, fade, loud = false) { return new Blob([wav(this.#clip(startMs, endMs, volume, fade, loud))], { type: 'audio/wav' }); }
 
     /** The whole source (up to 30 s) as a WAV Blob, kept so the trim can change later. */
     source() {

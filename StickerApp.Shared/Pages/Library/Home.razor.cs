@@ -153,6 +153,7 @@ public partial class Home
         parametersPackId = PackId;
         parametersAdd = AddRequested;
         if (AddRequested == 1) OpenAddSheet(); else if (addOnlyChanged && addChanged) addSheetOpen = false;
+        OpenSharedVideo();
         return addOnlyChanged ? Task.CompletedTask : LoadLibrary();
     }
 
@@ -319,6 +320,7 @@ public partial class Home
     {
         disposed = true;
         preparationLease?.Dispose(); preparationLease = null;
+        sharedVideoStream?.Dispose(); sharedVideoStream = null;
         ++editorSession;
         Preparation.Changed -= OnPreparationChanged;
         StopSound();

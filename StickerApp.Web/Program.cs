@@ -28,6 +28,8 @@ builder.Services.AddRazorComponents()
 // Add device-specific services used by the StickerApp.Shared project
 builder.Services.AddSingleton<IFormFactor, FormFactor>();
 builder.Services.AddSingleton(new LibraryStore(Path.Combine(builder.Environment.ContentRootPath, ".data")));
+// Browsers cannot share files into the app; the folder exists so a waiting video behaves as it does on a phone.
+VideoShareInbox.Folder = Path.Combine(builder.Environment.ContentRootPath, ".data", VideoShareInbox.DirectoryName);
 builder.Services.AddSingleton<IWhatsAppExporter, BrowserWhatsAppExporter>();
 builder.Services.AddSingleton<IBulkImageImporter, BrowserBulkImageImporter>();
 builder.Services.AddScoped<IPackFileSaver, BrowserPackFileSaver>();

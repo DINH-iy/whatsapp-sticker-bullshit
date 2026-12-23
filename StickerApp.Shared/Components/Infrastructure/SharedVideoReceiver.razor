@@ -1,0 +1,85 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject StickerApp.Shared.Services.PinterestShareState Shares
+@* A video shared from another app: choose a sticker with sound, only the sound, or a silent sticker. *@
+@if (error is not null)
+{
+    <div class="status-info" role="status">
+        <p class="error">@L.Error(error)</p>
+        <button class="button" type="button" @onclick="Dismiss">@L["Dismiss"]</button>
+    </div>
+}
+@if (pending is { } video && !hidden && !InUse)
+{
+    <BottomSheet Open="true" Title="@L["Use this video"]" Class="shared-video-sheet" OnClose="() => hidden = true">
+        <ChildContent>
+            <div class="shared-video-file">
+                <span class="shared-video-icon" aria-hidden="true"><Icon Name="film" /></span>
+                <span><strong>@video.Name</strong><span>@L.Format("Video, {0}", Size(video.Bytes))</span></span>
+            </div>
+            <nav class="sound-choice-list" aria-label="@L["What do you want to make?"]">
+                <a href="library?video=shared&sound=1" @onclick="() => hidden = true"><span><strong>@L["Sticker with sound"]</strong><span>@L["Picture and sound from this video"]</span></span><Icon Name="right" /></a>
+                <a href="sounds/new?shared=1" @onclick="() => hidden = true"><span><strong>@L["Only the sound"]</strong><span>@L["Save it and put it on any sticker"]</span></span><Icon Name="right" /></a>
+                <a href="library?video=shared&sound=0" @onclick="() => hidden = true"><span><strong>@L["Silent sticker"]</strong><span>@L["Only the picture"]</span></span><Icon Name="right" /></a>
+            </nav>
+        </ChildContent>
+        <Actions>
+            <button class="link-button link-danger" type="button" @onclick="Discard">@L["Discard video"]</button>
+        </Actions>
+    </BottomSheet>
+}
+
+@code {
+    private SharedVideo? pending;
+    private string? error;
+    // Closing the sheet hides it until the app comes back or another video arrives; Discard deletes it.
+    private bool hidden;
+
+    /// <summary>While the video is being made into something, the sheet stays away.</summary>
+    private bool InUse
+    {
+        get
+        {
+            var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+            return path.Contains("video=shared", StringComparison.Ordinal) || path.StartsWith("sounds/new", StringComparison.Ordinal);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        VideoShareInbox.Changed += Refresh;
+        Shares.Changed += Refresh;
+        Navigation.LocationChanged += Navigated;
+        Read();
+    }
+
+    private void Read()
+    {
+        var next = VideoShareInbox.Peek();
+        if (next?.Path != pending?.Path) hidden = false;
+        pending = next;
+        error = VideoShareInbox.Error;
+    }
+
+    private void Refresh() => _ = InvokeAsync(() => { hidden = false; Read(); StateHasChanged(); });
+    private void Navigated(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args) => _ = InvokeAsync(() => { Read(); StateHasChanged(); });
+
+    private void Discard()
+    {
+        if (pending is { } video) VideoShareInbox.Remove(video.Path);
+        Read();
+    }
+
+    private void Dismiss() { error = null; VideoShareInbox.ClearError(); }
+
+    private static string Size(long bytes) => bytes >= 1024 * 1024
+        ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{bytes / 1024.0 / 1024.0:0.#} MB")
+        : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Math.Max(1, bytes / 1024)} KB");
+
+    public void Dispose()
+    {
+        VideoShareInbox.Changed -= Refresh;
+        Shares.Changed -= Refresh;
+        Navigation.LocationChanged -= Navigated;
+    }
+}
