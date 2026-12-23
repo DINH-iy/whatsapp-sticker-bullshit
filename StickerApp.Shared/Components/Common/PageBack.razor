@@ -1,15 +1,12 @@
-@* The back arrow at the top of a page: goes back like the system Back, or to the library when there is nowhere to go back to. *@
+@* The back arrow at the top of a page: the same as the system Back (closes an open sheet first, then goes back, or home when there is no history). *@
 @inject IJSRuntime JS
-@inject NavigationManager Nav
 <button class="button icon-button page-back" type="button" aria-label="@L[Label]" title="@L[Label]" @onclick="Back"><Icon Name="left" /></button>
 @code {
     [Parameter] public string Label { get; set; } = "Back";
-    [Parameter] public string Fallback { get; set; } = "library";
     private async Task Back()
     {
-        try { if (await JS.InvokeAsync<bool>("stickerNavigation.back")) return; }
+        try { await JS.InvokeAsync<bool>("stickerNavigation.back"); }
         catch (JSException) { }
-        catch (InvalidOperationException) { }
-        Nav.NavigateTo(Fallback);
+        catch (JSDisconnectedException) { }
     }
 }

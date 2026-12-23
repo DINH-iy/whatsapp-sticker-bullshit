@@ -119,3 +119,14 @@ test('Change in the add sheet moves imports to another pack or the library', asy
     await expect(page).toHaveURL(/\/library\?add=1$/);
     await expect(sheet).toContainText('Goes in your library');
 });
+
+test('the back arrow on an import page returns to where you came from', async ({ page, app }) => {
+    for (const route of ['imgur', 'discord', 'pinterest', 'gifs']) {
+        await page.goto(`${app.url}/library`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await page.evaluate(route => { history.pushState(null, '', '/' + route); dispatchEvent(new PopStateEvent('popstate')); }, route);
+        await expect(page).toHaveURL(new RegExp(`/${route}$`));
+        await page.getByRole('button', { name: 'Back', exact: true }).first().click();
+        await expect(page).toHaveURL(/\/library$/);
+    }
+});
