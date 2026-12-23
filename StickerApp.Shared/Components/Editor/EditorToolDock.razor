@@ -1,13 +1,13 @@
 <aside class="editor-tool-dock @(ActionsOnly ? "actions-only" : "")" aria-label="@L.Format("{0} controls", L[Title])">
-    <strong class="editor-tool-title">@L[Title]</strong>
+    <div class="editor-tool-bar">
+        <button class="text-button editor-tool-cancel" type="button" aria-label="@L["Cancel tool changes"]" title="@L["Cancel tool changes"]" @onclick="OnCancel" disabled="@Disabled">@L["Cancel"]</button>
+        <strong class="editor-tool-title">@L[Title]</strong>
+        <button class="button primary editor-tool-apply" type="button" aria-label="@L["Apply tool changes"]" title="@L["Apply tool changes"]" @onclick="OnApply" disabled="@Disabled">@L["Apply"]</button>
+    </div>
     @if (!ActionsOnly)
     {
         <div class="editor-tool-values">@ChildContent</div>
     }
-    <div class="editor-tool-actions">
-        <button class="button" type="button" aria-label="@L["Cancel tool changes"]" title="@L["Cancel tool changes"]" @onclick="OnCancel" disabled="@Disabled"><Icon Name="close" /><span>@L["Cancel"]</span></button>
-        <button class="button primary" type="button" aria-label="@L["Apply tool changes"]" title="@L["Apply tool changes"]" @onclick="OnApply" disabled="@Disabled"><Icon Name="check" /><span>@L["Apply"]</span></button>
-    </div>
 </aside>
 
 @code {

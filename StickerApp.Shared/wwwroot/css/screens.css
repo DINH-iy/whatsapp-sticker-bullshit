@@ -580,3 +580,105 @@ button.pack-fix-item { cursor: pointer; }
 .sound-settings .sound-setting input[role="switch"] { order: 2; }
 .sound-setting-count { display: flex; justify-content: space-between; gap: 12px; margin: 0; min-height: 44px; align-items: center; }
 .sound-setting-count strong { font-weight: 600; }
+
+/* Editor: full screen on phones, Cancel / title / Save, plain icon row, white tool panel. */
+.image-edit-dialog[open] { background: var(--background); border: 0; }
+.image-edit-dialog .editor-dialog-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 48px; margin: 0; }
+.image-edit-dialog .editor-dialog-heading h2 { grid-column: 2; font-family: var(--font-heading); font-size: calc(17px * var(--app-font-scale, 1)); font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.image-edit-dialog .editor-cancel { grid-column: 1; justify-self: start; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--text); font-weight: 600; text-decoration: none; }
+.image-edit-dialog .editor-header-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
+.image-edit-dialog .editor-header-actions .text-button { min-height: 44px; padding: 0 6px; border: 0; background: transparent; font-weight: 600; }
+.image-edit-dialog .editor-cancel:hover:not(:disabled), .image-edit-dialog .editor-header-actions .text-button:hover:not(:disabled) { background: var(--surface); }
+.image-edit-dialog .image-customizer.live-editor { --live-preview-size: min(512px, 46dvh, calc(100cqw - 32px)); }
+.image-edit-dialog .image-customizer.live-editor.animated-customizer { --live-preview-size: min(512px, 34dvh, calc(100cqw - 32px)); }
+.image-edit-dialog .live-editor :is(.customizer-preview-dock, .customizer-preview-stage, .editor-viewport) { background: transparent; }
+.image-edit-dialog .live-editor .editor-viewport { border-radius: var(--radius-card); }
+.image-edit-dialog .live-editor .customizer-controls:empty { display: none; }
+.image-edit-dialog .editor-header-actions button.editor-save { min-height: 44px; height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-control); background: var(--mint); color: var(--ink); font-weight: 700; }
+.image-edit-dialog .editor-header-actions button.editor-save:hover:not(:disabled) { background: color-mix(in srgb, var(--mint) 85%, var(--ink)); }
+.image-edit-dialog .live-editor .live-history-row { justify-content: center; gap: 2px; padding: 0 0 6px; border: 0; }
+.image-edit-dialog .live-editor .live-history-row > .button, .image-edit-dialog .live-editor .live-history-row .editor-popup-trigger,
+.image-edit-dialog .live-editor .live-history-row .editor-zoom-menu > summary { background: transparent; border-color: transparent; box-shadow: none; color: var(--text); }
+.image-edit-dialog .live-editor .live-history-row > .button:disabled { color: var(--muted); opacity: .55; }
+.image-edit-dialog .live-editor .live-history-row > .button:hover:not(:disabled), .image-edit-dialog .live-editor .live-history-row .editor-popup-trigger:hover:not(:disabled) { background: var(--surface); }
+.image-edit-dialog .customizer-preview-stage .customizer-canvas-wrap { border: 0; border-radius: var(--radius-card); background: repeating-conic-gradient(var(--checker) 0% 25%, var(--surface) 0% 50%) 50% / 28px 28px; }
+.image-edit-dialog .live-editor .live-editor-toolbar { gap: 6px; margin: 8px 0 0; padding: 12px; border: 0; border-radius: 24px; background: var(--surface); }
+.image-edit-dialog .live-editor.live-tools-top .live-editor-toolbar { margin: 0 0 8px; }
+.image-edit-dialog .live-editor .live-tool-choices > .button, .image-edit-dialog .live-editor .live-category-tabs .button { min-height: 60px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text); font-size: calc(13px * var(--app-font-scale, 1)); font-weight: 600; }
+.image-edit-dialog .live-editor .live-tool-choices .app-icon, .image-edit-dialog .live-editor .live-category-tabs .app-icon { width: 22px; height: 22px; }
+.image-edit-dialog .live-editor .live-tool-choices > .button:hover:not(:disabled), .image-edit-dialog .live-editor .live-category-tabs .button:hover:not(:disabled) { background: var(--soft); }
+.image-edit-dialog .live-editor .live-tool-choices > .button.selected-tool { background: #e6dcff; color: var(--ink); }
+.image-edit-dialog .live-editor .live-category-tabs { padding-top: 6px; border-top: 1px solid var(--line); }
+.image-edit-dialog .live-editor .live-category-tabs .live-category-active { background: var(--mint-soft); color: var(--accent); }
+.image-edit-dialog .live-editor.live-size-compact .live-tool-choices > .button, .image-edit-dialog .live-editor.live-size-compact .live-category-tabs .button { min-height: 44px; font-size: calc(12px * var(--app-font-scale, 1)); }
+.editor-popup-body .editor-option-button { justify-content: flex-start; gap: 12px; min-height: 56px; height: auto; padding: 10px 14px; text-align: left; }
+.editor-popup-body .editor-option-button > span { display: flex; flex-direction: column; gap: 2px; }
+.editor-popup-body .editor-option-button small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); font-weight: 500; }
+:root[data-theme="dark"] .image-edit-dialog .live-editor .live-tool-choices > .button.selected-tool { background: #3b3357; color: var(--text); }
+@media (max-width: 699px) {
+    .image-edit-dialog[open] { top: var(--dialog-viewport-top, 0px); left: 0; transform: none; width: 100vw; max-width: none; height: var(--dialog-viewport-height, 100dvh); max-height: var(--dialog-viewport-height, 100dvh); padding: env(safe-area-inset-top, 0px) 0 0; border-radius: 0; }
+    .image-edit-dialog .editor-dialog-heading, .image-edit-dialog > .error { padding-inline: 12px; }
+    .image-edit-dialog .live-editor .live-history-row, .image-edit-dialog .live-editor .customizer-controls { padding-inline: 12px; }
+    .image-edit-dialog .live-editor:not(.live-tools-top) .live-editor-toolbar { border-radius: 24px 24px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .image-edit-dialog .live-editor.live-tools-top .live-editor-toolbar { border-radius: 0 0 24px 24px; }
+    .image-edit-dialog .editor-dialog-body { flex: 1 1 auto; max-height: none; display: flex; flex-direction: column; }
+    .image-edit-dialog .editor-dialog-body > .image-customizer.live-editor { flex: 1 1 auto; }
+    .image-edit-dialog .live-editor:not(.live-tools-top) .live-editor-toolbar { margin-top: auto; }
+    .image-edit-dialog[open] { animation: none; }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+    .image-edit-dialog[open] { animation: feedback-fade 160ms ease-out; }
+}
+.editor-popup-dialog > .dialog-actions { border-top: 0; }
+.editor-popup-dialog.editor-popup-dialog > .dialog-actions > button.button { flex: 1 1 auto; min-height: 48px; border: 0; background: var(--mint); color: var(--ink); font-weight: 700; }
+.editor-popup-body .editor-option-note { margin: -6px 0 0; color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.editor-popup-body .edit-tools .editor-option-button { width: 100%; }
+
+/* Tool panels: Cancel / tool name / Apply, like the editor header. */
+.editor-tool-dock .editor-tool-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; flex: 0 0 100%; min-width: 0; }
+.editor-tool-dock .editor-tool-bar .editor-tool-title { display: block; grid-column: 2; margin: 0; padding: 0; font-family: var(--font-heading); font-size: calc(16px * var(--app-font-scale, 1)); font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editor-tool-dock .editor-tool-bar .editor-tool-cancel { grid-column: 1; grid-row: 1; justify-self: start; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--text); font-weight: 600; text-decoration: none; }
+.editor-tool-dock .editor-tool-bar .editor-tool-cancel:hover:not(:disabled) { background: var(--soft); }
+.editor-tool-dock .editor-tool-bar button.editor-tool-apply { grid-column: 3; grid-row: 1; justify-self: end; width: auto; min-height: 40px; height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: var(--mint); color: var(--ink); font-weight: 700; }
+.live-editor:is(.live-controls-left, .live-controls-right) .editor-tool-dock .editor-tool-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.live-editor:is(.live-controls-left, .live-controls-right) .editor-tool-dock .editor-tool-bar .editor-tool-title { grid-column: 1 / -1; grid-row: 1; white-space: normal; }
+.live-editor:is(.live-controls-left, .live-controls-right) .editor-tool-dock .editor-tool-bar .editor-tool-cancel { grid-column: 1; grid-row: 2; }
+.live-editor:is(.live-controls-left, .live-controls-right) .editor-tool-dock .editor-tool-bar button.editor-tool-apply { grid-column: 2; grid-row: 2; padding: 0 10px; }
+.image-edit-dialog .live-editor .editor-tool-dock { border: 0; border-radius: var(--radius-card); background: var(--surface); }
+.image-edit-dialog .live-editor .editor-tool-dock.actions-only { background: transparent; padding: 0; }
+.image-edit-dialog .live-editor .editor-tool-values { width: 100%; }
+@media (max-width: 699px) {
+    /* On phones the tool bar takes the place of the editor header. */
+    .image-edit-dialog .live-editor:not(.live-controls-left):not(.live-controls-right):has(.editor-tool-bar),
+    .image-edit-dialog .live-editor:not(.live-controls-left):not(.live-controls-right):has(.editor-tool-bar) :is(.customizer-preview-dock, .customizer-preview-stage) { position: static; }
+    .image-edit-dialog .live-editor:not(.live-controls-left):not(.live-controls-right) .editor-tool-dock .editor-tool-bar { position: absolute; z-index: 6; top: env(safe-area-inset-top, 0px); left: 0; right: 0; min-height: 52px; padding: 0 12px; box-sizing: border-box; background: var(--background); }
+    .image-edit-dialog:has(.editor-tool-bar) .editor-dialog-heading h2 { visibility: hidden; }
+    .image-edit-dialog .live-editor .live-editor-toolbar.tool-active { display: none; }
+    .image-edit-dialog .live-editor:not(.live-controls-left):not(.live-controls-right) .editor-tool-dock:not(.actions-only) { margin: 0 16px; width: auto !important; }
+}
+
+/* Tool controls: chips, white cards, sliders with their value, colour swatches. */
+.live-editor .editor-tool-dock:has(.tool-panel) { background: transparent !important; padding: 0 !important; }
+.live-editor .editor-tool-values:has(.tool-panel) { width: 100%; }
+.tool-panel { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 12px; width: 100%; min-width: 0; }
+.tool-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor-tool-dock .tool-chips button.tool-chip { width: auto; min-height: 44px; height: auto; padding: 0 16px; border: 0; border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-weight: 600; }
+.editor-tool-dock .tool-chips button.tool-chip[aria-checked="true"] { background: var(--primary-background); color: var(--primary-text); }
+.tool-card { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--surface); min-width: 0; }
+.editor-tool-dock label.tool-slider { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 8px; width: 100% !important; margin: 0; font-size: calc(15px * var(--app-font-scale, 1)) !important; text-align: start !important; }
+.tool-slider-head { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+.tool-slider-head output { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.editor-tool-dock .tool-slider input[type="range"]:not(.trim-handle):not(.frame-playhead) { writing-mode: horizontal-tb; direction: ltr; width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+.editor-tool-dock .tool-slider input[type="range"]:not(.trim-handle):not(.frame-playhead)::-webkit-slider-runnable-track { width: 100%; height: 6px; }
+.editor-tool-dock .tool-slider input[type="range"]:not(.trim-handle):not(.frame-playhead)::-webkit-slider-thumb { width: 22px; height: 22px; margin: -8px 0 0; border-radius: 50%; }
+.editor-tool-dock .tool-slider input[type="range"]:not(.trim-handle):not(.frame-playhead)::-moz-range-track { width: 100%; height: 6px; }
+.editor-tool-dock .tool-slider input[type="range"]:not(.trim-handle):not(.frame-playhead)::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; }
+.color-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.color-swatches button.color-swatch-choice { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--swatch); box-shadow: none; }
+.color-swatches button.color-swatch-choice.selected { outline: 3px solid var(--text); outline-offset: 2px; }
+.color-swatches .app-color-picker .button { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 12px; }
+.editor-tool-dock .tool-panel .tool-secondary { align-self: flex-start; width: auto; min-height: 44px; padding: 0 16px; border: 0; background: var(--surface); }
+.live-editor:is(.live-controls-left, .live-controls-right) .tool-card { padding: 10px; }
+.color-swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.color-swatches button.color-swatch-choice, .color-swatches .app-color-picker .button { width: 100%; min-width: 0; height: auto; min-height: 0; aspect-ratio: 1; max-width: 44px; }
+.color-swatches .app-color-picker { display: block; min-width: 0; }

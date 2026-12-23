@@ -78,6 +78,7 @@ public partial class Home
     private bool customizing;
     private bool EditingStill => editing is not null && (replacement is not null ? !replacementAnimated : !editing.Animated);
     private bool EditingAnimation => editing is not null && !EditingStill;
+    private bool ShowsCustomizer => !editorLoading && (EditingStill || EditingAnimation);
     private System.Text.Json.JsonElement? editRecipe;
     private bool replacementAnimated;
     private bool keepEditOriginal;

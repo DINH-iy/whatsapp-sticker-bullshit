@@ -1,4 +1,4 @@
-<div class="live-editor-toolbar" aria-label="@L["Editor tools"]">
+<div class="live-editor-toolbar @(Active ? "tool-active" : "")" aria-label="@L["Editor tools"]">
     @if (!Active)
     {
         <div class="live-tool-choices" role="group" aria-label="@L.Format("{0} tools", L[Label(Category)])">@ChildContent</div>

@@ -2279,5 +2279,13 @@
   "Match loudness": "Jevn ut lydstyrken",
   "Evens out quiet and shouty recordings": "Jevner ut stille og høylytte opptak",
   "Saved sounds": "Lagrede lyder",
-  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Lagrede lyder er meme-lydene du har hjertet og lydene du har beholdt. Du finner dem under Lagret når du legger lyd på et klistremerke."
+  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Lagrede lyder er meme-lydene du har hjertet og lydene du har beholdt. Du finner dem under Lagret når du legger lyd på et klistremerke.",
+  "Leaves the current sticker alone": "Det nåværende klistremerket blir som det er",
+  "Thickness": "Tykkelse",
+  "Round corners": "Runde hjørner",
+  "Remove border": "Fjern kant",
+  "Colour tolerance": "Fargetoleranse",
+  "Yellow": "Gul",
+  "Lavender": "Lavendel",
+  "Pick a colour": "Velg en farge"
 }

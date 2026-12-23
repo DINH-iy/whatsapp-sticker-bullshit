@@ -1,0 +1,19 @@
+@* A row of quick colours plus the full picker for anything else. *@
+<div class="color-swatches" role="radiogroup" aria-label="@L[Label]">
+    @foreach (var (color, name) in Presets)
+    {
+        var on = string.Equals(color, Value, StringComparison.OrdinalIgnoreCase);
+        <button class="color-swatch-choice @(on ? "selected" : "")" type="button" role="radio" aria-checked="@(on ? "true" : "false")" aria-label="@L[name]" title="@L[name]" style="--swatch: @color" disabled="@Disabled" @onclick="() => Pick(color)"></button>
+    }
+    <ColorPicker Value="@Value" ValueChanged="Pick" Label="@PickerLabel" Disabled="@Disabled" />
+</div>
+@code {
+    private static readonly (string Color, string Name)[] Presets =
+        [("#151719", "Black"), ("#ffffff", "White"), ("#ffa9c3", "Pink"), ("#ffd65c", "Yellow"), ("#71d9ad", "Mint"), ("#5aa9ff", "Blue"), ("#c5b0ff", "Lavender")];
+    [Parameter] public string Value { get; set; } = "#151719";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "Color";
+    [Parameter] public string PickerLabel { get; set; } = "Pick a colour";
+    [Parameter] public bool Disabled { get; set; }
+    private async Task Pick(string color) { Value = color; await ValueChanged.InvokeAsync(color); }
+}

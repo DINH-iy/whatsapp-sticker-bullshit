@@ -11,7 +11,7 @@
         <EditorHelp Animated="Animated" />
         <EditorPopup Disabled="@(working || tool != "")">
             @Options
-            <button class="button" type="button" @onclick='() => Run("reset")' disabled="@(working || tool != "")"><Icon Name="reset" />@L["Reset image"]</button>
+            <button class="button editor-option-button" type="button" @onclick='() => Run("reset")' disabled="@(working || tool != "")"><Icon Name="reset" />@L["Reset image"]</button>
         </EditorPopup>
     </div>
     <div class="customizer-preview-dock">
@@ -22,27 +22,41 @@
                 <EditorToolDock Title="@ToolTitle" Disabled="@working" ActionsOnly="@(tool is "crop" or "lasso")" OnApply="ApplyTool" OnCancel="RequestCancelTool">
                     @if (tool == "draw")
                     {
-                        <div class="drawing-controls">
-                            <label class="live-brush-size">@L["Size"]<input type="number" inputmode="decimal" aria-label="@L["Drawing brush size"]" min="0.5" max="256" step="0.5" @bind="drawBrush" @bind:after="UpdateSettings" disabled="@working" /></label>
-                            <label class="brush-tip"><Icon Name="edit" /><select aria-label="@L["Drawing pencil type"]" @bind="brushType" @bind:after="UpdateSettings"><option value="pen">✒</option><option value="pencil">✎</option><option value="brush">🖌</option><option value="marker">▰</option></select></label>
-                            <ColorPicker @bind-Value="brushColor" @bind-Value:after="UpdateSettings" Label="Brush color" Disabled="@working" />
+                        <div class="drawing-controls tool-panel">
+                            <div class="tool-chips" role="radiogroup" aria-label="@L["Drawing pencil type"]">
+                                @foreach (var (type, name) in BrushTypes)
+                                {
+                                    <button class="tool-chip" type="button" role="radio" aria-checked="@(brushType == type ? "true" : "false")" disabled="@working" @onclick="() => SetBrushType(type)">@L[name]</button>
+                                }
+                            </div>
+                            <div class="tool-card">
+                                <ColorSwatches Value="@brushColor" ValueChanged="SetBrushColor" Label="Brush color" Disabled="@working" />
+                                <ToolSlider Label="Size" AriaLabel="Drawing brush size" Value="@drawBrush" ValueChanged="SetDrawBrush" Min="0.5" Max="256" Step="0.5" Unit="px" Disabled="@working" />
+                            </div>
                         </div>
                     }
                     else if (tool == "border")
                     {
-                        <div class="border-controls">
-                            <label>@L["Width"]<input type="number" aria-label="@L["Border thickness"]" min="0" max="80" @bind="borderWidth" @bind:event="oninput" @bind:after="UpdateBorder" /></label>
-                            <ColorPicker @bind-Value="borderColor" @bind-Value:after="UpdateBorder" Label="Border color" />
-                            <label>@L["Round"]<input type="number" aria-label="@L["Border corner radius"]" min="0" max="256" @bind="borderRadius" @bind:event="oninput" @bind:after="UpdateBorder" /></label>
+                        <div class="border-controls tool-panel">
+                            <div class="tool-card">
+                                <ColorSwatches Value="@borderColor" ValueChanged="SetBorderColor" Label="Border color" />
+                                <ToolSlider Label="Thickness" AriaLabel="Border thickness" Value="@borderWidth" ValueChanged="SetBorderWidth" Min="0" Max="80" Unit="px" />
+                                <ToolSlider Label="Round corners" AriaLabel="Border corner radius" Value="@borderRadius" ValueChanged="SetBorderRadius" Min="0" Max="256" />
+                            </div>
+                            <button class="button tool-secondary" type="button" disabled="@(borderWidth == 0)" @onclick="() => SetBorderWidth(0)">@L["Remove border"]</button>
                         </div>
                     }
                     else if (tool == "erase")
                     {
-                        <label class="live-brush-size">@L["Size"]<input type="number" inputmode="decimal" aria-label="@L["Brush size"]" min="0.5" max="256" step="0.5" @bind="brush" @bind:after="UpdateSettings" disabled="@working" /></label>
+                        <div class="tool-panel"><div class="tool-card live-brush-size">
+                            <ToolSlider Label="Brush size" Value="@brush" ValueChanged="SetBrush" Min="0.5" Max="256" Step="0.5" Unit="px" Disabled="@working" />
+                        </div></div>
                     }
                     else if (tool == "wand")
                     {
-                        <label class="vertical-tool-setting"><input type="number" aria-label="@L["Color tolerance value"]" min="0" max="150" @bind="tolerance" @bind:event="oninput" @bind:after="UpdateSettings" disabled="@working" /><input aria-label="@L["Color tolerance"]" type="range" min="0" max="150" @bind="tolerance" @bind:event="oninput" @bind:after="UpdateSettings" disabled="@working" /></label>
+                        <div class="tool-panel"><div class="tool-card">
+                            <ToolSlider Label="Colour tolerance" AriaLabel="Color tolerance" Value="@tolerance" ValueChanged="SetTolerance" Min="0" Max="150" Disabled="@working" />
+                        </div></div>
                     }
                     else if (tool == "adjust")
                     {
@@ -256,6 +270,15 @@
         await Run("cancelTool");
         if (error is null) { tool = ""; adjustmentTool = ""; await OnToolActiveChanged.InvokeAsync(false); }
     }
+    private static readonly (string Type, string Name)[] BrushTypes = [("pen", "Pen"), ("pencil", "Pencil"), ("brush", "Brush"), ("marker", "Marker")];
+    private Task SetBrushType(string type) { brushType = type; return UpdateSettings(); }
+    private Task SetBrushColor(string color) { brushColor = color; return UpdateSettings(); }
+    private Task SetDrawBrush(double value) { drawBrush = value; return UpdateSettings(); }
+    private Task SetBrush(double value) { brush = value; return UpdateSettings(); }
+    private Task SetTolerance(double value) { tolerance = (int)Math.Round(value); return UpdateSettings(); }
+    private Task SetBorderColor(string color) { borderColor = color; return UpdateBorder(); }
+    private Task SetBorderWidth(double value) { borderWidth = (int)Math.Round(value); return UpdateBorder(); }
+    private Task SetBorderRadius(double value) { borderRadius = (int)Math.Round(value); return UpdateBorder(); }
     private int borderWidth = 8, borderRadius;
     private string borderColor = "#ffffff";
     private Task UpdateBorder() => Run("border", borderWidth, borderColor, borderRadius);

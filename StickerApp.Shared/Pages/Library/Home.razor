@@ -492,11 +492,11 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
 {
     <dialog @ref="editDialog" class="folder-dialog image-edit-dialog" aria-labelledby="edit-title" aria-busy="@(busy || EditorOpening ? "true" : "false")" @onkeydown="EditorKeyDown">
         <div class="editor-dialog-heading">
+            <button class="text-button editor-cancel" type="button" @onclick="CancelEditing" hidden="@editorToolActive" disabled="@((busy && !editorLoading && !openingLayers) || (customizing && !editorToolsLoading))" title="@L["Cancel editing"]">@L["Cancel"]</button>
             <h2 id="edit-title">@L[IsGif ? "Edit GIF" : editing.Animated || replacementAnimated ? "Edit animated image" : "Edit image"]</h2>
             <div class="editor-header-actions" hidden="@editorToolActive">
-                <button class="button icon-button" type="button" @onclick="CancelEditing" disabled="@((busy && !editorLoading && !openingLayers) || (customizing && !editorToolsLoading))" aria-label="@L["Cancel"]" title="@L["Cancel editing"]"><Icon Name="close" /></button>
-                @if (!EditorOpening) { <button class="button primary icon-button" type="button" @onclick="Save" disabled="@(busy || customizing)" aria-label="@L["Replace current sticker"]" title="@L["Replace current sticker"]"><Icon Name="check" /></button> }
-                @if (!EditorOpening) { <button class="button icon-button" type="button" @onclick="SaveCopy" disabled="@(busy || customizing)" aria-label="@L["Save a copy"]" title="@L["Save a copy"]"><Icon Name="copy" /></button> }
+                @if (!EditorOpening && !ShowsCustomizer) { <button class="text-button" type="button" @onclick="SaveCopy" disabled="@(busy || customizing)">@L["Save a copy"]</button> }
+                @if (!EditorOpening) { <button class="button primary editor-save" type="button" @onclick="Save" disabled="@(busy || customizing)" title="@L["Replace current sticker"]">@L["Save"]</button> }
             </div>
         </div>
         @if (EditorOpening)
@@ -507,7 +507,7 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
             </div>
         }
         <div class="editor-dialog-body" hidden="@(EditorOpening || openingLayers)">
-            @if (!editorLoading && (EditingStill || EditingAnimation))
+            @if (ShowsCustomizer)
             {
                 <ImageCustomizer @key="editSource" Source="@editSource" OnReady="EditorToolsReady" OnAddText="RequestAddText" OnAddShape="RequestAddShape" OnAddMeme="AddMemeHeader" OnMakeLayered="MakeEditedLayered" Animated="@EditingAnimation" TrimStart="@trimStart" TrimEnd="@(gifDuration > 0 ? trimEnd : null)" OnEditsChanged="recipe => editRecipe = recipe" OnChanged="CustomizeImage" OnBusyChanged="value => customizing = value" OnToolActiveChanged="value => editorToolActive = value">
                     <Timeline Context="playback">
@@ -520,21 +520,22 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
                         }
                     </Timeline>
                     <Options>
-                            <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" @bind="editNsfw" disabled="@(busy || customizing)" />@L["NSFW spoiler"]</label>
                             <label>@L["Name"] <input @bind="editName" @bind:event="oninput" maxlength="128" disabled="@busy" /></label>
-                            <div class="edit-tools">
-                                <label class="button file-button"><Icon Name="image" /> @L["Replace image"]
-                                    <InputFile OnChange="Replace" accept="image/*" disabled="@(busy || customizing)" aria-label="@L["Replace image"]" />
-                                </label>
-                            </div>
+                            <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" @bind="editNsfw" disabled="@(busy || customizing)" />@L["NSFW spoiler"]</label>
                             <label class="toggle-row">
                                 <input type="checkbox" @bind="keepEditOriginal" disabled="@(busy || customizing)" />
                                 @L["Keep the source image / GIF after saving"]
                             </label>
                             @if (!keepEditOriginal)
                             {
-                                <p class="status-info" role="note">@L["Only the prepared sticker will remain after conversion succeeds. You cannot restore the previous image or uncut animation unless you reimport your saved copy."]</p>
+                                <p class="helper editor-option-note" role="note">@L["Only the prepared sticker will remain after conversion succeeds. You cannot restore the previous image or uncut animation unless you reimport your saved copy."]</p>
                             }
+                            <button class="button editor-option-button" type="button" @onclick="SaveCopy" disabled="@(busy || customizing)"><Icon Name="copy" /><span>@L["Save a copy"]<small>@L["Leaves the current sticker alone"]</small></span></button>
+                            <div class="edit-tools">
+                                <label class="button file-button editor-option-button"><Icon Name="image" /> @L["Replace image"]
+                                    <InputFile OnChange="Replace" accept="image/*" disabled="@(busy || customizing)" aria-label="@L["Replace image"]" />
+                                </label>
+                            </div>
                         @if (EditingAnimation && gifDuration > 0)
                         {
                             <AppDisclosure Class="editor-details"><Header>@L["Precise trim times"]</Header><ChildContent>

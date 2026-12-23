@@ -16,14 +16,15 @@ test('fit transparent artwork, undo/redo, save a copy, replace and reopen withou
     await editor.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect.poll(() => editor.locator('canvas[aria-label]').evaluate(canvasBounds)).toMatchObject({ artworkWidth: 512, artworkHeight: 256 });
     await renameEdited(page, editor, 'Filled copy');
-    await editor.getByRole('button', { name: 'Save a copy', exact: true }).click();
+    await editor.getByRole('button', { name: 'Sticker options', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Sticker options', exact: true }).getByRole('button', { name: /^Save a copy/ }).click();
     await expect(editor).not.toBeVisible(); await waitReady(page, app, 'Filled copy');
     expect((await app.library()).Stickers).toHaveLength(2);
     expect(hash(await app.bytes(original.FileName))).toBe(originalHash);
     await page.reload(); editor = await editImage(page, 'Filled copy');
     expect(await editor.locator('canvas[aria-label]').evaluate(canvasBounds)).toMatchObject({ width: 512, height: 512, artworkWidth: 512, artworkHeight: 256 });
     await renameEdited(page, editor, 'Replaced copy');
-    await editor.getByRole('button', { name: 'Replace current sticker', exact: true }).click();
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(editor).not.toBeVisible();
     await expect.poll(async () => (await app.library()).Stickers.map(image => image.Name).sort()).toEqual(['Artwork', 'Replaced copy']);
     expect(hash(await app.bytes(original.FileName))).toBe(originalHash);
@@ -35,7 +36,7 @@ test('maximum fit uses every GIF frame and retains the complete moving animation
     const editor = await editImage(page, name);
     await editor.getByRole('button', { name: 'Fit artwork to maximum', exact: true }).click();
     await expect.poll(() => editor.locator('canvas[aria-label]').evaluate(canvasBounds)).toMatchObject({ width: 512, height: 146 });
-    await editor.getByRole('button', { name: 'Replace current sticker', exact: true }).click();
+    await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(editor).not.toBeVisible({ timeout: 120_000 }); await waitReady(page, app, name);
     const image = (await app.library()).Stickers[0];
     expect(image.Animated).toBe(true); expect(image.DurationMs).toBe(160); expect(image.Bytes).toBeLessThanOrEqual(500 * 1024);

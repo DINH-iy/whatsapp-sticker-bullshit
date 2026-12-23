@@ -2279,5 +2279,13 @@
   "Match loudness": "Volume gelijktrekken",
   "Evens out quiet and shouty recordings": "Trekt zachte en schreeuwerige opnames gelijk",
   "Saved sounds": "Bewaarde geluiden",
-  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Bewaarde geluiden zijn de meme-geluiden met een hartje en de geluiden die je hebt bewaard. Je vindt ze onder Bewaard als je een geluid aan een sticker toevoegt."
+  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Bewaarde geluiden zijn de meme-geluiden met een hartje en de geluiden die je hebt bewaard. Je vindt ze onder Bewaard als je een geluid aan een sticker toevoegt.",
+  "Leaves the current sticker alone": "De huidige sticker blijft zoals hij is",
+  "Thickness": "Dikte",
+  "Round corners": "Ronde hoeken",
+  "Remove border": "Rand weghalen",
+  "Colour tolerance": "Kleurtolerantie",
+  "Yellow": "Geel",
+  "Lavender": "Lavendel",
+  "Pick a colour": "Kies een kleur"
 }

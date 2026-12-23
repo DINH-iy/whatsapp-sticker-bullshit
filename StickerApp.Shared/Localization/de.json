@@ -2279,5 +2279,13 @@
   "Match loudness": "Lautstärke angleichen",
   "Evens out quiet and shouty recordings": "Gleicht leise und laute Aufnahmen an",
   "Saved sounds": "Gespeicherte Töne",
-  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Gespeicherte Töne sind die Meme-Töne mit Herz und die Töne, die du behalten hast. Du findest sie unter Gespeichert, wenn du einem Sticker einen Ton gibst."
+  "Saved sounds are the meme sounds you hearted and the sounds you kept. Find them under Saved when you add a sound to a sticker.": "Gespeicherte Töne sind die Meme-Töne mit Herz und die Töne, die du behalten hast. Du findest sie unter Gespeichert, wenn du einem Sticker einen Ton gibst.",
+  "Leaves the current sticker alone": "Der aktuelle Sticker bleibt unverändert",
+  "Thickness": "Dicke",
+  "Round corners": "Runde Ecken",
+  "Remove border": "Rand entfernen",
+  "Colour tolerance": "Farbtoleranz",
+  "Yellow": "Gelb",
+  "Lavender": "Lavendel",
+  "Pick a colour": "Farbe wählen"
 }
