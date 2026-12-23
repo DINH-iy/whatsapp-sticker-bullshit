@@ -1,0 +1,134 @@
+@page "/starter/pick"
+@using StickerApp.Shared.Services.Media
+@implements IDisposable
+@inject StarterStickers Starter
+@inject LibraryStore Store
+@inject StickerApp.Shared.Services.ForegroundActivity Activity
+@inject NavigationManager Navigation
+@inject AppLog Log
+
+<PageTitle>@L["Pick stickers · Stik-er-in"]</PageTitle>
+<header class="page-header page-header-back"><PageBack /><h1>@L["Pick stickers"]</h1></header>
+
+@if (stickers is null)
+{
+    @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+    else { <p class="helper" role="status">@L["Loading the sticker library…"]</p> }
+}
+else
+{
+    <div class="chip-row starter-chips" role="group" aria-label="@L["Collection"]">
+        <button class="chip" type="button" aria-pressed="@(category is null ? "true" : "false")" @onclick="() => category = null">@L["All"]</button>
+        @foreach (var item in StarterStickers.CategoriesOf(stickers))
+        {
+            <button class="chip" type="button" aria-pressed="@(category == item ? "true" : "false")" @onclick="() => category = item">@L[item]</button>
+        }
+    </div>
+    <ul class="starter-grid" aria-label="@L[category is null ? "All" : StarterStickers.TitleOf(category)]">
+        @foreach (var sticker in stickers.Where(s => category is null || s.Category == category))
+        {
+            var picked = selected.Contains(sticker.Id);
+            <li>
+                <button class="starter-pick @(picked ? "is-picked" : null)" type="button" aria-pressed="@(picked ? "true" : "false")" disabled="@(busy || (!picked && Full))" @onclick="() => Toggle(sticker)">
+                    <StickerTile Selected="picked"><img src="@StarterStickers.ImageUrl(sticker)" alt="" loading="lazy" /></StickerTile>
+                    @if (picked) { <span class="starter-check" aria-hidden="true"><Icon Name="check" /></span> }
+                    <span class="starter-name">@L[sticker.Name]</span>
+                </button>
+            </li>
+        }
+    </ul>
+    <div class="starter-footer">
+        <p class="starter-destination">
+            @if (pack is not null) { @L.Format("Goes in {0}", pack.Name) <span> · </span>@L.Format("room for {0} more", Room) }
+            else { @L["Goes in your library"] }
+        </p>
+        @if (Full && pack is not null) { <p class="helper" role="status">@L[Room == 0 ? "This pack is full. Remove a sticker first, or add these to your library." : "That fills the pack. It holds up to 30 stickers."]</p> }
+        @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+        @if (busy) { <p class="helper" role="status">@L.Format("Adding {0} of {1}…", done, selected.Count)</p> }
+        <div class="starter-actions">
+            @if (busy) { <button class="button" type="button" @onclick="Cancel">@L["Cancel"]</button> }
+            <button class="button primary" type="button" disabled="@(busy || selected.Count == 0)" @onclick="Add">
+                @(selected.Count == 0 ? L["Pick stickers to add"] : L.Format(selected.Count == 1 ? "Add {0} sticker" : "Add {0} stickers", selected.Count))
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "category")] public string? Category { get; set; }
+    [SupplyParameterFromQuery(Name = "pack")] public Guid? PackId { get; set; }
+    private IReadOnlyList<StarterSticker>? stickers;
+    private StickerPack? pack;
+    private string? category, error;
+    private readonly List<string> selected = [];
+    private bool busy;
+    private int done;
+    private CancellationTokenSource? operation;
+
+    private int Room => pack is null ? int.MaxValue : Math.Max(0, 30 - pack.StickerIds.Count);
+    private bool Full => selected.Count >= Room;
+
+    protected override async Task OnInitializedAsync()
+    {
+        category = Category;
+        try
+        {
+            stickers = await Starter.ReadAsync();
+            if (category is not null && stickers.All(s => s.Category != category)) category = null;
+            if (PackId is { } id) pack = (await Store.ReadAsync()).Packs.FirstOrDefault(p => p.Id == id);
+        }
+        catch (Exception ex) when (ex is JSException or System.Text.Json.JsonException or IOException)
+        {
+            error = "The sticker library could not be read. Please try again.";
+            Log.Write("Warning", "Sticker library", "The bundled sticker list could not be read.", ex);
+        }
+    }
+
+    private void Toggle(StarterSticker sticker)
+    {
+        error = null;
+        if (!selected.Remove(sticker.Id) && !Full) selected.Add(sticker.Id);
+    }
+
+    private async Task Add()
+    {
+        if (busy || stickers is null || selected.Count == 0) return;
+        busy = true; error = null; done = 0;
+        operation = Activity.BeginOperation();
+        var token = operation.Token;
+        var temporary = new List<string>();
+        try
+        {
+            var files = new List<BatchImportFile>();
+            foreach (var id in selected)
+            {
+                var sticker = stickers.First(s => s.Id == id);
+                var bytes = await Starter.ReadImageAsync(sticker, token);
+                token.ThrowIfCancellationRequested();
+                var path = Path.Combine(Path.GetTempPath(), "stik-starter-" + Guid.NewGuid().ToString("N") + ".webp");
+                temporary.Add(path);
+                await File.WriteAllBytesAsync(path, bytes, token);
+                files.Add(new(L[sticker.Name], path, false));
+                done++;
+                StateHasChanged();
+            }
+            await Store.ImportBatchAsync(files, pack?.Id, token);
+            Navigation.NavigateTo(pack is null ? "library" : $"packs/{pack.Id}");
+        }
+        catch (OperationCanceledException) { error = "Adding was cancelled. No stickers were saved."; }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or InvalidDataException or UnauthorizedAccessException or JSException)
+        {
+            error = ex.Message;
+            Log.Write("Warning", "Sticker library", "Ready-made stickers could not be added.", ex);
+        }
+        finally
+        {
+            foreach (var path in temporary) { try { File.Delete(path); } catch (IOException) { } }
+            busy = false; operation?.Dispose(); operation = null;
+        }
+    }
+
+    private void Cancel() => operation?.Cancel();
+
+    public void Dispose() => operation?.Cancel();
+}

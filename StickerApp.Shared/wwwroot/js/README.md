@@ -7,6 +7,7 @@
 | `imports/klipy/` | KLIPY search and bounded media download sessions |
 | `imports/imgur/` | Local Imgur importer preferences |
 | `imports/discord/` | Discord export parsing and file input controller |
+| `imports/starter/` | Reads the bundled ready-made sticker library |
 | `imports/vendor/` | Generated ZIP-reader bundle and license |
 | `packs/` | Pack cover generation and pack sharing helpers |
 | `friends/` | Friends API client and invite bootstrap script |

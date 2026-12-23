@@ -1,4 +1,5 @@
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
+@inject StickerApp.Shared.Services.Media.StarterStickers Starter
 @using Microsoft.AspNetCore.Components.Forms
 
 <div class="add-tiles">
@@ -19,13 +20,23 @@
 </div>
 <h3 class="sheet-subheading">@L["Bring in from"]</h3>
 <div class="row-list add-sources">
+@if (StickerImportsDisabled)
+{
+    <span class="row-item" role="link" aria-disabled="true"><Icon Name="smile" /><span><strong>@L["Sticker library"]</strong><small>@StarterCountLabel</small></span></span>
+}
+else
+{
+    <a class="row-item" @onclick:stopPropagation="true" href="@ImportHref("starter")">
+        <Icon Name="smile" /><span><strong>@L["Sticker library"]</strong><small>@StarterCountLabel</small></span><Icon Name="right" />
+    </a>
+}
 <OnlineOnly><button class="row-item" type="button" @onclick="OnGifSearch" disabled="@StickerImportsDisabled">
     <Icon Name="search" /><span><strong>@L["GIF search"]</strong><small>@L["Find one without leaving the app"]</small></span><Icon Name="right" />
 </button></OnlineOnly>
-<OnlineOnly><a class="row-item" href="@ImportHref("pinterest")">
+<OnlineOnly><a class="row-item" @onclick:stopPropagation="true" href="@ImportHref("pinterest")">
     <Icon Name="link" /><span><strong>@L["Pinterest"]</strong><small>@L["Paste or share a board or selection"]</small></span><Icon Name="right" />
 </a></OnlineOnly>
-<OnlineOnly><a class="row-item" href="@ImportHref("imgur")">
+<OnlineOnly><a class="row-item" @onclick:stopPropagation="true" href="@ImportHref("imgur")">
     <Icon Name="image" /><span><strong>@L["Imgur"]</strong><small>@L["Paste an image, GIF, video or album link"]</small></span><Icon Name="right" />
 </a></OnlineOnly>
 @if (Disabled)
@@ -34,7 +45,7 @@
 }
 else
 {
-    <a class="row-item" href="@ImportHref("discord")">
+    <a class="row-item" @onclick:stopPropagation="true" href="@ImportHref("discord")">
         <Icon Name="folder-import" /><span><strong>@L["Discord favourites"]</strong><small>@L["Pick GIFs from your Discord data ZIP"]</small></span><Icon Name="right" />
     </a>
 }
@@ -65,4 +76,12 @@ else
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnImportPack { get; set; }
     private bool StickerImportsDisabled => Disabled || AtCapacity;
     private string ImportHref(string page) => PackId is { } id ? $"{page}?pack={id}" : page;
+    private int? starterCount;
+    private string StarterCountLabel => starterCount is { } count ? L.Format("{0} ready-made stickers", count) : L["Ready-made stickers"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { starterCount = (await Starter.ReadAsync()).Count; }
+        catch (Exception ex) when (ex is Microsoft.JSInterop.JSException or System.Text.Json.JsonException) { starterCount = null; }
+    }
 }

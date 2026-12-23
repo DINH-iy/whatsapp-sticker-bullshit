@@ -5,10 +5,23 @@
 <details class="processing-menu">
     <summary class="button icon-button" aria-label="@L.Format("App processing · {0} stickers", jobs.Length)" title="@L["App processing"]"><Icon Name="processing" /></summary>
     <div class="processing-menu-content" role="status">
-        <strong>@L["App processing"]</strong>
-        @foreach (var job in jobs) { <p @key="job.Id">@if (job.Done) { <Icon Name="check" /> } else { <span class="feedback-spinner" aria-hidden="true"></span> } @L[job.Name]
-            @if (job.Percent is { } percent) { <span>@(new StickerApp.Shared.Services.StickerPreparationService.Progress(percent, job.Completed, job.Total, job.Attempt, job.Attempts, job.Stage).Detail)</span><progress max="100" value="@(job.Stage == "sampling" ? null : (int?)percent)" aria-label="@L["Processing progress"]"></progress> }
-        </p> }
+        <strong class="processing-title">@L["Getting stickers ready"]</strong>
+        <ul class="processing-jobs">
+            @foreach (var job in jobs)
+            {
+                <li @key="job.Id">
+                    <span class="processing-job-head">
+                        <span class="processing-job-name">@L[job.Name]</span>
+                        <span class="processing-job-state">@if (job.Done) { <Icon Name="check" /><span class="visually-hidden">@L["Done"]</span> } else if (job.Percent is { } shown && job.Stage != "sampling") { @(shown)<text>%</text> } else { <span class="feedback-spinner" aria-hidden="true"></span> }</span>
+                    </span>
+                    @if (!job.Done && job.Percent is { } percent)
+                    {
+                        <progress max="100" value="@(job.Stage == "sampling" ? null : (int?)percent)" aria-label="@L["Processing progress"]"></progress>
+                        <small>@(new StickerApp.Shared.Services.StickerPreparationService.Progress(percent, job.Completed, job.Total, job.Attempt, job.Attempts, job.Stage).Detail)</small>
+                    }
+                </li>
+            }
+        </ul>
         <p class="helper">@L["Processing stops when you leave the app. Interrupted edits can be retried when you return."]</p>
     </div>
 </details>

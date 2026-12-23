@@ -70,6 +70,7 @@ public static class MauiProgram
         builder.Services.AddScoped<ILinkSharer, NativeLinkSharer>();
         builder.Services.AddScoped<StickerApp.Shared.Services.Media.StickerSoundPlayer>();
         builder.Services.AddScoped<StickerApp.Shared.Services.Media.BundledSounds>();
+        builder.Services.AddScoped<StickerApp.Shared.Services.Media.StarterStickers>();
         builder.Services.AddScoped<PackSharingService>();
         builder.Services.AddScoped<StickerApp.Shared.Services.AppLanguage>();
         builder.Services.AddSingleton(_ => new PinterestImportClient());

@@ -1,0 +1,60 @@
+@page "/starter"
+@using StickerApp.Shared.Services.Media
+@inject StarterStickers Starter
+@inject AppLog Log
+
+<PageTitle>@L["Sticker library · Stik-er-in"]</PageTitle>
+<header class="page-header page-header-back"><PageBack /><h1>@L["Sticker library"]</h1></header>
+<p class="page-lead">@L["Ready-made stickers, free to use and edit."]</p>
+
+@if (error is not null)
+{
+    <p class="error" role="alert">@L.Error(error)</p>
+}
+else if (stickers is null)
+{
+    <p class="helper" role="status">@L["Loading the sticker library…"]</p>
+}
+else
+{
+    <ul class="starter-collections">
+        @foreach (var (category, index) in StarterStickers.CategoriesOf(stickers).Select((c, i) => (c, i)))
+        {
+            var items = stickers.Where(s => s.Category == category).ToList();
+            <li>
+                <a class="starter-collection" style="--collection: var(--pack-@(index % 6 + 1))" href="@PickHref(category)">
+                    <span class="starter-collection-art" aria-hidden="true">
+                        @foreach (var sticker in items.Take(4)) { <img src="@StarterStickers.ImageUrl(sticker)" alt="" loading="lazy" /> }
+                    </span>
+                    <strong>@L[StarterStickers.TitleOf(category)]</strong>
+                    <small>@L.Format(items.Count == 1 ? "{0} sticker" : "{0} stickers", items.Count)</small>
+                </a>
+            </li>
+        }
+    </ul>
+    <a class="button primary starter-all" href="@PickHref(null)">@L.Format("Pick from all {0}", stickers.Count)</a>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "pack")] public Guid? PackId { get; set; }
+    private IReadOnlyList<StarterSticker>? stickers;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { stickers = await Starter.ReadAsync(); }
+        catch (Exception ex) when (ex is JSException or System.Text.Json.JsonException)
+        {
+            error = "The sticker library could not be read. Please try again.";
+            Log.Write("Warning", "Sticker library", "The bundled sticker list could not be read.", ex);
+        }
+    }
+
+    private string PickHref(string? category)
+    {
+        var query = new List<string>();
+        if (category is not null) query.Add("category=" + Uri.EscapeDataString(category));
+        if (PackId is { } id) query.Add("pack=" + id);
+        return "starter/pick" + (query.Count == 0 ? "" : "?" + string.Join("&", query));
+    }
+}
