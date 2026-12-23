@@ -2233,5 +2233,14 @@
   "Could not open the shared video.": "Das geteilte Video konnte nicht geöffnet werden.",
   "The shared video could not be opened. Share it again from the other app.": "Das geteilte Video konnte nicht geöffnet werden. Teile es noch mal aus der anderen App.",
   "Take it from a video": "Aus einem Video nehmen",
-  "Pick a clip and keep only the sound": "Wähle einen Clip und behalte nur den Ton"
+  "Pick a clip and keep only the sound": "Wähle einen Clip und behalte nur den Ton",
+  "Keep the video’s sound": "Den Ton des Videos behalten",
+  "You can swap it in the next step": "Du kannst ihn im nächsten Schritt tauschen",
+  "This sticker will be silent": "Dieser Sticker bleibt stumm",
+  "Next: sound": "Weiter: Ton",
+  "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.": "Größenschätzungen nutzen einige Beispielbilder und können von der fertigen Datei abweichen. Videobilder werden direkt in einen animierten WebP-Sticker umgewandelt. Beim Erstellen wird die Grenze von 500 KB vor dem Speichern genau geprüft. Die Umwandlung läuft auf dem Gerät; der Ton des Videos wird neben dem Sticker gespeichert, wenn du ihn behalten willst.",
+  "This video has no sound we could use, so the sticker is silent.": "Dieses Video hat keinen nutzbaren Ton, darum ist der Sticker stumm.",
+  "Original sound": "Originalton",
+  "The sound that came with your video": "Der Ton, der zu deinem Video gehört",
+  "Use the original sound": "Originalton verwenden"
 }

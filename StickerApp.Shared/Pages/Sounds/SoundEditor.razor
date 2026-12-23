@@ -57,6 +57,13 @@
             }
             else if (catalogLoaded) { <p class="helper">@L["The meme sounds could not be loaded."]</p> }
         }
+        else if (tab == "original")
+        {
+            <div class="sound-file-panel sound-original-panel">
+                <span><strong>@L["Original sound"]</strong><br />@L["The sound that came with your video"]</span>
+                @if (source != "original") { <button class="button" type="button" @onclick="UseOriginal" disabled="@busy">@L["Use the original sound"]</button> }
+            </div>
+        }
         else if (tab == "record")
         {
             <div class="sound-record-panel">

@@ -530,3 +530,11 @@ button.pack-fix-item { cursor: pointer; }
 .sound-library-now strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sound-library-now span { color: #b9c3be; font-size: 14px; }
 @media (min-width: 900px) { .sound-library-bar { bottom: 16px; } }
+
+/* Video import: keep the video's sound */
+.video-import-options label.video-keep-sound { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 18px; background: var(--surface); cursor: pointer; grid-column: 1 / -1; }
+.video-import-options label.video-keep-sound > span { display: flex; flex-direction: column; align-items: flex-start; }
+.video-import-options label.video-keep-sound strong { font-weight: 600; }
+.video-import-options label.video-keep-sound small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.video-import-options label.video-keep-sound:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sound-original-panel strong { font-weight: 600; }

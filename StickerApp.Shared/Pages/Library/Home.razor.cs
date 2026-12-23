@@ -183,6 +183,7 @@ public partial class Home
             }, reload: false);
         }
         finally { loadingLibrary = false; }
+        if (noticeAfterLoad is { } after) { notice = after; noticeIsError = false; noticeAfterLoad = null; }
     }
 
     private Task Reload() => Reload(PackId);

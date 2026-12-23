@@ -2233,5 +2233,14 @@
   "Could not open the shared video.": "De gedeelde video kon niet worden geopend.",
   "The shared video could not be opened. Share it again from the other app.": "De gedeelde video kon niet worden geopend. Deel hem opnieuw vanuit de andere app.",
   "Take it from a video": "Haal het uit een video",
-  "Pick a clip and keep only the sound": "Kies een clip en houd alleen het geluid"
+  "Pick a clip and keep only the sound": "Kies een clip en houd alleen het geluid",
+  "Keep the video’s sound": "Het geluid van de video houden",
+  "You can swap it in the next step": "Je kunt het in de volgende stap wisselen",
+  "This sticker will be silent": "Deze sticker wordt stil",
+  "Next: sound": "Volgende: geluid",
+  "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.": "Groottes worden geschat met een paar voorbeeldframes en kunnen afwijken van het eindbestand. Videoframes worden direct omgezet naar een geanimeerde WebP-sticker. Bij het maken wordt de grens van 500 KB precies gecontroleerd voordat er wordt opgeslagen. Omzetten gebeurt op dit apparaat; het geluid van de video wordt naast de sticker bewaard als je dat kiest.",
+  "This video has no sound we could use, so the sticker is silent.": "Deze video heeft geen bruikbaar geluid, dus de sticker is stil.",
+  "Original sound": "Origineel geluid",
+  "The sound that came with your video": "Het geluid dat bij je video hoorde",
+  "Use the original sound": "Het originele geluid gebruiken"
 }

@@ -44,16 +44,45 @@ public partial class Home
 
     private async Task SharedVideoImported(Guid id)
     {
-        CloseSharedVideo();
         await VideoImported(id);
+        // Closing changes the address, which reloads the page and clears notices: show it again after.
+        noticeAfterLoad = notice;
+        CloseSharedVideo();
     }
+
+    private string? noticeAfterLoad;
+
+    private Task SharedVideoImportedWithSound(Guid id)
+    {
+        sharedVideoStream?.Dispose(); sharedVideoStream = null;
+        if (sharedVideo is { } shared) VideoShareInbox.Remove(shared.Path);
+        sharedVideo = null;
+        return VideoImportedWithSound(id);
+    }
+
+    /// <summary>"Next: sound": the sticker kept its video's sound and opens in the sound editor to check or swap it.</summary>
+    private Task VideoImportedWithSound(Guid id)
+    {
+        showVideoImport = false;
+        var from = activePack is { } pack ? $"packs/{pack}" : "library";
+        Navigation.NavigateTo($"stickers/{id}/sound?from={Uri.EscapeDataString(from)}");
+        return Task.CompletedTask;
+    }
+
+    // Told just before the sticker arrives, so its notice can say why it is silent.
+    private bool videoSoundMissing;
+    private void VideoSoundMissing() => videoSoundMissing = true;
+
+    /// <summary>"Keep sound from videos" in Settings; on unless turned off.</summary>
+    private bool KeepVideoSound => Store.KeepVideoSound;
     private async Task VideoImported(Guid id)
     {
         showVideoImport = false;
         await Reload();
         if (activePack is null) imageToAdd = library.Stickers.Single(image => image.Id == id);
-        notice = "Animated sticker added. It is ready to edit and use.";
+        notice = videoSoundMissing ? "This video has no sound we could use, so the sticker is silent." : "Animated sticker added. It is ready to edit and use.";
         noticeIsError = false;
+        videoSoundMissing = false;
     }
 
     private async Task<byte[]> ReadFile(IBrowserFile file)

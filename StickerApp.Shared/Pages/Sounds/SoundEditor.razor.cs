@@ -29,7 +29,7 @@ public partial class SoundEditor
 
     private const int Bars = 54, MinClipMs = 100, QuickCount = 6;
     private Sticker? sticker;
-    private bool missing, busy, fade, previewing, catalogLoaded, recording, savedOwn, loud = true;
+    private bool missing, busy, fade, previewing, catalogLoaded, recording, savedOwn, loud;
     private SharedVideo? sharedVideo;
     private ElementReference videoInput;
     private int recordMs;
@@ -42,7 +42,7 @@ public partial class SoundEditor
     private IReadOnlyList<BundledSound> catalog = [];
     private ElementReference fileInput, startInput, endInput;
     // The trim handles keep their own position while they are dragged; the page sets them only after a load or a push.
-    private bool syncHandles;
+    private bool syncHandles, opened;
     private IJSObjectReference? module, editor;
     private DotNetObjectReference<SoundEditor>? reference;
 
@@ -52,14 +52,16 @@ public partial class SoundEditor
     /// <summary>Bundled meme sounds are already even; everything else can be made loud enough.</summary>
     private bool CanMatchLoudness => source is not ("library" or null);
     private bool Loud => loud && CanMatchLoudness;
-    private bool CanSaveOwn => source is "recording" or "file" or "video";
+    private bool CanSaveOwn => source is "recording" or "file" or "video" or "original";
     private bool HasClip => durationMs > 0;
 
     /// <summary>Only pages inside the app: the library or a pack.</summary>
     private string From => FromRequested is { } from && Regex.IsMatch(from, "^(library|packs/[0-9a-fA-F-]{36})(\\?[A-Za-z0-9=&-]*)?$") ? from : "library";
 
-    // Original (from a video) joins these when its part is built.
-    private static readonly (string Value, string Label)[] Sources = [("sounds", "Sounds"), ("record", "Record"), ("file", "File")];
+    private static readonly (string Value, string Label)[] AllSources = [("original", "Original"), ("sounds", "Sounds"), ("record", "Record"), ("file", "File")];
+    /// <summary>Original is there only for a sticker made from a video with its sound.</summary>
+    private IEnumerable<(string Value, string Label)> Sources => AllSources.Where(item => item.Value != "original" || HasOriginal);
+    private bool HasOriginal => sticker?.SoundEdit?.Source == "original" && sticker.SoundSourceFileName is not null;
 
     private IEnumerable<BundledSound> QuickSounds
     {
@@ -95,7 +97,9 @@ public partial class SoundEditor
             syncHandles = false;
             await module.InvokeVoidAsync("setHandles", startInput, Value(startMs), endInput, Value(endMs));
         }
-        if (!firstRender || (sticker is null && sharedVideo is null)) return;
+        // The sticker may still be loading on the first render: open the editor once it is there.
+        if (opened || (sticker is null && sharedVideo is null)) return;
+        opened = true;
         module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/media/sound/sound-editor.js");
         reference = DotNetObjectReference.Create(this);
         editor = await module.InvokeAsync<IJSObjectReference>("open", reference);
@@ -105,6 +109,7 @@ public partial class SoundEditor
         if (sharedVideo is { } shared) await LoadSharedAsync(shared);
         else if (!await LoadPickedAsync()) await LoadCurrentAsync();
         if (TabRequested is { } requested && Sources.Any(item => item.Value == requested)) tab = requested;
+        if (tab == "original" && !HasOriginal) tab = "sounds";
         StateHasChanged();
     }
 
@@ -155,7 +160,7 @@ public partial class SoundEditor
             var hasSource = current.SoundSourceFileName is not null;
             var bytes = await Store.ReadStickerSoundAsync(current, hasSource) ?? throw new InvalidOperationException("The sound file is missing.");
             using var stream = new DotNetStreamReference(new MemoryStream(bytes));
-            tab = edit?.Source switch { "saved" => "sounds", "recording" => "record", _ => "file" };
+            tab = edit?.Source switch { "saved" => "sounds", "recording" => "record", "original" => "original", _ => "file" };
             await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), hasSource ? edit?.Source ?? "file" : "current", edit?.SourceId,
                 current.SoundName ?? "Sound", hasSource ? edit : null);
         });
@@ -175,7 +180,7 @@ public partial class SoundEditor
         if (endMs - startMs > SoundRules.MaxSoundMs) endMs = startMs + SoundRules.MaxSoundMs;
         volume = edit is null ? 100 : (int)Math.Round(Math.Clamp(edit.Volume, 0, 1) * 100);
         fade = edit?.FadeOut ?? false;
-        loud = edit?.MatchLoudness ?? true;
+        loud = edit?.MatchLoudness ?? Store.MatchSoundLoudness;
         notice = result.Longer ? "Only the first 30 seconds can be trimmed." : null;
         savedOwn = false;
         syncHandles = true;
@@ -284,6 +289,16 @@ public partial class SoundEditor
         if (recording) await FinishRecordingAsync();
         tab = value;
     }
+
+    /// <summary>Back to the sound that came with the video, after trying another one.</summary>
+    private Task UseOriginal() => Work(async () =>
+    {
+        if (sticker is not { SoundSourceFileName: not null } current || editor is null) return;
+        var bytes = await Store.ReadStickerSoundAsync(current, true) ?? throw new InvalidOperationException("The sound file is missing.");
+        using var stream = new DotNetStreamReference(new MemoryStream(bytes));
+        await LoadAsync(() => editor.InvokeAsync<LoadResult>("loadStream", stream), "original", null, current.SoundName ?? "Original sound", current.SoundEdit);
+        await StartPreviewAsync();
+    });
 
     private async Task ToggleRecording()
     {

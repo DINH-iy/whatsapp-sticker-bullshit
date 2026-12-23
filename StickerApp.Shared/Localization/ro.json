@@ -2233,5 +2233,14 @@
   "Could not open the shared video.": "Videoclipul partajat nu a putut fi deschis.",
   "The shared video could not be opened. Share it again from the other app.": "Videoclipul partajat nu a putut fi deschis. Partajează-l din nou din cealaltă aplicație.",
   "Take it from a video": "Ia-l dintr-un videoclip",
-  "Pick a clip and keep only the sound": "Alege un clip și păstrează doar sunetul"
+  "Pick a clip and keep only the sound": "Alege un clip și păstrează doar sunetul",
+  "Keep the video’s sound": "Păstrează sunetul videoclipului",
+  "You can swap it in the next step": "Îl poți schimba la pasul următor",
+  "This sticker will be silent": "Acest sticker va fi fără sunet",
+  "Next: sound": "Următorul: sunet",
+  "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.": "Estimările de mărime folosesc câteva cadre și pot diferi de fișierul final. Cadrele video sunt codate direct într-un sticker WebP animat. La creare se verifică exact limita de 500 KB înainte de salvare. Conversia are loc pe dispozitiv; sunetul videoclipului e păstrat lângă sticker dacă alegi să-l păstrezi.",
+  "This video has no sound we could use, so the sticker is silent.": "Acest videoclip nu are un sunet utilizabil, așa că stickerul e fără sunet.",
+  "Original sound": "Sunet original",
+  "The sound that came with your video": "Sunetul care a venit cu videoclipul tău",
+  "Use the original sound": "Folosește sunetul original"
 }

@@ -42,6 +42,50 @@ async function decode(arrayBuffer) {
     return { samples: (await offline.startRendering()).getChannelData(0), longer: decoded.duration * 1000 > MAX_SOURCE_MS + 20 };
 }
 
+/** Cuts, levels and fades a stretch of mono 44.1 kHz floats into 16-bit samples, at most 5 seconds. */
+function clipSamples(samples, startMs, endMs, volume, fade, loud = false) {
+    const from = Math.max(0, Math.round(startMs * SAMPLE_RATE / 1000));
+    const to = Math.min(samples.length, from + Math.round(MAX_SOUND_MS * SAMPLE_RATE / 1000), Math.round(endMs * SAMPLE_RATE / 1000));
+    if (to - from < SAMPLE_RATE / 10) throw new Error('Keep at least a tenth of a second.');
+    const clip = samples.slice(from, to);
+    let gain = Math.max(0, Math.min(1, volume));
+    if (loud) {
+        let peak = 0, sum = 0;
+        for (let i = 0; i < clip.length; i++) { const value = Math.abs(clip[i]); sum += value * value; if (value > peak) peak = value; }
+        const rms = Math.sqrt(sum / clip.length);
+        if (peak > 0.0005) gain *= Math.max(MIN_GAIN, Math.min(MAX_GAIN, MAX_PEAK / peak, TARGET_RMS / Math.max(rms, 0.00001)));
+    }
+    const fadeLength = fade ? Math.min(Math.round(FADE_MS * SAMPLE_RATE / 1000), Math.floor(clip.length / 3)) : 0;
+    for (let i = 0; i < clip.length; i++) {
+        const left = clip.length - i;
+        clip[i] *= gain * (left <= fadeLength ? left / fadeLength : 1);
+    }
+    return toInt16(clip);
+}
+
+/**
+ * The sound under one stretch of a video (or any media file), for a sticker made from that stretch.
+ * Returns an empty Blob when the file has no sound that can be decoded.
+ */
+export async function soundOfMedia(blob, startSeconds, endSeconds, loud = true) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    const decoder = new Context();
+    let decoded;
+    try { decoded = await decoder.decodeAudioData(await blob.arrayBuffer()); }
+    catch { return new Blob([], { type: 'audio/wav' }); }
+    finally { decoder.close?.(); }
+    const start = Math.max(0, Math.min(startSeconds, decoded.duration)), length = Math.min(endSeconds, decoded.duration) - start;
+    if (length < 0.1) return new Blob([], { type: 'audio/wav' });
+    const offline = new OfflineAudioContext(1, Math.ceil(length * SAMPLE_RATE), SAMPLE_RATE);
+    const node = offline.createBufferSource();
+    node.buffer = decoded; node.connect(offline.destination); node.start(0, start, length);
+    const samples = (await offline.startRendering()).getChannelData(0);
+    let peak = 0; for (let i = 0; i < samples.length; i++) { const value = Math.abs(samples[i]); if (value > peak) peak = value; }
+    // A silent audio track counts as no sound.
+    if (peak < 0.002) return new Blob([], { type: 'audio/wav' });
+    return new Blob([wav(clipSamples(samples, 0, length * 1000, 1, false, loud))], { type: 'audio/wav' });
+}
+
 class SoundEditor {
     constructor(reference) {
         this.reference = reference; this.samples = null; this.previews = 0; this.recording = null;
@@ -117,23 +161,7 @@ class SoundEditor {
 
     #clip(startMs, endMs, volume, fade, loud = false) {
         if (!this.samples) throw new Error('Choose a sound first.');
-        const from = Math.max(0, Math.round(startMs * SAMPLE_RATE / 1000));
-        const to = Math.min(this.samples.length, from + Math.round(MAX_SOUND_MS * SAMPLE_RATE / 1000), Math.round(endMs * SAMPLE_RATE / 1000));
-        if (to - from < SAMPLE_RATE / 10) throw new Error('Keep at least a tenth of a second.');
-        const clip = this.samples.slice(from, to);
-        let gain = Math.max(0, Math.min(1, volume));
-        if (loud) {
-            let peak = 0, sum = 0;
-            for (let i = 0; i < clip.length; i++) { const value = Math.abs(clip[i]); sum += value * value; if (value > peak) peak = value; }
-            const rms = Math.sqrt(sum / clip.length);
-            if (peak > 0.0005) gain *= Math.max(MIN_GAIN, Math.min(MAX_GAIN, MAX_PEAK / peak, TARGET_RMS / Math.max(rms, 0.00001)));
-        }
-        const fadeLength = fade ? Math.min(Math.round(FADE_MS * SAMPLE_RATE / 1000), Math.floor(clip.length / 3)) : 0;
-        for (let i = 0; i < clip.length; i++) {
-            const left = clip.length - i;
-            clip[i] *= gain * (left <= fadeLength ? left / fadeLength : 1);
-        }
-        return toInt16(clip);
+        return clipSamples(this.samples, startMs, endMs, volume, fade, loud);
     }
 
     /** Plays the trimmed sound three times. Progress goes to reference.SoundProgress / SoundEnded / SoundStopped. */

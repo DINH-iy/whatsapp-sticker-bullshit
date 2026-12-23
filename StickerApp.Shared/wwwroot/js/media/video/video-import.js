@@ -131,6 +131,12 @@ export function create(video,input,root,dotnet,options={}) {
             return {id,start,end,fps};
         },
         cancelEstimate(){estimateAbort?.abort();},
+        /** The video's own sound under the clip, as a WAV Blob; empty when the video is silent. */
+        async audio(start,end,loud=true){
+            if(!fileSource)throw new Error('Choose a video first.');
+            const {soundOfMedia}=await import('../sound/sound-editor.js');
+            return soundOfMedia(fileSource,start,end,loud);
+        },
         async loadPicked(){const file=pickedVideo;pickedVideo=null;if(file)await loadFile(file);},
         validate(start,end,fps){try{const frames=planFrames(start,end,fps,timing,outputWidth,outputHeight);return {valid:true,frames:frames.length,message:'Clip is within the duration and frame limits.'};}catch(error){return {valid:false,frames:0,message:error.message};}},
         async loadStream(stream,name='Pinterest video.mp4') {

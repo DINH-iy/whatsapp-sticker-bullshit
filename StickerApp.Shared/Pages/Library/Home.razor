@@ -628,11 +628,12 @@ else if (CurrentPack is { } sendPack && PackImages.Count > 0)
 @if (sharedVideo is { } shared && sharedVideoStream is not null)
 {
     <VideoImportDialog InitialVideo="sharedVideoStream" InitialName="@Path.GetFileNameWithoutExtension(shared.Name)" ImportSource="Shared video" PackId="@activePack"
-                       OnClose="CloseSharedVideo" OnImported="SharedVideoImported" />
+                       KeepSound="@(SoundRequested != 0)" OnClose="CloseSharedVideo" OnImported="SharedVideoImported" OnImportedWithSound="SharedVideoImportedWithSound" OnSoundMissing="VideoSoundMissing" />
 }
 @if (showVideoImport)
 {
-    <VideoImportDialog LoadPicked="true" PackId="@activePack" OnClose="() => showVideoImport = false" OnImported="VideoImported" />
+    <VideoImportDialog LoadPicked="true" PackId="@activePack" KeepSound="@KeepVideoSound" OnClose="() => showVideoImport = false" OnImported="VideoImported"
+                       OnImportedWithSound="VideoImportedWithSound" OnSoundMissing="VideoSoundMissing" />
 }
 
 @code {

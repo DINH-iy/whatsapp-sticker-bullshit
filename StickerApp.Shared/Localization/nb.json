@@ -2233,5 +2233,14 @@
   "Could not open the shared video.": "Kunne ikke åpne den delte videoen.",
   "The shared video could not be opened. Share it again from the other app.": "Den delte videoen kunne ikke åpnes. Del den på nytt fra den andre appen.",
   "Take it from a video": "Ta den fra en video",
-  "Pick a clip and keep only the sound": "Velg et klipp og behold bare lyden"
+  "Pick a clip and keep only the sound": "Velg et klipp og behold bare lyden",
+  "Keep the video’s sound": "Behold lyden fra videoen",
+  "You can swap it in the next step": "Du kan bytte den i neste steg",
+  "This sticker will be silent": "Dette klistremerket blir stille",
+  "Next: sound": "Neste: lyd",
+  "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.": "Størrelsesanslag bruker noen få eksempelbilder og kan avvike fra den ferdige filen. Videobilder kodes direkte til et animert WebP-klistremerke. Ved oppretting sjekkes grensen på 500 KB nøyaktig før lagring. Konverteringen skjer på enheten; lyden fra videoen lagres ved siden av klistremerket når du velger å beholde den.",
+  "This video has no sound we could use, so the sticker is silent.": "Denne videoen har ingen lyd vi kunne bruke, så klistremerket er stille.",
+  "Original sound": "Originallyd",
+  "The sound that came with your video": "Lyden som fulgte med videoen din",
+  "Use the original sound": "Bruk originallyden"
 }

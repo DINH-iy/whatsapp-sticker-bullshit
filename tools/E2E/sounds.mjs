@@ -45,20 +45,20 @@ export async function soundPack(page, app) {
 
 
 /** A real WebM video with a moving picture and a tone, made by the browser itself (no fixture files or ffmpeg). */
-export async function videoWithSound(page, ms = 1500) {
-    const bytes = await page.evaluate(async ms => {
+export async function videoWithSound(page, ms = 1500, withSound = true) {
+    const bytes = await page.evaluate(async ([ms, withSound]) => {
         const canvas = Object.assign(document.createElement('canvas'), { width: 160, height: 120 }), context = canvas.getContext('2d');
         const audio = new AudioContext(), tone = audio.createOscillator(), output = audio.createMediaStreamDestination();
         tone.frequency.value = 520; tone.connect(output); tone.start();
-        const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...output.stream.getAudioTracks()]);
-        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' }), chunks = [];
+        const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...(withSound ? output.stream.getAudioTracks() : [])]);
+        const recorder = new MediaRecorder(stream, { mimeType: withSound ? 'video/webm;codecs=vp8,opus' : 'video/webm;codecs=vp8' }), chunks = [];
         recorder.ondataavailable = event => event.data.size && chunks.push(event.data);
         const done = new Promise(resolve => recorder.onstop = resolve);
         let frame = 0; const draw = setInterval(() => { context.fillStyle = `hsl(${frame++ * 12} 70% 60%)`; context.fillRect(0, 0, 160, 120); }, 33);
         recorder.start(); await new Promise(resolve => setTimeout(resolve, ms)); recorder.stop(); await done;
         clearInterval(draw); tone.stop(); await audio.close();
         return [...new Uint8Array(await new Blob(chunks).arrayBuffer())];
-    }, ms);
+    }, [ms, withSound]);
     return Buffer.from(bytes);
 }
 

@@ -74,6 +74,7 @@ public sealed partial class LibraryStore
                 KeepOriginalStillImages = false; KeepOriginalAnimations = true;
                 StorageLimitBytes = null; DecimalStorageUnits = true; DonutStorageChart = false;
                 AskForOriginalOnImport = BlurNsfwPreviews = true;
+                ResetSoundSettings();
                 Directory.CreateDirectory(Path.Combine(Root, "media"));
             });
         }

@@ -2233,5 +2233,14 @@
   "Could not open the shared video.": "Could not open the shared video.",
   "The shared video could not be opened. Share it again from the other app.": "The shared video could not be opened. Share it again from the other app.",
   "Take it from a video": "Take it from a video",
-  "Pick a clip and keep only the sound": "Pick a clip and keep only the sound"
+  "Pick a clip and keep only the sound": "Pick a clip and keep only the sound",
+  "Keep the video’s sound": "Keep the video’s sound",
+  "You can swap it in the next step": "You can swap it in the next step",
+  "This sticker will be silent": "This sticker will be silent",
+  "Next: sound": "Next: sound",
+  "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.": "Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it.",
+  "This video has no sound we could use, so the sticker is silent.": "This video has no sound we could use, so the sticker is silent.",
+  "Original sound": "Original sound",
+  "The sound that came with your video": "The sound that came with your video",
+  "Use the original sound": "Use the original sound"
 }

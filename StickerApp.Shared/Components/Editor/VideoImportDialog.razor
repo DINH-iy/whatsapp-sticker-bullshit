@@ -49,11 +49,16 @@
             </AnimationTimeline>
             <div class="video-import-options">
                 @if (!ClipReview) { <label>@L["Sticker name"]<input @bind="name" maxlength="128" disabled="@converting" /></label> }
+                @if (!ClipReview)
+                {
+                    <label class="video-keep-sound"><span><strong>@L["Keep the video’s sound"]</strong><small>@L[keepSound ? "You can swap it in the next step" : "This sticker will be silent"]</small></span>
+                        <input type="checkbox" role="switch" @bind="keepSound" disabled="@converting" /></label>
+                }
                 <label>@L["Frames per second"]<select @bind="fps" @bind:after="Validate" disabled="@converting"><option value="0" disabled="@(nativeFps <= 0)">@L["Follow source"] @(nativeFps > 0 ? $"({nativeFps:0.##} fps)" : L["· unavailable"])</option><option value="30">@L["30 · smoother"]</option><option value="8">@L["8 · smaller file"]</option><option value="12">12</option><option value="20">20</option></select></label>
             </div>
             <small class="video-limits-summary">@L["Video limits: 20 MB input · 5 seconds · 100 frames · 500 KB sticker"]</small>
             <HelpDisclosure Summary="@L["Video import help"]">
-                <p class="helper">@L["Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local and has no sound."]</p>
+                <p class="helper">@L["Size estimates use a few sampled frames and can differ from the finished file. Video frames are encoded directly into an animated WebP sticker. Creation checks the exact 500 KB limit before saving. Conversion is local; the video’s sound is kept beside the sticker when you choose to keep it."]</p>
                 <p class="helper">@L["Follow source preserves frame timing for supported MP4/MOV files up to 125 fps. Sticker frames must last at least 8 milliseconds. Shorten high-frame-rate clips to stay within 100 frames."]</p>
                 @if (ClipReview) { <p class="helper">@L.Format("Cancel stops the whole {0} import; nothing has been saved yet.", ImportSource)</p> }
             </HelpDisclosure>
@@ -64,7 +69,7 @@
             <input @ref="fileInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" aria-label="@L["Switch video"]" disabled="@converting" />
         </label>
         <button class="button" type="button" @onclick="Close" disabled="@saving">@L["Cancel"]</button>
-        <button class="button primary" type="button" @onclick="Convert" disabled="@(!ready || !validClip || estimating || sizeEstimate is null || sizeEstimate.TooLarge || converting || string.IsNullOrWhiteSpace(name))"><Icon Name="check" />@L[ClipReview ? "Use clip" : "Create sticker"]</button>
+        <button class="button primary" type="button" @onclick="Convert" disabled="@(!ready || !validClip || estimating || sizeEstimate is null || sizeEstimate.TooLarge || converting || string.IsNullOrWhiteSpace(name))"><Icon Name="check" />@L[ClipReview ? "Use clip" : keepSound ? "Next: sound" : "Create sticker"]</button>
     </div>
 </dialog>
 @if (converting && !OnReviewed.HasDelegate)
@@ -79,6 +84,18 @@
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<Guid> OnImported { get; set; }
     [Parameter] public Stream? InitialVideo { get; set; }
+    /// <summary>Whether "Keep the video’s sound" starts on. The person can change it.</summary>
+    [Parameter] public bool KeepSound { get; set; } = true;
+    /// <summary>The sticker was made with the video's own sound; the page opens the sound editor next.</summary>
+    [Parameter] public EventCallback<Guid> OnImportedWithSound { get; set; }
+    /// <summary>Sound was asked for but the video had none (or it could not be read); the sticker was saved silent.</summary>
+    [Parameter] public EventCallback OnSoundMissing { get; set; }
+    private bool keepSound, keepSoundSet, soundMissing;
+    protected override void OnParametersSet()
+    {
+        if (keepSoundSet) return;
+        keepSound = KeepSound; keepSoundSet = true;
+    }
     [Parameter] public string? InitialName { get; set; }
     [Parameter] public EventCallback<byte[]> OnConverted { get; set; }
     [Parameter] public EventCallback<ClipSelection> OnReviewed { get; set; }
@@ -213,7 +230,13 @@
             else
             {
                 var stickerId = await Store.ImportAsync(name.Trim() + ".webp", bytes, PackId, cancellationToken: token);
-                await OnImported.InvokeAsync(stickerId);
+                soundMissing = false;
+                if (keepSound && await KeepVideoSoundAsync(stickerId, token) && OnImportedWithSound.HasDelegate) await OnImportedWithSound.InvokeAsync(stickerId);
+                else
+                {
+                    if (soundMissing) await OnSoundMissing.InvokeAsync();
+                    await OnImported.InvokeAsync(stickerId);
+                }
             }
         }
         catch (Exception ex) when (ex is JSException or IOException or InvalidOperationException or NotSupportedException or OperationCanceledException)
@@ -222,6 +245,30 @@
         }
         finally { converting = saving = false; }
     });
+    /// <summary>Saves the sound under the clip beside the new sticker. A silent video, or one whose sound cannot be read, leaves it silent.</summary>
+    private async Task<bool> KeepVideoSoundAsync(Guid stickerId, CancellationToken token)
+    {
+        try
+        {
+            await using var result = await controller!.InvokeAsync<IJSStreamReference>("audio", token, start, end, Store.MatchSoundLoudness);
+            await using var stream = await result.OpenReadStreamAsync(SoundRules.MaxSoundFileBytes + 1024, token);
+            using var memory = new MemoryStream(); await stream.CopyToAsync(memory, token);
+            if (memory.Length <= 44) { soundMissing = true; return false; }
+            var wav = memory.ToArray();
+            var durationMs = SoundRules.ValidateSound(wav);
+            var edit = new SoundEdit { Source = "original", StartMs = 0, EndMs = durationMs, MatchLoudness = Store.MatchSoundLoudness };
+            await Store.SetStickerSoundAsync(stickerId, wav, name.Trim(), edit, wav);
+            return true;
+        }
+        catch (Exception exception) when (exception is JSException or InvalidDataException or IOException or InvalidOperationException)
+        {
+            // The sticker itself is saved; only its sound is missing.
+            Log.Write("Warning", "Video import", "The video's sound could not be kept.", exception);
+            soundMissing = true;
+            return false;
+        }
+    }
+
     private Task Close() => RunInteropAsync(async () =>
     { if (saving) return; ++validationVersion; estimateDelay?.Cancel(); if (controller is not null) await controller.InvokeVoidAsync("cancel"); await OnClose.InvokeAsync(); });
     private Task HandleKey(KeyboardEventArgs args) => args.Key == "Escape" ? Close() : Task.CompletedTask;
