@@ -6,28 +6,12 @@
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
 
 <dialog @ref="dialog" class="folder-dialog layer-editor-dialog live-layer-editor live-editor live-tools-@(layout.ToolsPosition) live-controls-@(layout.ControlsPosition) live-size-@(layout.ButtonSize) @(Selected?.Text is not null ? "text-layer-selected" : "")" data-editor-labels="@L.EditorLabels()" aria-labelledby="layers-title" @onkeydown="HandleKey" aria-busy="@(working || layerEditSource is not null ? "true" : "false")">
-    <div class="folder-dialog-heading">
+    <div class="folder-dialog-heading layer-editor-heading">
+        <button class="text-button editor-cancel" type="button" @onclick="Cancel" disabled="@working" hidden="@(quickPanel != "" || layerEditSource is not null)" title="@L[ReturnToEditor ? "Discard layers and return to the previous editor" : "Close layer editor"]">@L[ReturnToEditor ? "Back" : "Cancel"]</button>
         <h2 id="layers-title">@L["Layer editor"]</h2>
-        <EditorHelp Animated="@(TimelineLayer is not null)" Layers="true" />
-        <AppDisclosure Class="layer-add-menu" @bind-Open="showAddMenu" SummaryClass="button" Label="@L["Add layer"]" Popup="true"><Header><Icon Name="plus" /></Header><ChildContent>
-    <div class="layer-add-options">
-        <button class="button" type="button" @onclick="AddText" disabled="@(working || state.Layers.Count >= 10)"><Icon Name="text" />@L["Add text"]</button>
-        <MemeTemplatePicker AvailableLayers="@(10 - state.Layers.Count)" OnChoose="@(EventCallback.Factory.Create<string>(this, AddMemeAt))" Disabled="@working" />
-        <button class="button" type="button" @onclick="OpenShapes" disabled="@(working || layerEditSource is not null || state.Layers.Count>=10)"><Icon Name="shapes" />@L["Add shape"]</button>
-        <label class="button file-button"><Icon Name="plus" /> @L["Add images"]
-            <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Add layer images from device"]" />
-        </label>
-        <label class="button file-button"><Icon Name="image" /> @L["Load meme template"]
-            <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Load meme template"]" />
-        </label>
-        <select aria-label="@L["Choose a library image for a layer"]" @bind="libraryImageId" disabled="@(working || layerEditSource is not null)">
-            <option value="">@L["Choose from library…"]</option>
-            @foreach (var image in Images) { <option value="@image.Id" disabled="@IsPreparing(image)">@image.Name@(IsPreparing(image) ? " · " + L["Preparing…"] : image.Animated ? " (animated)" : "")</option> }
-        </select>
-        <button class="button" type="button" @onclick="AddLibraryImage" disabled="@(working || layerEditSource is not null || libraryImageId == "" || state.Layers.Count >= 10)"><Icon Name="layers" />@L["Add layer"]</button>
-    </div>
-        </ChildContent></AppDisclosure>
-        <button class="button icon-button" type="button" aria-label="@L["Close layer editor"]" @onclick="Cancel" disabled="@working" hidden="@(quickPanel != "")"><Icon Name="close" /></button>
+        <div class="editor-header-actions" hidden="@(quickPanel != "" || layerEditSource is not null)">
+            <button class="button primary editor-save" type="button" @onclick="Save" disabled="@(working || layerEditSource is not null || state.Layers.Count == 0 || string.IsNullOrWhiteSpace(name))" title="@L[StickerId is null ? "Save sticker" : "Replace current sticker"]">@L["Save"]</button>
+        </div>
     </div>
     @if(showShapes)
     {
@@ -68,6 +52,25 @@
                     <button class="button icon-button" type="button" @onclick='() => Action("undo")' disabled="@(working || quickPanel != "" || !state.CanUndo)" aria-label="@L["Undo"]" title="@L["Undo"]"><Icon Name="undo" /></button>
                     <button class="button icon-button" type="button" @onclick='() => Action("redo")' disabled="@(working || quickPanel != "" || !state.CanRedo)" aria-label="@L["Redo"]" title="@L["Redo"]"><Icon Name="redo" /></button>
                     <EditorViewControls />
+                    <EditorHelp Animated="@(TimelineLayer is not null)" Layers="true" />
+        <AppDisclosure Class="layer-add-menu" @bind-Open="showAddMenu" SummaryClass="button" Label="@L["Add layer"]" Popup="true"><Header><Icon Name="plus" /></Header><ChildContent>
+                <div class="layer-add-options">
+                    <button class="button" type="button" @onclick="AddText" disabled="@(working || state.Layers.Count >= 10)"><Icon Name="text" />@L["Add text"]</button>
+                    <MemeTemplatePicker AvailableLayers="@(10 - state.Layers.Count)" OnChoose="@(EventCallback.Factory.Create<string>(this, AddMemeAt))" Disabled="@working" />
+                    <button class="button" type="button" @onclick="OpenShapes" disabled="@(working || layerEditSource is not null || state.Layers.Count>=10)"><Icon Name="shapes" />@L["Add shape"]</button>
+                    <label class="button file-button"><Icon Name="plus" /> @L["Add images"]
+                        <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Add layer images from device"]" />
+                    </label>
+                    <label class="button file-button"><Icon Name="image" /> @L["Load meme template"]
+                        <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Load meme template"]" />
+                    </label>
+                    <select aria-label="@L["Choose a library image for a layer"]" @bind="libraryImageId" disabled="@(working || layerEditSource is not null)">
+                        <option value="">@L["Choose from library…"]</option>
+                        @foreach (var image in Images) { <option value="@image.Id" disabled="@IsPreparing(image)">@image.Name@(IsPreparing(image) ? " · " + L["Preparing…"] : image.Animated ? " (animated)" : "")</option> }
+                    </select>
+                    <button class="button" type="button" @onclick="AddLibraryImage" disabled="@(working || layerEditSource is not null || libraryImageId == "" || state.Layers.Count >= 10)"><Icon Name="layers" />@L["Add layer"]</button>
+                </div>
+                    </ChildContent></AppDisclosure>
                     <EditorPopup Disabled="@(working || quickPanel != "")">
         <label class="toggle-row editor-spoiler-toggle"><input type="checkbox" @bind="nsfw" disabled="@working" />@L["NSFW spoiler"]</label>
         <label for="composition-name">@L["Sticker name"]</label>
@@ -185,13 +188,14 @@
 
         </div>
     </div>
-    <div class="dialog-actions layer-footer" hidden="@(quickPanel != "" || layerEditSource is not null)">
-        <div class="layer-save-actions">
-            @if (StickerId is not null) { <button class="button" type="button" @onclick="SaveCopy" disabled="@(working || layerEditSource is not null || state.Layers.Count == 0 || string.IsNullOrWhiteSpace(name))">@L["Save a copy"]</button> }
-            <button class="button" type="button" @onclick="Cancel" disabled="@working" title="@L[ReturnToEditor ? "Discard layers and return to the previous editor" : "Cancel"]">@L[ReturnToEditor ? "Back to editor" : "Cancel"]</button>
-            <button class="button primary" type="button" @onclick="Save" disabled="@(working || layerEditSource is not null || state.Layers.Count == 0 || string.IsNullOrWhiteSpace(name))">@L[StickerId is null ? "Save sticker" : "Replace current sticker"]</button>
+    @if (StickerId is not null)
+    {
+        <div class="dialog-actions layer-footer" hidden="@(quickPanel != "" || layerEditSource is not null)">
+            <div class="layer-save-actions">
+                <button class="button" type="button" @onclick="SaveCopy" disabled="@(working || layerEditSource is not null || state.Layers.Count == 0 || string.IsNullOrWhiteSpace(name))">@L["Save a copy"]</button>
+            </div>
         </div>
-    </div>
+    }
     @if (confirmQuickToolCancel)
     {
         <ConfirmToolCancel OnKeep="() => confirmQuickToolCancel = false" OnDiscard="CancelQuickTool" />

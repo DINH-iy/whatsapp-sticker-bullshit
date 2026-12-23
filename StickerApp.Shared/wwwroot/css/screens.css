@@ -710,3 +710,38 @@ button.pack-fix-item { cursor: pointer; }
     .tool-cancel-dialog .dialog-actions .button { width: 100%; min-height: 48px; }
 }
 .tool-cancel-dialog .dialog-actions .button:not(.danger) { border: 0; background: var(--primary-background); color: var(--primary-text); }
+
+/* Layer editor: same shell as the image editor. */
+.layer-editor-dialog[open] { background: var(--background); border: 0; }
+.layer-editor-dialog .layer-editor-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 48px; margin: 0 0 4px; }
+.layer-editor-dialog .layer-editor-heading h2 { grid-column: 2; margin: 0; font-family: var(--font-heading); font-size: calc(17px * var(--app-font-scale, 1)); font-weight: 800; text-align: center; white-space: nowrap; }
+.layer-editor-dialog .layer-editor-heading .editor-cancel { grid-column: 1; justify-self: start; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--text); font-weight: 600; text-decoration: none; }
+.layer-editor-dialog .layer-editor-heading .editor-header-actions { grid-column: 3; justify-self: end; }
+.layer-editor-dialog .layer-editor-heading button.editor-save { min-height: 44px; height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-control); background: var(--mint); color: var(--ink); font-weight: 700; }
+.layer-editor-dialog .live-history-row { justify-content: center; gap: 2px; border: 0; }
+.layer-editor-dialog .live-history-row > .button, .layer-editor-dialog .live-history-row .editor-popup-trigger, .layer-editor-dialog .live-history-row .editor-zoom-menu > summary, .layer-editor-dialog .live-history-row .layer-add-menu > summary { background: transparent; border-color: transparent; box-shadow: none; color: var(--text); }
+.layer-editor-dialog .layer-canvas-wrap { border: 0; border-radius: var(--radius-card); }
+.layer-editor-dialog .live-editor-toolbar { margin: 8px 0 0; padding: 12px; border: 0 !important; border-radius: 24px; background: var(--surface); }
+.layer-editor-dialog .live-editor-toolbar .live-tool-choices > .button, .layer-editor-dialog .live-editor-toolbar .live-category-tabs .button { min-height: 60px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text); font-size: calc(13px * var(--app-font-scale, 1)); font-weight: 600; }
+.layer-editor-dialog .live-editor-toolbar .live-tool-choices > .button.danger { color: var(--danger); }
+.layer-editor-dialog .live-editor-toolbar .live-tool-choices > .button[aria-expanded="true"] { background: #e6dcff; color: var(--ink); }
+.layer-editor-dialog .live-editor-toolbar .live-category-tabs { padding-top: 6px; border-top: 1px solid var(--line); }
+.layer-editor-dialog .live-editor-toolbar .live-category-tabs .live-category-active { background: var(--mint-soft); color: var(--accent); }
+.layer-editor-dialog .live-layer-stack { border: 0; border-radius: var(--radius-card); background: var(--surface); }
+.layer-editor-dialog .layer-stack-item { border: 0; border-radius: var(--radius-control); background: transparent; }
+.layer-editor-dialog .layer-stack-item.selected-tool { background: #e6dcff; color: var(--ink); }
+.layer-editor-dialog .layer-footer { border-top: 0; }
+:root[data-theme="dark"] .layer-editor-dialog .layer-stack-item.selected-tool, :root[data-theme="dark"] .layer-editor-dialog .live-editor-toolbar .live-tool-choices > .button[aria-expanded="true"] { background: #3b3357; color: var(--text); }
+@media (max-width: 699px) {
+    .layer-editor-dialog[open] { top: var(--dialog-viewport-top, 0px); left: 0; transform: none; width: 100vw; max-width: none; height: var(--dialog-viewport-height, 100dvh); max-height: var(--dialog-viewport-height, 100dvh); padding: env(safe-area-inset-top, 0px) 12px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 0; animation: none; }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+    .layer-editor-dialog[open] { animation: feedback-fade 160ms ease-out; }
+}
+.layer-editor-dialog .layer-editor-heading .editor-cancel, .layer-editor-dialog .layer-editor-heading button.editor-save { font-family: var(--font-body); font-size: calc(15px * var(--app-font-scale, 1)); line-height: 1.2; }
+.layer-editor-dialog :is(.layer-workspace, .layer-stage, .layer-preview-dock, .layer-preview-stage, .layer-panel, .editor-viewport), .layer-editor-dialog > .layer-footer, .layer-editor-dialog .layer-footer .layer-save-actions { background: transparent; box-shadow: none; }
+.layer-editor-dialog.live-editor .live-history-row > .button, .layer-editor-dialog.live-editor .live-history-row .editor-popup-trigger, .layer-editor-dialog.live-editor .live-history-row .editor-zoom-menu > summary, .layer-editor-dialog.live-editor .live-history-row .layer-add-menu > summary, .layer-editor-dialog.live-editor .live-history-row .editor-help-trigger { background: transparent; border-color: transparent; box-shadow: none; }
+.layer-editor-dialog.live-editor .live-history-row > .button:disabled { opacity: .45; }
+.layer-editor-dialog > .layer-footer .button { border: 0; background: var(--surface); min-height: 44px; }
+:is(.image-edit-dialog, .layer-editor-dialog) .live-editor-toolbar .live-category-tabs .button.live-category-active { background: color-mix(in srgb, var(--mint) 24%, var(--surface)); color: var(--accent); }
+.layer-editor-dialog .layer-editor-heading button.editor-save { padding: 0 18px !important; width: auto; }

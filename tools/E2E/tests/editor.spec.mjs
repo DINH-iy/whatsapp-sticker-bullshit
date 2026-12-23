@@ -91,7 +91,7 @@ for (const placement of ['top', 'bottom', 'both']) {
         layers = page.getByRole('dialog', { name: 'Layer editor', exact: true });
         await expect(layers.getByRole('textbox', { name: 'Text content', exact: true })).toHaveValue('My editable caption');
         await layers.getByRole('textbox', { name: 'Text content', exact: true }).fill('Replaced caption');
-        await layers.getByRole('button', { name: 'Replace current sticker', exact: true }).click();
+        await layers.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(layers).not.toBeVisible();
         copy = (await app.library()).Stickers.find(image => image.Id === copy.Id);
         document = await app.document(copy);
@@ -109,7 +109,7 @@ test('load an image meme template as editable layers and reopen it', async ({ pa
     await layers.locator('summary[aria-label="Add layer"]').click();
     await layers.getByLabel('Load meme template', { exact: true }).setInputFiles({ name: 'Custom-template.png', mimeType: 'image/png', buffer: png() });
     await expect(layers.getByText('Layers (1) · top is front', { exact: true })).toBeVisible();
-    await layers.getByRole('button', { name: 'Save sticker', exact: true }).click();
+    await layers.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(layers).not.toBeVisible();
     const saved = (await app.library()).Stickers[0], document = await app.document(saved);
     expect(document.Layers).toHaveLength(1); expect(document.Layers[0].Name).toBe('Custom-template');
