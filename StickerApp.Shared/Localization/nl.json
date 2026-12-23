@@ -2617,5 +2617,15 @@
   "Open my packs": "Mijn pakketten openen",
   "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.": "De getoonde eenheid volgt Bibliotheekstatistieken en opslag → Weergave-eenheden. Wisselen tussen MB en MiB rekent het getal om en houdt dezelfde limiet in bytes.",
   "There is no way back": "Er is geen weg terug",
-  "of {0} limit": "van {0} limiet"
+  "of {0} limit": "van {0} limiet",
+  "A sticker pack is waiting.": "Er staat een stickerpakket klaar.",
+  "Add pack": "Pakket toevoegen",
+  "Editing something? Save that first.": "Ben je iets aan het bewerken? Sla dat eerst op.",
+  "Friends see this one.": "Deze zien je vrienden.",
+  "Importing pack…": "Pakket importeren…",
+  "Reading the pack…": "Pakket lezen…",
+  "Review": "Bekijken",
+  "Someone sent a pack": "Iemand heeft een pakket gestuurd",
+  "Use this colour": "Deze kleur gebruiken",
+  "{0} with sound": "{0} met geluid"
 }

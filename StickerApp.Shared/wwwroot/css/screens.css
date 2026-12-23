@@ -1216,3 +1216,24 @@ label.friends-field { display: flex; flex-direction: column; gap: 6px; margin: 0
 .factory-reset-progress progress::-moz-progress-bar { background: #ff9c6e; border-radius: 999px; }
 .settings-card .segmented-field .segmented-choice > label { display: grid; place-items: center; gap: 0; min-height: 44px; margin: 0; font-size: calc(14px * var(--app-font-scale, 1)); line-height: 1.2; }
 .library-statistics-card .storage-section-body .status-info { font-size: calc(13px * var(--app-font-scale, 1)); line-height: 1.5; }
+/* PackReceived */
+.pack-received-card { display: grid; gap: 12px; padding: 14px; border-radius: var(--radius-card); background: var(--pack-2); color: var(--on-pack); }
+.pack-received-art { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pack-received-art img { width: 100%; aspect-ratio: 1; object-fit: contain; padding: 8%; box-sizing: border-box; border-radius: 14px; background: #ffffff; }
+.pack-received-card h3 { margin: 0; font-family: var(--font-heading); font-size: calc(22px * var(--app-font-scale, 1)); overflow-wrap: anywhere; }
+.pack-received-card span { font-weight: 600; }
+.pack-received-sheet .bottom-sheet-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pack-received-sheet .bottom-sheet-actions .button.primary { border: 0; background: var(--ink); color: #ffffff; font-weight: 700; }
+:root[data-theme="dark"] .pack-received-sheet .bottom-sheet-actions .button.primary { background: var(--mint); color: #151719; }
+.pack-received-sheet .bottom-sheet-body > p { margin: 12px 0 0; }
+/* FolderPicker */
+.folder-picker-dialog .folder-list { max-height: 300px; border: 0; border-radius: var(--radius-card); background: var(--surface); }
+.folder-picker-dialog .folder-entry { min-height: 52px; border-bottom: 0; border-radius: 0; background: transparent; }
+.folder-picker-dialog .folder-entry + .folder-entry { border-top: 1px solid var(--line); }
+.folder-picker-dialog .folder-entry > .app-icon:first-child { color: var(--accent); }
+.folder-picker-dialog .folder-entry:disabled { opacity: .5; cursor: default; }
+.folder-picker-dialog .folder-empty { margin: 0; padding: 12px 14px; }
+.folder-picker-dialog .dialog-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.folder-picker-dialog .dialog-actions .button { width: 100%; min-height: 52px; justify-content: center; }
+.folder-picker-dialog .dialog-actions .button.primary { order: -1; }
+.color-picker-actions .button.primary { width: 100%; min-height: 52px; justify-content: center; }

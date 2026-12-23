@@ -2617,5 +2617,15 @@
   "Open my packs": "Åpne pakkene mine",
   "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.": "Enheten som vises, følger Bibliotekstatistikk og lagring → Visningsenheter. Bytter du mellom MB og MiB, regnes tallet om og grensen i byte blir den samme.",
   "There is no way back": "Det finnes ingen vei tilbake",
-  "of {0} limit": "av grensen på {0}"
+  "of {0} limit": "av grensen på {0}",
+  "A sticker pack is waiting.": "En klistremerkepakke venter.",
+  "Add pack": "Legg til pakke",
+  "Editing something? Save that first.": "Redigerer du noe? Lagre det først.",
+  "Friends see this one.": "Dette ser vennene dine.",
+  "Importing pack…": "Importerer pakken…",
+  "Reading the pack…": "Leser pakken…",
+  "Review": "Se gjennom",
+  "Someone sent a pack": "Noen har sendt en pakke",
+  "Use this colour": "Bruk denne fargen",
+  "{0} with sound": "{0} med lyd"
 }

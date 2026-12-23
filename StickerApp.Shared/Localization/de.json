@@ -2617,5 +2617,15 @@
   "Open my packs": "Meine Pakete öffnen",
   "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.": "Die angezeigte Einheit folgt Bibliotheksstatistiken und Speicher → Anzeigeeinheiten. Beim Wechsel zwischen MB und MiB wird die Zahl umgerechnet; das Limit in Bytes bleibt gleich.",
   "There is no way back": "Es gibt keinen Weg zurück",
-  "of {0} limit": "von {0} Limit"
+  "of {0} limit": "von {0} Limit",
+  "A sticker pack is waiting.": "Ein Stickerpaket wartet.",
+  "Add pack": "Paket hinzufügen",
+  "Editing something? Save that first.": "Bearbeitest du gerade etwas? Speichere das zuerst.",
+  "Friends see this one.": "Diesen sehen deine Freunde.",
+  "Importing pack…": "Paket wird importiert…",
+  "Reading the pack…": "Paket wird gelesen…",
+  "Review": "Ansehen",
+  "Someone sent a pack": "Jemand hat ein Paket geschickt",
+  "Use this colour": "Diese Farbe verwenden",
+  "{0} with sound": "{0} mit Ton"
 }

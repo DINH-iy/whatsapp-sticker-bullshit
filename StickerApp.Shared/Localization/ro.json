@@ -2617,5 +2617,15 @@
   "Open my packs": "Deschide pachetele mele",
   "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.": "Unitatea afișată urmează Statistici și stocare bibliotecă → Unități afișate. Comutarea MB/MiB convertește numărul și păstrează aceeași limită în octeți.",
   "There is no way back": "Nu există cale de întoarcere",
-  "of {0} limit": "din limita de {0}"
+  "of {0} limit": "din limita de {0}",
+  "A sticker pack is waiting.": "Un pachet de autocolante așteaptă.",
+  "Add pack": "Adaugă pachetul",
+  "Editing something? Save that first.": "Editezi ceva? Salvează mai întâi.",
+  "Friends see this one.": "Pe acesta îl văd prietenii.",
+  "Importing pack…": "Se importă pachetul…",
+  "Reading the pack…": "Se citește pachetul…",
+  "Review": "Vezi",
+  "Someone sent a pack": "Cineva a trimis un pachet",
+  "Use this colour": "Folosește această culoare",
+  "{0} with sound": "{0} cu sunet"
 }

@@ -60,7 +60,7 @@ else
             </div></div>
         </div>
         <div class="profile-name-fields">
-            <label>@L["Username"]<input id="profile-username" maxlength="40" @bind="username" disabled="@saving" autocomplete="nickname" placeholder="@L["Your public name"]" /></label>
+            <label>@L["Username"]<input id="profile-username" maxlength="40" @bind="username" disabled="@saving" autocomplete="nickname" placeholder="@L["Your public name"]" aria-describedby="profile-username-hint" /><small id="profile-username-hint" class="helper">@L["Friends see this one."]</small></label>
             <label>@L["First name"]<input id="profile-firstname" maxlength="80" @bind="firstName" disabled="@saving" autocomplete="given-name" /></label>
         </div>
         @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }

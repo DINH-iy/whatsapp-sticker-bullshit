@@ -2,21 +2,67 @@
 @inject IJSRuntime JS
 @inject LibraryStore Store
 @inject NavigationManager Navigation
-@if (pending is not null || error is not null)
+@* A pack file opened from another app (PackReceived). It waits in PackFileInbox until it is added or discarded. *@
+@if (error is not null && pending is null)
 {
-    <div class="status-info" role="status">
-        @if (error is not null) { <p class="error">@L.Error(error)</p><button class="button" @onclick="() => { error = null; PackFileInbox.ClearError(); }">@L["Dismiss"]</button> }
-        @if (pending is not null) {
-            <p>@L["A sticker pack is ready to import. Save any current edit before importing."]</p>
-            <div class="settings-actions"><button class="button" @onclick="Import" disabled="@working">@L[working ? "Importing pack…" : "Import pack"]</button><button class="button" @onclick="Discard" disabled="@working">@L["Discard"]</button></div>
-        }
-    </div>
+    <div class="status-info" role="status"><p class="error">@L.Error(error)</p><button class="button" @onclick="() => { error = null; PackFileInbox.ClearError(); }">@L["Dismiss"]</button></div>
 }
+@if (pending is not null && later == pending)
+{
+    <div class="status-info pack-received-later" role="status"><p>@L["A sticker pack is waiting."]</p><button class="button" type="button" @onclick="() => later = null">@L["Review"]</button></div>
+}
+<BottomSheet Open="@(pending is not null && later != pending)" Title="@L["Someone sent a pack"]" CloseLabel="Later" Class="pack-received-sheet" OnClose="() => later = pending"><ChildContent>
+    @if (pending is not null)
+    {
+        <section class="pack-received-card" aria-label="@(preview?.Name ?? L["Pack file"])">
+            @if (preview is { Thumbnails.Count: > 0 })
+            {
+                <ul class="pack-received-art" aria-hidden="true">@foreach (var thumbnail in preview.Thumbnails) { <li><img src="@thumbnail" alt="" /></li> }</ul>
+            }
+            <div>
+                <h3>@(preview?.Name ?? Path.GetFileNameWithoutExtension(pending))</h3>
+                @if (preview is not null)
+                {
+                    <span>@L.Format(preview.Count == 1 ? "{0} sticker by {1}" : "{0} stickers by {1}", preview.Count, preview.Publisher)@if (preview.Sounds > 0) {<text>, @L.Format("{0} with sound", preview.Sounds)</text>}</span>
+                }
+                else if (reading) { <span>@L["Reading the pack…"]</span> }
+            </div>
+        </section>
+        <p class="helper">@L["Editing something? Save that first."]</p>
+        @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+    }
+</ChildContent>
+<Actions>
+    <button class="button primary" type="button" @onclick="Import" disabled="@working">@L[working ? "Importing pack…" : "Add pack"]</button>
+    <button class="button" type="button" @onclick="Discard" disabled="@working">@L["Discard"]</button>
+</Actions>
+</BottomSheet>
 @code {
-    private string? pending, error;
-    private bool working;
+    private sealed record Preview(string Name, string Publisher, int Count, int Sounds, IReadOnlyList<string> Thumbnails);
+    private string? pending, error, previewFor, later;
+    private Preview? preview;
+    private bool working, reading;
     protected override void OnInitialized() { PackFileInbox.Changed += Refresh; Refresh(); }
-    private void Refresh() => _ = InvokeAsync(() => { pending = PackFileInbox.Peek(); error = PackFileInbox.Error; StateHasChanged(); });
+    private void Refresh() => _ = InvokeAsync(async () =>
+    {
+        pending = PackFileInbox.Peek(); error = PackFileInbox.Error; StateHasChanged();
+        if (pending is not null && pending != previewFor) await ReadPreview(pending);
+    });
+    // Shows what the pack holds before adding it; a pack that can't be read still offers Add pack, which reports the real error.
+    private async Task ReadPreview(string path)
+    {
+        previewFor = path; preview = null; reading = true; StateHasChanged();
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            var pack = await StickerApp.Core.PackArchive.ReadAsync(stream, Store.GifImportLimitBytes, Store.DecimalStorageUnits);
+            var thumbnails = pack.Images.Where(image => image.Bytes.Length <= 512 * 1024).Take(4)
+                .Select(image => $"data:{image.Info.MimeType};base64,{Convert.ToBase64String(image.Bytes)}").ToList();
+            if (previewFor == path) preview = new(pack.Name, pack.Publisher, pack.Images.Count, pack.Images.Count(image => image.SoundBytes is { Length: > 0 }), thumbnails);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+        finally { reading = false; StateHasChanged(); }
+    }
     private void Discard() { if (pending is { } path) PackFileInbox.Remove(path); error = null; }
     private async Task Import()
     {

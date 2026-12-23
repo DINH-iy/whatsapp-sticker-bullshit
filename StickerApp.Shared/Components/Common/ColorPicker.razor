@@ -9,7 +9,7 @@
     <dialog @ref="dialog" class="folder-dialog color-picker-dialog" aria-label="@L[Label]" @oncancel="Close" @oncancel:preventDefault @onkeydown:stopPropagation>
         <div class="folder-dialog-heading"><h2>@L[Label]</h2><button class="button icon-button" type="button" @onclick="Close" aria-label="@L["Close"]"><Icon Name="close" /></button></div>
         <ThemeColorPicker Value="@Value" ValueChanged="Change" AllowAlpha="@AllowAlpha" />
-        <div class="dialog-actions"><button class="button primary" type="button" @onclick="Close">@L["Done"]</button></div>
+        <div class="dialog-actions color-picker-actions"><button class="button primary" type="button" @onclick="Close">@L["Use this colour"]</button></div>
     </dialog>
 }
 @code {

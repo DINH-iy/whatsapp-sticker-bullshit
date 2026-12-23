@@ -4,15 +4,15 @@
 @inject StickerApp.Shared.Services.IPackFileSaver FileSaver
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
 <PageTitle>@L["Feature requests · Stik-er-in"]</PageTitle>
-<header class="page-header"><h1>@L["Feature requests"]</h1></header>
-<p class="status-info">@L["Keep an idea or bug report as a draft on this device. Drafts are not submitted to an owner. Export a text file to share it yourself; the owner review application is separate and is not connected here."]</p>
+<header class="page-header page-header-back"><PageBack /><h1>@L["Feature requests"]</h1></header>
+<p class="page-lead">@L["Keep an idea or bug report as a draft on this device. Drafts are not submitted to an owner. Export a text file to share it yourself; the owner review application is separate and is not connected here."]</p>
 @if(FormFactor.GetFormFactor()=="Web"){<p class="helper">@L["This browser version processes the form through its host computer. Draft storage stays in this browser."]</p>}
 @if(error is not null){<p class="error" role="alert">@L.Error(error)</p>}
 @if(notice is not null){<p class="settings-success" role="status">@L.Message(notice)</p>}
 <section class="settings-card request-editor"><h2>@L[editing is null?"New idea":"Edit draft"]</h2>
 <form @onsubmit="Save" @onsubmit:preventDefault>
     <label>@L["Title"]<input aria-label="@L["Request title"]" maxlength="120" required @bind="title" @bind:event="oninput" disabled="@(!ready || busy)" /></label>
-    <label>@L["Type"]<select aria-label="@L["Request type"]" @bind="category" disabled="@(!ready || busy)"><option value="feature">@L["New feature"]</option><option value="improvement">@L["Improvement"]</option><option value="bug">@L["Bug report"]</option></select></label>
+    <SegmentedChoice Label="Type" Options="Categories" Value="@category" ValueChanged="value => category = value" Disabled="@(!ready || busy)" />
     <label>@L["Details"]<textarea aria-label="@L["Request details"]" rows="5" maxlength="3000" @bind="details" @bind:event="oninput" disabled="@(!ready || busy)" placeholder="@L["What would you like to do? For a bug, explain what happened and how to reproduce it."]"></textarea></label>
     <div class="settings-actions"><button class="button primary" type="submit" disabled="@(!ready || busy || string.IsNullOrWhiteSpace(title))"><Icon Name="check" />@L["Save draft"]</button>@if(editing is not null){<button class="button" type="button" @onclick="Clear" disabled="@busy">@L["Cancel editing"]</button>}</div>
 </form></section>
@@ -27,6 +27,7 @@
     private List<Draft> drafts=[];
     private IJSObjectReference? module;
     private string title="",details="",category="feature";
+    private static readonly IReadOnlyList<(string, string)> Categories=[("feature","Feature"),("improvement","Improvement"),("bug","Bug")];
     private string? error,notice;
     private Guid? editing,removing;
     private bool ready,busy;

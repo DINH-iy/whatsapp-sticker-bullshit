@@ -2617,5 +2617,15 @@
   "Open my packs": "Open my packs",
   "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.": "The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.",
   "There is no way back": "There is no way back",
-  "of {0} limit": "of {0} limit"
+  "of {0} limit": "of {0} limit",
+  "A sticker pack is waiting.": "A sticker pack is waiting.",
+  "Add pack": "Add pack",
+  "Editing something? Save that first.": "Editing something? Save that first.",
+  "Friends see this one.": "Friends see this one.",
+  "Importing pack…": "Importing pack…",
+  "Reading the pack…": "Reading the pack…",
+  "Review": "Review",
+  "Someone sent a pack": "Someone sent a pack",
+  "Use this colour": "Use this colour",
+  "{0} with sound": "{0} with sound"
 }
