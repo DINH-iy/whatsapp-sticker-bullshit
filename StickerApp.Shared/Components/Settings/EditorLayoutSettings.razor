@@ -4,25 +4,30 @@
 <section class="settings-card" id="editor-layout" aria-labelledby="editor-layout-title">
     <h2 id="editor-layout-title">@L["Editor layout"]</h2>
     <p class="helper">@L["Customize the image, GIF and layer editors. Changes apply the next time you open an editor and are remembered on this device."]</p>
+    <div class="editor-layout-sketch sketch-tools-@preferences.ToolsPosition sketch-controls-@preferences.ControlsPosition sketch-size-@preferences.ButtonSize" aria-hidden="true">
+        <div class="sketch-stage"><span class="sketch-picture"></span><span class="sketch-controls"></span></div>
+        <div class="sketch-tools">@for (var i = 0; i < preferences.Categories.Length; i++) { <span class="@(i == 0 ? "is-first" : "")"></span> }</div>
+    </div>
     <div class="editor-layout-setting-fields">
         <SegmentedChoice Label="Tool categories" Options="ToolPositions" Value="@preferences.ToolsPosition" ValueChanged="value => Set(() => preferences.ToolsPosition = value)" Disabled="@(!ready)" />
         <SegmentedChoice Label="Active tool controls" Options="ControlPositions" Value="@preferences.ControlsPosition" ValueChanged="value => Set(() => preferences.ControlsPosition = value)" Disabled="@(!ready)" />
         <SegmentedChoice Label="Button size" Options="ButtonSizes" Value="@preferences.ButtonSize" ValueChanged="value => Set(() => preferences.ButtonSize = value)" Disabled="@(!ready)" />
         <label class="toggle-row"><input type="checkbox" role="switch" @bind="preferences.ShowTimeline" @bind:after="Save" disabled="@(!ready)" />@L["Show GIF timeline by default"]</label>
     </div>
-    <AppDisclosure Class="editor-details"><Header>@L["Category order"]</Header><ChildContent>
-        <ol class="editor-layout-order">
-            @for (var i = 0; i < preferences.Categories.Length; i++)
-            {
-                var index = i; var id = preferences.Categories[i];
-                <li><span>@L[EditorDesignPreview.Label(id)]</span>
-                    <button class="button icon-button" aria-label="@L.Format("Move {0} earlier", EditorDesignPreview.Label(id))" @onclick="() => Move(index,-1)" disabled="@(!ready || index == 0)"><Icon Name="up" /></button>
-                    <button class="button icon-button" aria-label="@L.Format("Move {0} later", EditorDesignPreview.Label(id))" @onclick="() => Move(index,1)" disabled="@(!ready || index == preferences.Categories.Length-1)"><Icon Name="down" /></button>
-                </li>
-            }
-        </ol>
-    </ChildContent></AppDisclosure>
-    <div class="settings-actions"><a class="button primary" href="editor-preview"><Icon Name="image" />@L["Open editor example"]</a><button class="button" @onclick="Reset" disabled="@(!ready)">@L["Reset editor layout"]</button></div>
+    <h3 class="editor-layout-order-title" id="editor-layout-order-title">@L["Tool order"]</h3>
+    <ol class="editor-layout-order" aria-labelledby="editor-layout-order-title">
+        @for (var i = 0; i < preferences.Categories.Length; i++)
+        {
+            var index = i; var id = preferences.Categories[i];
+            <li>
+                <span class="editor-layout-order-number order-@id" aria-hidden="true">@(index + 1)</span>
+                <span class="editor-layout-order-text"><strong>@L[EditorDesignPreview.Label(id)]</strong><small>@L[Describe(id)]</small></span>
+                <button class="button icon-button" aria-label="@L.Format("Move {0} earlier", L[EditorDesignPreview.Label(id)])" @onclick="() => Move(index,-1)" disabled="@(!ready || index == 0)"><Icon Name="up" /></button>
+                <button class="button icon-button" aria-label="@L.Format("Move {0} later", L[EditorDesignPreview.Label(id)])" @onclick="() => Move(index,1)" disabled="@(!ready || index == preferences.Categories.Length-1)"><Icon Name="down" /></button>
+            </li>
+        }
+    </ol>
+    <div class="settings-actions editor-layout-actions"><button class="button" @onclick="Reset" disabled="@(!ready)">@L["Reset editor layout"]</button><a class="button primary" href="editor-preview">@L["Try it"]</a></div>
     @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
     @if (saved) { <p class="helper" role="status">@L["Editor layout saved on this device."]</p> }
     <AppDisclosure Class="editor-details"><Header>@L["Try the layout with sample artwork"]</Header><ChildContent><div class="editor-layout-live-preview"><EditorDesignPreview Preferences="preferences" /></div></ChildContent></AppDisclosure>
@@ -46,6 +51,7 @@
         catch (JSException) { error = "Could not load editor layout preferences."; }
         if (!IsDisposed) StateHasChanged();
     }
+    private static string Describe(string id) => id switch { "cutout" => "Crop, trace, erase, magic wand", "draw" => "Pencil, eraser, border", "text" => "Text and meme captions", "adjust" => "Move, opacity, colour, flip", _ => "Add, arrange, group" };
     private static readonly IReadOnlyList<(string, string)> ToolPositions = [("bottom", "Below the image"), ("top", "Above the image")];
     private static readonly IReadOnlyList<(string, string)> ControlPositions = [("bottom", "Below"), ("right", "Right"), ("left", "Left")];
     private static readonly IReadOnlyList<(string, string)> ButtonSizes = [("comfortable", "Comfortable"), ("compact", "Compact")];

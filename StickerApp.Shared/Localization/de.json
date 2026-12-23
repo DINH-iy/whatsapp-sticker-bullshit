@@ -194,7 +194,6 @@
   "Cannot reset a library whose media directory is a symbolic link.": "Eine Bibliothek mit einem symbolischen Link als Medienordner kann nicht zurückgesetzt werden.",
   "Canvas & history": "Arbeitsfläche und Verlauf",
   "Caption": "Beschriftung",
-  "Category order": "Kategoriereihenfolge",
   "Ce pula mea, ai 5 ani?": "Ce pula mea, ai 5 ani?",
   "Center": "Zentrieren",
   "Center selected layer": "Ausgewählte Ebene zentrieren",
@@ -1011,7 +1010,6 @@
   "Open a .wastickers or ZIP file as a new pack.": "Öffne eine .wastickers- oder ZIP-Datei als neues Paket.",
   "Open a .wastickers pack or an editable ZIP backup": ".wastickers-Paket oder bearbeitbare ZIP-Sicherung öffnen",
   "Open destination": "Ziel öffnen",
-  "Open editor example": "Editorbeispiel öffnen",
   "Open image editor": "Bildeditor öffnen",
   "Open in browser": "Im Browser öffnen",
   "Open layer editor": "Ebeneneditor öffnen",
@@ -1264,7 +1262,6 @@
   "Saved format": "Gespeichertes Format",
   "Saved pack order": "Gespeicherte Paketreihenfolge",
   "Saved request drafts": "Gespeicherte Anfrageentwürfe",
-  "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.": "Gespeicherte Sticker, Bearbeitung, Geräteimport und Dateiexport funktionieren in der installierten App weiter. GIF-Suche, Online-Importe und Downloadlinks sind bis zur erneuten Verbindung nicht verfügbar.",
   "Saving chart style…": "Diagrammstil speichern…",
   "Saving display units…": "Anzeigeeinheiten speichern…",
   "Saving import preference…": "Importeinstellung speichern…",
@@ -2674,5 +2671,13 @@
   "{0} of {1} picked": "{0} von {1} ausgewählt",
   "{0} to {1} s": "{0} bis {1} s",
   "Pinterest video": "Pinterest-Video",
-  "Pinterest GIF": "Pinterest-GIF"
+  "Pinterest GIF": "Pinterest-GIF",
+  "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.": "Alles auf deinem Handy funktioniert weiter: deine Sticker, Bearbeiten, Importe von diesem Handy und Dateiexporte. GIF-Suche, Online-Importe und Download-Links sind wieder da, sobald du verbunden bist.",
+  "Tool order": "Reihenfolge der Werkzeuge",
+  "Try it": "Ausprobieren",
+  "Crop, trace, erase, magic wand": "Zuschneiden, umfahren, radieren, Zauberstab",
+  "Pencil, eraser, border": "Stift, Radierer, Rand",
+  "Text and meme captions": "Text und Meme-Beschriftungen",
+  "Move, opacity, colour, flip": "Verschieben, Deckkraft, Farbe, Spiegeln",
+  "Add, arrange, group": "Hinzufügen, anordnen, gruppieren"
 }

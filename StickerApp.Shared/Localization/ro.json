@@ -194,7 +194,6 @@
   "Cannot reset a library whose media directory is a symbolic link.": "Nu se poate reseta o bibliotecă al cărei folder media este o legătură simbolică.",
   "Canvas & history": "Spațiul de lucru și istoricul",
   "Caption": "Text",
-  "Category order": "Ordinea categoriilor",
   "Ce pula mea, ai 5 ani?": "Ce pula mea, ai 5 ani?",
   "Center": "Centrează",
   "Center selected layer": "Centrează stratul selectat",
@@ -1011,7 +1010,6 @@
   "Open a .wastickers or ZIP file as a new pack.": "Deschide un fișier .wastickers sau ZIP ca pachet nou.",
   "Open a .wastickers pack or an editable ZIP backup": "Deschide un pachet .wastickers sau o copie ZIP editabilă",
   "Open destination": "Deschide destinația",
-  "Open editor example": "Deschide exemplul editorului",
   "Open image editor": "Deschide editorul de imagini",
   "Open in browser": "Deschide în browser",
   "Open layer editor": "Deschide editorul de straturi",
@@ -1264,7 +1262,6 @@
   "Saved format": "Format salvat",
   "Saved pack order": "Ordine salvată a pachetelor",
   "Saved request drafts": "Ciorne de sugestii salvate",
-  "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.": "Autocolantele salvate, editarea, importul local și exportul funcționează în aplicația instalată. Căutarea GIF, importurile online și publicarea linkurilor sunt indisponibile până la reconectare.",
   "Saving chart style…": "Se salvează stilul graficului…",
   "Saving display units…": "Se salvează unitățile de afișare…",
   "Saving import preference…": "Se salvează preferința de import…",
@@ -2674,5 +2671,13 @@
   "{0} of {1} picked": "{0} din {1} alese",
   "{0} to {1} s": "{0} – {1} s",
   "Pinterest video": "Videoclip Pinterest",
-  "Pinterest GIF": "GIF Pinterest"
+  "Pinterest GIF": "GIF Pinterest",
+  "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.": "Tot ce e pe telefon funcționează în continuare: stickerele, editarea, importurile de pe acest telefon și exporturile de fișiere. Căutarea de GIF-uri, importurile online și linkurile de descărcare revin când te reconectezi.",
+  "Tool order": "Ordinea instrumentelor",
+  "Try it": "Încearcă",
+  "Crop, trace, erase, magic wand": "Decupare, conturare, ștergere, baghetă magică",
+  "Pencil, eraser, border": "Creion, radieră, chenar",
+  "Text and meme captions": "Text și subtitrări meme",
+  "Move, opacity, colour, flip": "Mutare, opacitate, culoare, oglindire",
+  "Add, arrange, group": "Adăugare, aranjare, grupare"
 }

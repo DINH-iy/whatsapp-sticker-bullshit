@@ -194,7 +194,6 @@
   "Cannot reset a library whose media directory is a symbolic link.": "Cannot reset a library whose media directory is a symbolic link.",
   "Canvas & history": "Canvas & history",
   "Caption": "Caption",
-  "Category order": "Category order",
   "Ce pula mea, ai 5 ani?": "Ce pula mea, ai 5 ani?",
   "Center": "Center",
   "Center selected layer": "Center selected layer",
@@ -1011,7 +1010,6 @@
   "Open a .wastickers or ZIP file as a new pack.": "Open a .wastickers or ZIP file as a new pack.",
   "Open a .wastickers pack or an editable ZIP backup": "Open a .wastickers pack or an editable ZIP backup",
   "Open destination": "Open destination",
-  "Open editor example": "Open editor example",
   "Open image editor": "Open image editor",
   "Open in browser": "Open in browser",
   "Open layer editor": "Open layer editor",
@@ -1264,7 +1262,6 @@
   "Saved format": "Saved format",
   "Saved pack order": "Saved pack order",
   "Saved request drafts": "Saved request drafts",
-  "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.": "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.",
   "Saving chart style…": "Saving chart style…",
   "Saving display units…": "Saving display units…",
   "Saving import preference…": "Saving import preference…",
@@ -2674,5 +2671,13 @@
   "{0} of {1} picked": "{0} of {1} picked",
   "{0} to {1} s": "{0} to {1} s",
   "Pinterest video": "Pinterest video",
-  "Pinterest GIF": "Pinterest GIF"
+  "Pinterest GIF": "Pinterest GIF",
+  "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.": "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.",
+  "Tool order": "Tool order",
+  "Try it": "Try it",
+  "Crop, trace, erase, magic wand": "Crop, trace, erase, magic wand",
+  "Pencil, eraser, border": "Pencil, eraser, border",
+  "Text and meme captions": "Text and meme captions",
+  "Move, opacity, colour, flip": "Move, opacity, colour, flip",
+  "Add, arrange, group": "Add, arrange, group"
 }

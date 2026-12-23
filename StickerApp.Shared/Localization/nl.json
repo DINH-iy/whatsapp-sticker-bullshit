@@ -194,7 +194,6 @@
   "Cannot reset a library whose media directory is a symbolic link.": "Een bibliotheek met een symbolische link als mediamap kan niet worden gereset.",
   "Canvas & history": "Werkruimte en geschiedenis",
   "Caption": "Tekst",
-  "Category order": "Categorievolgorde",
   "Ce pula mea, ai 5 ani?": "Ce pula mea, ai 5 ani?",
   "Center": "Centreren",
   "Center selected layer": "Geselecteerde laag centreren",
@@ -1011,7 +1010,6 @@
   "Open a .wastickers or ZIP file as a new pack.": "Open een .wastickers- of ZIP-bestand als nieuw pakket.",
   "Open a .wastickers pack or an editable ZIP backup": "Open een .wastickers-pakket of een bewerkbare ZIP-back-up",
   "Open destination": "Bestemming openen",
-  "Open editor example": "Editorvoorbeeld openen",
   "Open image editor": "Afbeeldingsbewerker openen",
   "Open in browser": "Openen in browser",
   "Open layer editor": "Laageditor openen",
@@ -1264,7 +1262,6 @@
   "Saved format": "Opgeslagen formaat",
   "Saved pack order": "Opgeslagen pakketvolgorde",
   "Saved request drafts": "Opgeslagen verzoekconcepten",
-  "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.": "Opgeslagen stickers, bewerken, apparaatimport en bestandsexport blijven werken in de geïnstalleerde app. GIF zoeken, online importeren en downloadlinks publiceren zijn uitgeschakeld tot je opnieuw verbonden bent.",
   "Saving chart style…": "Grafiekstijl opslaan…",
   "Saving display units…": "Weergave-eenheden opslaan…",
   "Saving import preference…": "Importvoorkeur opslaan…",
@@ -2674,5 +2671,13 @@
   "{0} of {1} picked": "{0} van {1} gekozen",
   "{0} to {1} s": "{0} tot {1} s",
   "Pinterest video": "Pinterest-video",
-  "Pinterest GIF": "Pinterest-GIF"
+  "Pinterest GIF": "Pinterest-GIF",
+  "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.": "Alles op je telefoon blijft werken: je stickers, bewerken, importeren vanaf deze telefoon en bestanden exporteren. GIF-zoeken, online importeren en downloadlinks komen terug zodra je weer verbinding hebt.",
+  "Tool order": "Volgorde van gereedschap",
+  "Try it": "Probeer het",
+  "Crop, trace, erase, magic wand": "Bijsnijden, omtrekken, gummen, toverstaf",
+  "Pencil, eraser, border": "Potlood, gum, rand",
+  "Text and meme captions": "Tekst en meme-onderschriften",
+  "Move, opacity, colour, flip": "Verplaatsen, dekking, kleur, spiegelen",
+  "Add, arrange, group": "Toevoegen, schikken, groeperen"
 }

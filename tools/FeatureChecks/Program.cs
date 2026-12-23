@@ -33,7 +33,7 @@ var offline=await renderer.Dispatcher.InvokeAsync(async()=>{
     return view.ToHtmlString();});
 Check(offline.Contains("disabled")&&offline.Contains("No internet connection")&&offline.Contains("Online import")&&offline.Contains("is-offline")&&offline.Contains("<svg"),"offline controls remain visible, disabled and explained");
 var banner=await renderer.Dispatcher.InvokeAsync(async()=> (await renderer.RenderComponentAsync<ConnectionStatus>()).ToHtmlString());
-Check(banner.Contains("No internet connection")&&banner.Contains("Saved stickers"),"offline startup warns and explains local functionality");
+Check(banner.Contains("No internet right now")&&banner.Contains("your stickers"),"offline startup warns and explains local functionality");
 var offlineNav=await renderer.Dispatcher.InvokeAsync(async()=> (await renderer.RenderComponentAsync<OnlineNavLink>(ParameterView.FromDictionary(new Dictionary<string,object?>{{"Href","gifs"},{"Label","GIF search"}}))).ToHtmlString());
 Check(offlineNav.Contains("aria-disabled=\"true\"")&&offlineNav.Contains("<svg")&&!offlineNav.Contains("href="),"offline navigation shows a disconnected icon and cannot navigate");
 connection.Update(true);

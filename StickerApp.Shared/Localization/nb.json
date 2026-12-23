@@ -194,7 +194,6 @@
   "Cannot reset a library whose media directory is a symbolic link.": "Kan ikke tilbakestille et bibliotek der mediemappen er en symbolsk lenke.",
   "Canvas & history": "Lerret og historikk",
   "Caption": "Bildetekst",
-  "Category order": "Kategorirekkefølge",
   "Ce pula mea, ai 5 ani?": "Ce pula mea, ai 5 ani?",
   "Center": "Midtstill",
   "Center selected layer": "Midtstill valgt lag",
@@ -1011,7 +1010,6 @@
   "Open a .wastickers or ZIP file as a new pack.": "Åpne en .wastickers- eller ZIP-fil som ny pakke.",
   "Open a .wastickers pack or an editable ZIP backup": "Åpne en .wastickers-pakke eller redigerbar ZIP-kopi",
   "Open destination": "Åpne mål",
-  "Open editor example": "Åpne editoreksempel",
   "Open image editor": "Åpne bilderedigering",
   "Open in browser": "Åpne i nettleseren",
   "Open layer editor": "Åpne lageditor",
@@ -1264,7 +1262,6 @@
   "Saved format": "Lagret format",
   "Saved pack order": "Lagret pakkerekkefølge",
   "Saved request drafts": "Lagrede ønskeutkast",
-  "Saved stickers, editing, device imports and file exports still work in the installed app. GIF search, online imports and publishing download links are unavailable until you reconnect.": "Lagrede klistremerker, redigering, enhetsimport og fileksport fungerer fortsatt i den installerte appen. GIF-søk, nettimport og publisering av nedlastingslenker er utilgjengelige til du kobler til igjen.",
   "Saving chart style…": "Lagrer diagramstil…",
   "Saving display units…": "Lagrer visningsenheter…",
   "Saving import preference…": "Lagrer importvalg…",
@@ -2674,5 +2671,13 @@
   "{0} of {1} picked": "{0} av {1} valgt",
   "{0} to {1} s": "{0} til {1} s",
   "Pinterest video": "Pinterest-video",
-  "Pinterest GIF": "Pinterest-GIF"
+  "Pinterest GIF": "Pinterest-GIF",
+  "Everything on your phone still works: your stickers, editing, imports from this phone and file exports. GIF search, online imports and download links come back when you reconnect.": "Alt på telefonen fungerer fortsatt: klistremerkene dine, redigering, import fra denne telefonen og eksport av filer. GIF-søk, nettimport og nedlastingslenker kommer tilbake når du er på nett igjen.",
+  "Tool order": "Rekkefølge på verktøy",
+  "Try it": "Prøv det",
+  "Crop, trace, erase, magic wand": "Beskjær, tegn rundt, viske, tryllestav",
+  "Pencil, eraser, border": "Blyant, viskelær, kant",
+  "Text and meme captions": "Tekst og meme-tekster",
+  "Move, opacity, colour, flip": "Flytt, gjennomsiktighet, farge, speilvend",
+  "Add, arrange, group": "Legg til, ordne, grupper"
 }
