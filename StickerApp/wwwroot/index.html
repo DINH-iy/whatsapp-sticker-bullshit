@@ -23,16 +23,26 @@
     <div class="status-bar-safe-area"></div>
 
     <div id="app">
-        <div class="startup-screen" role="status" aria-label="Loading Stik-er-in">
-            <div class="startup-mark" aria-hidden="true">
-                <span></span>
-                <span></span>
+        <main class="startup-screen" data-static-startup>
+            <svg class="crying-onion startup-onion" viewBox="-4 -4 128 128" aria-hidden="true" focusable="false"><g class="crying-onion-sob"><path d="M58 10c4 20 48 24 48 60 0 24-20 36-46 36S14 94 14 70c0-36 44-38 44-60Z" fill="#fff" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><path d="M58 10c4 20 48 24 48 60 0 24-20 36-46 36S14 94 14 70c0-36 44-38 44-60Z" fill="#c5b0ff" stroke="#151719" stroke-width="4.5" stroke-linejoin="round"/><path d="M56 34C36 46 26 58 28 78M64 34c20 12 30 24 28 44" fill="none" stroke="#9d80ee" stroke-width="4" stroke-linecap="round"/><path d="M38 60l12 4M82 60l-12 4M48 90q12-12 24 0" fill="none" stroke="#151719" stroke-width="4.5" stroke-linecap="round"/><circle cx="45" cy="69" r="4.5" fill="#151719"/><circle cx="75" cy="69" r="4.5" fill="#151719"/><path class="crying-onion-tear" d="M40 76c-8 10-8 16-1 16s8-6 1-16Z" fill="#8ec5ff" stroke="#151719" stroke-width="3"/><path class="crying-onion-tear crying-onion-tear-late" d="M80 76c-8 10-8 16-1 16s8-6 1-16Z" fill="#8ec5ff" stroke="#151719" stroke-width="3"/></g></svg>
+            <h1>Stik-er-in</h1>
+            <div class="startup-bar" role="progressbar" aria-label="Loading" data-startup-text="Loading"><span></span></div>
+            <p class="startup-status" role="status" data-startup-text="Getting your stickers…">Getting your stickers…</p>
+            <div class="startup-slow" hidden>
+                <button class="button primary" type="button" data-startup-text="Try again" onclick="location.reload()">Try again</button>
+                <details class="startup-help">
+                    <summary data-startup-text="Get help">Get help</summary>
+                    <ol>
+                        <li data-startup-text="Loading keeps going while you wait.">Loading keeps going while you wait.</li>
+                        <li data-startup-text="Close Stik-er-in fully and open it again.">Close Stik-er-in fully and open it again.</li>
+                        <li data-startup-text="Still stuck? Restart your device. Your stickers stay saved on it.">Still stuck? Restart your device. Your stickers stay saved on it.</li>
+                    </ol>
+                </details>
             </div>
-            <strong>Stik-er-in</strong>
-            <span class="startup-status">Getting things ready…</span>
-        </div>
+        </main>
     </div>
 
+    <script src="_content/StickerApp.Shared/js/ui/startup-screen.js"></script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 
 </body>

@@ -1,0 +1,38 @@
+@* The start screen while the app gets ready. Matches the static one in StickerApp/wwwroot/index.html. *@
+@implements IDisposable
+<main class="startup-screen">
+    <CryingOnion Class="startup-onion" />
+    <h1>@L["Stik-er-in"]</h1>
+    <div class="startup-bar" role="progressbar" aria-label="@L["Loading"]"><span></span></div>
+    <p class="startup-status" role="status">@(slow ? L["This is taking longer than normal. Your stickers are safe."] : L["Getting your stickers…"])</p>
+    @if (slow)
+    {
+        <div class="startup-slow">
+            <button class="button primary" type="button" @onclick="TryAgain">@L["Try again"]</button>
+            <details class="startup-help">
+                <summary>@L["Get help"]</summary>
+                <ol>
+                    <li>@L["Loading keeps going while you wait."]</li>
+                    <li>@L["Close Stik-er-in fully and open it again."]</li>
+                    <li>@L["Still stuck? Restart your device. Your stickers stay saved on it."]</li>
+                </ol>
+            </details>
+        </div>
+    }
+</main>
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private readonly CancellationTokenSource stop = new();
+    private bool slow;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(8), stop.Token); }
+        catch (OperationCanceledException) { return; }
+        slow = true;
+    }
+
+    private void TryAgain() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
+
+    public void Dispose() { stop.Cancel(); stop.Dispose(); }
+}

@@ -2679,5 +2679,12 @@
   "Pencil, eraser, border": "Stift, Radierer, Rand",
   "Text and meme captions": "Text und Meme-Beschriftungen",
   "Move, opacity, colour, flip": "Verschieben, Deckkraft, Farbe, Spiegeln",
-  "Add, arrange, group": "Hinzufügen, anordnen, gruppieren"
+  "Add, arrange, group": "Hinzufügen, anordnen, gruppieren",
+  "Getting your stickers…": "Deine Sticker werden geladen…",
+  "This is taking longer than normal. Your stickers are safe.": "Das dauert länger als sonst. Deine Sticker sind sicher.",
+  "Get help": "Hilfe bekommen",
+  "Loading": "Wird geladen",
+  "Close Stik-er-in fully and open it again.": "Schließe Stik-er-in ganz und öffne es erneut.",
+  "Still stuck? Restart your device. Your stickers stay saved on it.": "Hängt es immer noch? Starte dein Gerät neu. Deine Sticker bleiben darauf gespeichert.",
+  "Loading keeps going while you wait.": "Das Laden läuft weiter, während du wartest."
 }
