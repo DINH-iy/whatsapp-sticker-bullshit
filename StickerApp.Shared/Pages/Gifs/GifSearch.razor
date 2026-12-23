@@ -10,7 +10,7 @@
 @if (!Embedded)
 {
     <PageTitle>@L["GIF search · Stik-er-in"]</PageTitle>
-    <header class="page-header"><h1>@L["GIF search"]</h1></header>
+    <header class="page-header page-header-back"><PageBack /><h1>@L["GIF search"]</h1></header>
 }
 
 @if (!isReady)
@@ -95,7 +95,11 @@ else
     }
     else if (results.Count == 0 && error is null)
     {
-        <p class="empty-state">@L[hasSearched ? "No GIFs found. Try another search." : "Search for a reaction to get started."]</p>
+        <section class="empty-state-panel gif-empty" role="status">
+            <StickerTile><img src="_content/StickerApp.Shared/starter/@(hasSearched ? "cat" : "frog").webp" alt="" /></StickerTile>
+            <h2>@L[hasSearched ? "No GIFs found" : "What’s the mood?"]</h2>
+            <p>@L[hasSearched ? "Try another word, or something shorter." : "Search for a reaction to get started. Try angry goose, slow clap or Monday."]</p>
+        </section>
     }
 
     @if (hasNextPage)

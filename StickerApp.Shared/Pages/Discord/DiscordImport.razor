@@ -4,12 +4,12 @@
 @inject LibraryStore Store
 @inject IJSRuntime JS
 <PageTitle>@L["Import from Discord · Stik-er-in"]</PageTitle>
-<header class="page-header"><h1>@L["Import from Discord"]</h1></header>
+<header class="page-header page-header-back"><PageBack /><h1>@L["Import from Discord"]</h1></header>
 <section class="settings-card">
     <h2>@L["Bring your saved GIFs"]</h2>
-    <p>@L["Your Discord ZIP is read on your device. Only the favourites list is passed to the app; messages, account details and the full ZIP are never uploaded."]</p>
+    <p class="privacy-note">@L["Your Discord ZIP is read on your device. Only the favourites list is passed to the app; messages, account details and the full ZIP are never uploaded."]</p>
     <AppDisclosure Class="editor-details" Open="@(items.Count == 0)"><Header>@L["How to get your Discord data export on a phone"]</Header><ChildContent>
-        <ol>
+        <ol class="numbered-steps">
             <li>@L["Open Discord, tap your avatar (You), then the settings cogwheel."]</li>
             <li>@L["Open"] <strong>@L["Data & Privacy → Request all of my data"]</strong> @L["and confirm. If categories are offered, include"] <strong>@L["Account"]</strong>.</li>
             <li>@L["Wait for Discord’s email. This can take up to 30 days."]</li>
