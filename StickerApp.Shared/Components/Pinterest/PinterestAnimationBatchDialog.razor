@@ -17,22 +17,22 @@ else if (Current is { } current)
 else
 {
     <dialog @ref="dialog" class="folder-dialog animation-batch-dialog" aria-labelledby="batch-title" @oncancel="Cancel" @oncancel:preventDefault>
-        <div class="folder-dialog-heading"><h2 id="batch-title">@L["Review import batch"]</h2><button class="button icon-button" type="button" @onclick="Cancel" aria-label="@L["Cancel import"]"><Icon Name="close" /></button></div>
-        <p>@L.Format("{0} animations ready to convert", Items.Count)</p>
-        <p class="helper">@L["Conversion shares your worker setting across the batch. Nothing is saved until every animation succeeds. Processing stops when you leave the app."]</p>
-        @if (error is not null) { <div class="video-problem-panel" role="alert"><strong>@L["Batch could not be completed"]</strong><p>@error</p><p>@L["No items were imported. Adjust a clip below or cancel and select fewer items."]</p></div> }
-        <ul class="animation-batch-list">
+        <div class="folder-dialog-heading"><h2 id="batch-title">@L[error is null ? "Check the videos" : "Almost there"]</h2><button class="button icon-button" type="button" @onclick="Cancel" aria-label="@L["Cancel import"]"><Icon Name="close" /></button></div>
+        @if (error is not null) { <div class="import-problem" role="alert"><strong>@L["Batch could not be completed"]</strong><span>@error</span><span>@L["Nothing was added. Make a clip shorter or pick fewer items, then try again."]</span></div> }
+        else { <p class="page-lead">@L["Clips are converted together. Nothing is saved until all of them fit."]</p> }
+        <ul class="animation-batch-list row-list">
             @foreach (var item in Items)
             {
                 <li @key="item.Media.PinId"><div><strong>@Title(item)</strong>
-                    @if (reviews.TryGetValue(item.Media.PinId, out var review)) { <small>@review.Start.ToString("0.##")–@review.End.ToString("0.##") s · @(review.Fps == 0 ? L["Follow source"] : $"{review.Fps} fps")</small> }
+                    @if (reviews.TryGetValue(item.Media.PinId, out var review)) { <small>@L.Format("{0} to {1} s", review.Start.ToString("0.0"), review.End.ToString("0.0")) · @(review.Fps == 0 ? L["Follow source"] : $"{review.Fps} fps")</small> }
                     else { <small>@L["GIF · checked during conversion"]</small> }
                 </div>
-                @if (item.Media.IsVideo) { <button class="button icon-button" type="button" @onclick="() => EditReview(item.Media.PinId)" disabled="@working" aria-label="@L.Format("Edit {0}", Title(item))"><Icon Name="edit" /></button> }
+                @if (item.Media.IsVideo) { <button class="button batch-trim" type="button" @onclick="() => EditReview(item.Media.PinId)" disabled="@working" aria-label="@L.Format("Trim {0}", Title(item))"><span aria-hidden="true">@L["Trim"]</span><Icon Name="right" /></button> }
                 </li>
             }
         </ul>
-        <div class="dialog-actions"><button class="button" type="button" @onclick="Cancel">@L["Cancel"]</button><button class="button primary" type="button" @onclick="Convert" disabled="@working"><Icon Name="check" />@L["Convert batch"]</button></div>
+        <p class="helper">@L["Conversion shares your worker setting across the batch. Processing stops when you leave the app."]</p>
+        <div class="dialog-actions animation-batch-actions"><button class="button primary" type="button" @onclick="Convert" disabled="@working">@(error is null ? L.Format("Add {0} stickers", Items.Count) : L["Try again"])</button><button class="button link-button" type="button" @onclick="Cancel">@L[error is null ? "Cancel import" : "Pick fewer items"]</button></div>
     </dialog>
 }
 @if (working)
@@ -56,7 +56,7 @@ else
     private int activeIndex = -1, completed;
     private string? error;
     private PinterestAnimationInput? Current => activeIndex >= 0 && activeIndex < videos.Count ? videos[activeIndex] : null;
-    private static string Title(PinterestAnimationInput item) => string.IsNullOrWhiteSpace(item.Media.Title) ? item.Media.IsVideo ? "Pinterest video" : "Pinterest GIF" : item.Media.Title;
+    private string Title(PinterestAnimationInput item) => string.IsNullOrWhiteSpace(item.Media.Title) ? L[item.Media.IsVideo ? "Pinterest video" : "Pinterest GIF"] : item.Media.Title;
 
     protected override async Task OnAfterRenderInteropAsync(bool firstRender)
     {

@@ -80,7 +80,7 @@ public partial class DiscordImport
             if (destination == "new") destination = "";
         }
         catch (OperationCanceledException) { notice = operation.IsCancellationRequested ? "Import cancelled. No stickers were saved." : "The media request timed out. No stickers were saved; try a smaller batch."; }
-        catch (Exception ex) when (ex is IOException or HttpRequestException or InvalidOperationException or UnauthorizedAccessException) { error = ex.Message; }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or HttpRequestException or InvalidOperationException or UnauthorizedAccessException) { error = ex.Message; }
         finally { busy = false; operation.Dispose(); operation = null; }
     }
     private async Task<byte[]> ReviewVideo(DiscordFavorite item, byte[] bytes, CancellationToken token)

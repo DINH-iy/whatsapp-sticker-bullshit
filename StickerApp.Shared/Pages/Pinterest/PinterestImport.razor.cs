@@ -194,7 +194,7 @@ public partial class PinterestImport
         {
             error = cancellation.IsCancellationRequested ? "Cancelled. No media was imported." : "The request timed out. Try again.";
         }
-        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
         {
             var reference = Log.Error("Pinterest import", exception);
             error = exception is HttpRequestException { StatusCode: null }

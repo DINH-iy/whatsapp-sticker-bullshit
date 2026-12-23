@@ -9,18 +9,18 @@
 
 <PageTitle>@L["Import from Pinterest · Stik-er-in"]</PageTitle>
 <header class="page-header page-header-back"><PageBack /><h1>@L["Import from Pinterest"]</h1></header>
-<section class="settings-card pinterest-import" aria-labelledby="pinterest-link-title">
-    <h2 id="pinterest-link-title">@L["Share a board or selection"]</h2>
+<section class="import-form pinterest-import" aria-labelledby="pinterest-link-title">
+    <h2 id="pinterest-link-title" class="visually-hidden">@L["Share a board or selection"]</h2>
     <HelpDisclosure Summary="@L["How to share a Pinterest selection"]">
     <p>@L["Share a public Pinterest board or select several pins and share the selection. Paste the link or shared text below. Boards and selections are limited to 100 pins. Oversized boards are rejected before collecting their media."]</p>
     <p class="helper">@L["Images: up to 10 MB each. Videos: up to 20 MB each, trimmed to at most 5 seconds and 100 frames. A batch can download up to 250 MB. Review all video clips first, then convert the videos and GIFs together into WebP stickers."]</p>
     <p class="helper">@L["On iPhone, choose Stickers in the share sheet, save the link, then open Stickers to preview it here."]</p>
     </HelpDisclosure>
     <OnlineOnly><form @onsubmit="Load" @onsubmit:preventDefault>
-        <label for="pinterest-link">@L["Pinterest board or selection link"]</label>
-        <textarea id="pinterest-link" rows="3" maxlength="4096" @bind="text" @bind:event="oninput" readonly="@(pending is not null)" disabled="@busy" placeholder="@L["https://pin.it/…"]"></textarea>
+        <label for="pinterest-link">@L["Board or selection link"]</label>
+        <textarea id="pinterest-link" rows="2" maxlength="4096" @bind="text" @bind:event="oninput" readonly="@(pending is not null)" disabled="@busy" placeholder="@L["https://pin.it/…"]"></textarea>
         <div class="dialog-actions">
-            <button type="submit" class="button primary" disabled="@(busy || string.IsNullOrWhiteSpace(text))">@L["Preview media"]</button>
+            <button type="submit" class="button primary" disabled="@(busy || string.IsNullOrWhiteSpace(text))">@L["Show pictures"]</button>
             @if (pending is not null)
             {
                 <button type="button" class="button" disabled="@busy" @onclick="DismissShare">@L["Discard saved link"]</button>
@@ -34,7 +34,7 @@
 </section>
 @if (error is not null)
 {
-    <p class="notice notice-error" role="alert">@L.Error(error)</p>
+    <div class="import-problem" role="alert"><strong>@L["That didn’t work"]</strong><span>@L.Error(error)</span></div>
 }
 @if (success is not null)
 {
@@ -46,17 +46,17 @@
 }
 @if (selection is not null)
 {
-    <section class="settings-card pinterest-import" aria-labelledby="pinterest-images-title">
-        <h2 id="pinterest-images-title">@L["Choose photos & videos"]</h2>
-        <p>@L.Format("{0} of {1} selected", selected.Count, selection.Count)</p>
+    <section class="settings-card pinterest-import import-pick" aria-labelledby="pinterest-images-title">
+        <h2 id="pinterest-images-title">@L["Choose pictures"]</h2>
+        <div class="import-pick-head">
+            <p role="status"><strong>@L.Format("{0} of {1} picked", selected.Count, selection.Count)</strong></p>
+            <button class="button" type="button" @onclick="SelectAll" disabled="@busy">@L["All"]</button>
+            <button class="button" type="button" @onclick="ClearSelection" disabled="@busy">@L["None"]</button>
+        </div>
         @if (selection.UnavailableCount > 0)
         {
-            <p class="notice" role="note">@L.Format("Pinterest lists {0} pins on this board, but returned only {1} for this preview. {2} pins were not exposed by Pinterest and will not be imported.", selection.ExpectedCount, selection.Count, selection.UnavailableCount)</p>
+            <p class="notice import-warning" role="note">@L.Format("Pinterest lists {0} pins on this board, but returned only {1} for this preview. {2} pins were not exposed by Pinterest and will not be imported.", selection.ExpectedCount, selection.Count, selection.UnavailableCount)</p>
         }
-        <div class="dialog-actions">
-            <button class="button" type="button" @onclick="SelectAll" disabled="@busy">@L["Select all"]</button>
-            <button class="button" type="button" @onclick="ClearSelection" disabled="@busy">@L["Clear selection"]</button>
-        </div>
         <div class="pinterest-grid">
             @foreach (var image in selection.Images)
             {
@@ -77,7 +77,7 @@
 @if (PackId is null)
 {
             <div class="pinterest-destination-field">
-                <label for="pinterest-destination">@L["Import into"]</label>
+                <label for="pinterest-destination">@L["Goes in"]</label>
                 <select id="pinterest-destination" @bind="destination" disabled="@busy">
                     <option value="">@L["My Library"]</option>
                     <option value="new">@L["Create new pack…"]</option>

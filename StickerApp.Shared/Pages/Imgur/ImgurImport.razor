@@ -5,31 +5,47 @@
 @inject IJSRuntime JS
 <PageTitle>@L["Imgur · Stik-er-in"]</PageTitle>
 <header class="page-header page-header-back"><PageBack /><h1>@L["Import from Imgur"]</h1></header>
-<section class="settings-card">
-    <h2>@L["Paste an Imgur link"]</h2>
+<section class="import-form" aria-labelledby="imgur-link-title">
+    <h2 id="imgur-link-title" class="visually-hidden">@L["Paste an Imgur link"]</h2>
     <OnlineOnly><form @onsubmit="Preview" @onsubmit:preventDefault>
         <label>@L["Image, GIF, video or album link"]<input type="url" @bind="link" required disabled="@busy" placeholder="@L["https://i.imgur.com/…"]" /></label>
-        <button class="button primary" type="submit" disabled="@busy">@L["Preview media"]</button>
+        @if (error is not null && items.Count == 0)
+        {
+            <div class="import-problem" role="alert"><strong>@L["Can’t open this link"]</strong><span>@L.Error(error)</span></div>
+            <button class="button primary" type="submit" disabled="@busy">@L["Try again"]</button>
+        }
+        else
+        {
+            <button class="button primary" type="submit" disabled="@busy">@L["Show media"]</button>
+        }
     </form></OnlineOnly>
-    <AppDisclosure Class="editor-details"><Header>@L["Post and album access"]</Header><ChildContent>
-        <p class="helper">@L["Direct i.imgur.com links work without setup. For post and album links, enter your Imgur Client ID. This is a public app identifier; no account password or client secret is needed."]</p>
-        <label>@L["Imgur Client ID"]<input @bind="clientId" @bind:after="SaveClientId" maxlength="64" autocomplete="off" /></label>
-        <a href="https://api.imgur.com/oauth2/addclient" target="_blank" rel="noopener noreferrer">@L["Register an Imgur application"]</a>
-    </ChildContent></AppDisclosure>
 </section>
-@if(error is not null){<p class="notice notice-error" role="alert">@L.Error(error)</p>}
+<section class="settings-card import-help-card" aria-labelledby="imgur-access-title">
+    <h2 id="imgur-access-title">@L["Links to one image just work"]</h2>
+    <p>@L["Posts and albums need a free Client ID from Imgur. It isn’t a password."]</p>
+    <label>@L["Client ID"]<input @bind="clientId" @bind:after="SaveClientId" maxlength="64" autocomplete="off" placeholder="@L["Paste ID"]" /></label>
+    <p class="helper">@L["Saved on this device as soon as you leave the field."]</p>
+    <a class="button" href="https://api.imgur.com/oauth2/addclient" target="_blank" rel="noopener noreferrer">@L["Get a Client ID"]</a>
+</section>
+<p class="helper import-limits">@L["Up to 30 items and 250 MB at a time."]</p>
+@if(error is not null && items.Count>0){<p class="notice notice-error" role="alert">@L.Error(error)</p>}
 @if(notice is not null){<p class="notice" role="status">@L.Message(notice) <a href="library">@L["Open library"]</a></p>}
 @if(items.Count>0){
-<section class="settings-card">
-    <h2>@L["Choose media"]</h2>
+<section class="settings-card import-pick" aria-labelledby="imgur-pick-title">
+    <h2 id="imgur-pick-title">@L["Choose media"]</h2>
+    <div class="import-pick-head">
+        <p role="status"><strong>@L.Format("{0} of {1} picked", selected.Count, items.Count)</strong></p>
+        <button class="button" type="button" @onclick="PickAll" disabled="@busy">@L["All"]</button><button class="button" type="button" @onclick="() => selected.Clear()" disabled="@busy">@L["None"]</button>
+    </div>
+    <div class="row-list import-media-list">
+    @foreach(var item in items){<div class="import-media-row"><label><input type="checkbox" checked="@selected.Contains(item)" @onchange="()=>Toggle(item)" disabled="@busy" /><span><strong>@item.Name</strong><small>@L[item.Video?"Video, you trim it next":"Image / GIF"]</small></span></label><a href="@item.Url" target="_blank" rel="noopener noreferrer" aria-label="@L.Format("Open {0}", item.Name)">@L["Open"]</a></div>}
+    </div>
     <p class="helper">@L["Images up to 10 MB; videos up to 20 MB. Review video clips before saving. The batch is limited to 250 MB and 30 selected items."]</p>
-    @foreach(var item in items){<label class="toggle-row"><input type="checkbox" checked="@selected.Contains(item)" @onchange="()=>Toggle(item)" disabled="@busy" />@item.Name · @L[item.Video?"Video":"Image / GIF"] <a href="@item.Url" target="_blank" rel="noopener noreferrer">@L["Open"]</a></label>}
 @if (PackId is null)
 {
-    <label>@L["Destination"]<select @bind="destination" disabled="@busy"><option value="">@L["My Library"]</option>@foreach(var pack in packs){<option value="@pack.Id">@pack.Name (@pack.StickerIds.Count/30)</option>}</select></label>
+    <label>@L["Goes in"]<select @bind="destination" disabled="@busy"><option value="">@L["My Library"]</option>@foreach(var pack in packs){<option value="@pack.Id">@pack.Name (@pack.StickerIds.Count/30)</option>}</select></label>
 }
-
-    <OnlineOnly><button class="button primary" @onclick="Import" disabled="@(busy||selected.Count==0||selected.Count>30)">@L.Format("Import {0} items", selected.Count)</button></OnlineOnly>
+    <OnlineOnly><button class="button primary" @onclick="Import" disabled="@(busy||selected.Count==0||selected.Count>30)">@L.Format("Add {0} stickers", selected.Count)</button></OnlineOnly>
 </section>
 }
 @if(busy && videoStream is null){<OperationProgressDialog Title="@status" Detail="@detail" CanCancel="true" OnCancel="Cancel" />}
@@ -61,10 +77,11 @@
     }
     private async Task SaveClientId(){if(preferences is not null)await preferences.InvokeVoidAsync("save",clientId);}
     private void Toggle(ImgurMedia item){if(!selected.Remove(item))selected.Add(item);}
+    private void PickAll(){selected.Clear();foreach(var item in items.Take(30))selected.Add(item);}
     private async Task Preview(){
         busy=true;error=notice=null;status="Opening Imgur…";detail="";operation=Activity.BeginOperation();
         try{items=await client.PreviewAsync(link,clientId,operation.Token);selected.Clear();foreach(var item in items.Take(30))selected.Add(item);}
-        catch(OperationCanceledException){}catch(Exception ex) when(ex is IOException or HttpRequestException or System.Text.Json.JsonException or InvalidOperationException){error=ex.Message;}
+        catch(OperationCanceledException){}catch(Exception ex) when(ex is IOException or InvalidDataException or HttpRequestException or System.Text.Json.JsonException or InvalidOperationException){error=ex.Message;}
         finally{busy=false;operation.Dispose();operation=null;}
     }
     private async Task Import(){
@@ -89,7 +106,7 @@
             await Store.ImportBatchAsync(files,destinationId,token);
             notice=$"Imported {files.Count} items.";items=[];selected.Clear();
         }catch(OperationCanceledException){notice="Import cancelled. No stickers were saved.";}
-        catch(Exception ex) when(ex is IOException or InvalidOperationException or HttpRequestException or UnauthorizedAccessException){error=ex.Message;}
+        catch(Exception ex) when(ex is IOException or InvalidDataException or InvalidOperationException or HttpRequestException or UnauthorizedAccessException){error=ex.Message;}
         finally{foreach(var path in temporary){try{File.Delete(path);}catch(IOException){}}busy=false;operation.Dispose();operation=null;}
     }
     private void Cancel(){operation?.Cancel();videoCompletion?.TrySetCanceled();}

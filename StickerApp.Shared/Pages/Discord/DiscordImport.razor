@@ -26,40 +26,51 @@
 @if (items.Count > 0)
 {
     <section class="settings-card">
-        <h2>@L.Format("{0} favourites found", items.Count)</h2>
-        <p class="helper">@L.Format("{0} unsupported entries skipped · {1} duplicates removed. Choose up to 30 per batch. Previews load only when you tap Preview.", skipped, duplicates)</p>
-        <label>@L["Search favourites"]<input type="search" @bind="search" @bind:event="oninput" @bind:after="ResetPage" disabled="@busy" /></label>
-        <div class="settings-actions"><button class="button" @onclick="SelectPage" disabled="@busy">@L["Select this page"]</button><button class="button" @onclick="() => selected.Clear()" disabled="@busy">@L["Clear selection"]</button></div>
-        <div class="discord-favorites">
+        <h2 class="visually-hidden">@L["Pick favourites"]</h2>
+        <label class="import-search"><span class="visually-hidden">@L["Search favourites"]</span><Icon Name="search" /><input type="search" @bind="search" @bind:event="oninput" @bind:after="ResetPage" disabled="@busy" placeholder="@L["Search favourites"]" aria-label="@L["Search favourites"]" /></label>
+        <div class="import-pick-head">
+            <p role="status"><strong>@L.Format("{0} found, {1} picked", items.Count, selected.Count)</strong><small>@L.Format("{0} not supported, {1} duplicates hidden", skipped, duplicates)</small></p>
+            <button class="button" @onclick="SelectPage" disabled="@busy">@L["Pick page"]</button><button class="button" @onclick="() => selected.Clear()" disabled="@busy">@L["None"]</button>
+        </div>
+        <p class="helper">@L["Up to 30 at a time. Previews load only when you tap Preview."]</p>
+        <div class="discord-favorites row-list">
             @foreach (var item in Visible)
             {
-                <article class="discord-favorite" @key="item.Id">
-                    <label class="toggle-row"><input type="checkbox" checked="@selected.Contains(item.Id)" @onchange="() => Toggle(item)" disabled="@(busy || item.Problem is not null || imported.Contains(item.Id) || !selected.Contains(item.Id) && selected.Count >= 30)" />@item.Name</label>
-                    @if (item.Problem is not null) { <p class="helper">@L.Error(item.Problem)</p> }
-                    @if (imported.Contains(item.Id)) { <p role="status">@L["Imported"]</p> }
-                    else if (item.Problem is null)
+                var done = imported.Contains(item.Id);
+                <article class="discord-favorite @(done ? "is-added" : "") @(item.Problem is not null ? "has-problem" : "")" @key="item.Id">
+                    <div class="discord-favorite-main">
+                        <span class="discord-favorite-text"><strong>@item.Name</strong>
+                            @if (item.Problem is not null) { <small class="discord-favorite-problem">@L.Error(item.Problem) <a href="@item.PageUrl" target="_blank" rel="noopener noreferrer">@L["Open original"]</a></small> }
+                            else { <small>@L[item.Video ? "Video, you trim it next" : "GIF"]</small> }
+                        </span>
+                        @if (!done && item.Problem is null)
+                        {
+                            <OnlineOnly>
+                                @if (previews.Contains(item.Id)) { <button class="button" @onclick="() => previews.Remove(item.Id)">@L["Hide"]</button> }
+                                else { <button class="button" @onclick="() => previews.Add(item.Id)" aria-label="@L.Format("Preview {0}", item.Name)">@L["Preview"]</button> }
+                            </OnlineOnly>
+                        }
+                        @if (done) { <span class="discord-favorite-added" role="status">@L["Added"]</span> }
+                        else if (item.Problem is null) { <input type="checkbox" checked="@selected.Contains(item.Id)" @onchange="() => Toggle(item)" disabled="@(busy || !selected.Contains(item.Id) && selected.Count >= 30)" aria-label="@L.Format("Pick {0}", item.Name)" /> }
+                    </div>
+                    @if (!done && item.Problem is null && previews.Contains(item.Id))
                     {
-                        <OnlineOnly>
-                            @if (previews.Contains(item.Id))
-                            {
-                                @if (item.Video) { <video src="@item.MediaUrl" controls playsinline muted loop preload="metadata" aria-label="@L.Format("Preview {0}", item.Name)"></video> }
-                                else { <img src="@item.MediaUrl" alt="@L.Format("Preview of {0}", item.Name)" loading="lazy" /> }
-                                <button class="button" @onclick="() => previews.Remove(item.Id)">@L["Hide preview"]</button>
-                            }
-                            else { <button class="button" @onclick="() => previews.Add(item.Id)"><Icon Name="play" />@L["Preview"]</button> }
-                        </OnlineOnly>
+                        <div class="discord-favorite-preview">
+                            @if (item.Video) { <video src="@item.MediaUrl" controls playsinline muted loop preload="metadata" aria-label="@L.Format("Preview {0}", item.Name)"></video> }
+                            else { <img src="@item.MediaUrl" alt="@L.Format("Preview of {0}", item.Name)" loading="lazy" /> }
+                            <a href="@item.PageUrl" target="_blank" rel="noopener noreferrer">@L["Original"]</a>
+                        </div>
                     }
-                    <a href="@item.PageUrl" target="_blank" rel="noopener noreferrer">@L["Open original"]</a>
                 </article>
             }
         </div>
-        <div class="settings-actions"><button class="button" @onclick="() => page--" disabled="@(page == 0 || busy)">@L["Previous"]</button><span>Page @(page + 1) of @Pages</span><button class="button" @onclick="() => page++" disabled="@(page + 1 >= Pages || busy)">@L["Next"]</button></div>
+        <div class="settings-actions"><button class="button" @onclick="() => page--" disabled="@(page == 0 || busy)">@L["Previous"]</button><span>@L.Format("Page {0} of {1}", page + 1, Pages)</span><button class="button" @onclick="() => page++" disabled="@(page + 1 >= Pages || busy)">@L["Next"]</button></div>
     </section>
     <section class="settings-card">
-        <h2>@L.Format("Import {0} selected", selected.Count)</h2>
+        <h2>@L["Goes in"]</h2>
 @if (PackId is null)
 {
-        <label>@L["Destination"]<select @bind="destination" disabled="@busy"><option value="">@L["My Library"]</option>@foreach (var pack in packs) { <option value="@pack.Id">@pack.Name (@pack.StickerIds.Count/30)</option> }<option value="new">@L["Create a new pack"]</option></select></label>
+        <label><span class="visually-hidden">@L["Goes in"]</span><select @bind="destination" disabled="@busy" aria-label="@L["Goes in"]"><option value="">@L["My Library"]</option>@foreach (var pack in packs) { <option value="@pack.Id">@pack.Name (@pack.StickerIds.Count/30)</option> }<option value="new">@L["Create a new pack"]</option></select></label>
 }
 
         @if (destination == "new")
@@ -69,7 +80,7 @@
         }
         @if (Store.AskForOriginalOnImport) { <label class="toggle-row"><input type="checkbox" @bind="keepOriginals" disabled="@busy" />@L["Keep original animation files for editing"]</label> }
         <p class="helper">@L["10 MB per image, 20 MB per video, 250 MB per batch. Videos open the existing video-to-sticker editor before saving. Nothing is saved until the whole batch is ready."]</p>
-        <OnlineOnly><button class="button primary" @onclick="Import" disabled="@(busy || selected.Count == 0 || destination == "new" && (string.IsNullOrWhiteSpace(newPackName) || string.IsNullOrWhiteSpace(publisher)))"><Icon Name="plus" />@L["Import selected"]</button></OnlineOnly>
+        <OnlineOnly><button class="button primary" @onclick="Import" disabled="@(busy || selected.Count == 0 || destination == "new" && (string.IsNullOrWhiteSpace(newPackName) || string.IsNullOrWhiteSpace(publisher)))">@L.Format("Add {0} stickers", selected.Count)</button></OnlineOnly>
     </section>
 }
 @if (reading) { <OperationProgressDialog Title="@L["Reading favourites on your device…"]" Detail="Your account ZIP is not uploaded." OnCancel="CancelReading" /> }

@@ -1326,3 +1326,74 @@ label.friends-field { display: flex; flex-direction: column; gap: 6px; margin: 0
 .text-layer-editor .text-more .text-format-grid > label:has(input[type="number"]) input { width: 96px; flex: none; }
 .live-editor .text-layer-editor label.button.text-font-upload, .text-layer-editor label.button.text-font-upload { width: 100%; background: var(--surface); }
 .live-editor .text-layer-editor .text-more .text-format-grid > label:has(input[role="switch"]) input[role="switch"] { width: 52px; height: 32px; flex: 0 0 52px; margin: 6px 0; }
+
+/* Imports: a bare form under the title, a help card, pick lists with a count row, and clear problem cards. */
+.import-form { display: grid; gap: 12px; margin: 0 0 16px; }
+.import-form form { display: grid; gap: 12px; }
+.import-form label { display: grid; gap: 6px; margin: 0; font-size: calc(14px * var(--app-font-scale, 1)); font-weight: 700; }
+.import-form input, .import-form textarea { min-height: 48px; border: 0; border-radius: var(--radius-control); background: var(--surface); font-weight: 500; }
+.import-form .button.primary, .import-pick .button.primary, .animation-batch-actions .button.primary { width: 100%; min-height: 52px; border: 0; background: var(--ink); color: var(--background); font-weight: 700; }
+:root[data-theme="dark"] :is(.import-form, .import-pick, .animation-batch-actions) .button.primary { background: var(--mint); color: var(--ink); }
+.import-form .dialog-actions { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.import-form .dialog-actions .button:not(.primary) { width: 100%; min-height: 48px; border: 0; background: var(--surface); }
+.import-problem { display: grid; gap: 2px; margin: 0 0 12px; padding: 14px 16px; border-radius: var(--radius-card); background: #ffd3cc; color: #3a0d06; font-size: calc(14px * var(--app-font-scale, 1)); }
+.import-problem strong { font-weight: 700; }
+:root[data-theme="dark"] .import-problem { background: #4a1d17; color: #ffe2dc; }
+.notice.import-warning { margin: 0; padding: 12px 14px; border: 0; border-radius: var(--radius-card); background: #ffe08a; color: #2b2200; }
+:root[data-theme="dark"] .notice.import-warning { background: #4a3d10; color: #fff2c4; }
+.settings-card.import-help-card { display: grid; gap: 10px; }
+.settings-card.import-help-card h2 { margin: 0; font-family: var(--font-heading); font-size: calc(18px * var(--app-font-scale, 1)); }
+.settings-card.import-help-card p { margin: 0; }
+.settings-card.import-help-card label { display: grid; gap: 6px; margin: 0; font-weight: 700; }
+.settings-card.import-help-card input { min-height: 48px; border: 0; border-radius: var(--radius-control); background: var(--soft); }
+.settings-card.import-help-card a.button { justify-self: stretch; min-height: 48px; border: 0; background: var(--soft); color: var(--text); font-weight: 700; text-decoration: none; }
+.import-limits { margin: 12px 0; }
+.import-search { position: relative; display: flex; align-items: center; margin: 0 0 10px; }
+.import-search > .app-icon { position: absolute; left: 14px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.import-search input { width: 100%; min-height: 48px; padding-left: 42px; border: 0; border-radius: var(--radius-control); background: var(--soft); }
+.import-pick-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.import-pick-head > p { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; margin: 0; font-size: calc(14px * var(--app-font-scale, 1)); }
+.import-pick-head > p small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.import-pick-head > .button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--soft); color: var(--text); font-weight: 700; }
+.discord-favorites.row-list, .import-media-list.row-list { display: grid; gap: 0; margin: 0 0 12px; border-radius: var(--radius-card); background: var(--soft); overflow: hidden; }
+.discord-favorites .discord-favorite { display: grid; gap: 8px; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; }
+.discord-favorites .discord-favorite + .discord-favorite, .import-media-list .import-media-row + .import-media-row { border-top: 1px solid var(--line); }
+.discord-favorite-main { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.discord-favorite-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.discord-favorite-text strong { overflow-wrap: anywhere; font-size: calc(15px * var(--app-font-scale, 1)); }
+.discord-favorite-text small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.discord-favorite-text small.discord-favorite-problem { color: var(--danger, #b3261e); }
+.discord-favorite-main .button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-weight: 700; }
+.discord-favorite-main .online-feature, .discord-favorite-main .online-feature-controls { display: contents; }
+.discord-favorite-main input[type="checkbox"] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #0b6b4a; }
+.discord-favorite-added { flex: none; color: #0b6b4a; font-weight: 700; }
+:root[data-theme="dark"] .discord-favorite-added { color: var(--mint); }
+.discord-favorite-preview { display: grid; gap: 8px; }
+.discord-favorite-preview :is(img, video) { width: 100%; max-height: 260px; object-fit: contain; border-radius: var(--radius-control); background: repeating-conic-gradient(var(--checker) 0% 25%, var(--surface) 0% 50%) 50% / 20px 20px; }
+.import-media-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.import-media-row > label { display: flex; flex-direction: row; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; margin: 0; }
+.import-media-row > label > input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #0b6b4a; }
+.import-media-row > label > span { display: grid; gap: 2px; min-width: 0; }
+.import-media-row > label strong { overflow-wrap: anywhere; }
+.import-media-row > label small { color: var(--muted); font-size: calc(13px * var(--app-font-scale, 1)); }
+.import-media-row > a { flex: none; font-weight: 700; }
+.import-pick > label { display: grid; gap: 6px; margin: 12px 0; font-weight: 700; }
+.animation-batch-dialog .page-lead { margin: 0 0 12px; color: var(--muted); }
+.animation-batch-dialog .animation-batch-list.row-list { display: grid; gap: 0; margin: 0 0 12px; padding: 0; border-radius: var(--radius-card); background: var(--soft); list-style: none; overflow: hidden; }
+.animation-batch-dialog .animation-batch-list > li { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 14px; }
+.animation-batch-dialog .animation-batch-list > li + li { border-top: 1px solid var(--line); }
+.animation-batch-dialog .animation-batch-list > li > div { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.animation-batch-dialog .animation-batch-list small { color: var(--muted); }
+.animation-batch-dialog .button.batch-trim { flex: none; gap: 4px; min-height: 44px; padding: 0 6px 0 10px; border: 0; background: transparent; color: var(--text); font-weight: 600; }
+.animation-batch-dialog .animation-batch-actions { display: grid; gap: 4px; border-top: 0; }
+.animation-batch-dialog .animation-batch-actions .link-button { justify-self: center; min-height: 44px; color: #0b6b4a; font-weight: 700; }
+:root[data-theme="dark"] .animation-batch-dialog .animation-batch-actions .link-button { color: var(--mint); }
+.pinterest-import.import-pick .pinterest-grid { margin-top: 12px; }
+label.import-search { flex-direction: row; }
+label.import-search > .app-icon { top: 50%; transform: translateY(-50%); }
+label.import-search input[type="search"] { border: 0; box-shadow: none; }
+.discord-favorites .discord-favorite-main .button, .import-pick-head > .button { background: var(--surface); border: 0; }
+.import-form form .dialog-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.import-form form .dialog-actions > .button { width: 100%; min-height: 50px; margin: 0; }
+.import-form form .dialog-actions > .button:not(.primary) { border: 0; background: var(--surface); color: var(--text); }
+.settings-card .discord-favorites.row-list .discord-favorite .discord-favorite-main .button.button { background-color: var(--surface); }
