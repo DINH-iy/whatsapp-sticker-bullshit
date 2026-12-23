@@ -4,11 +4,14 @@
 <section class="settings-card">
     <h2>@L["GIF import & sticker quality"]</h2>
     <label>@L.Format("GIF import limit ({0})", Unit)<input type="number" min="@InputNumber(5 * 1024 * 1024m / UnitBytes)" max="@InputNumber(100 * 1024 * 1024m / UnitBytes)" step="any" value="@InputNumber(Store.GifImportLimitBytes / UnitBytes)" @onchange="ChangeLimit" disabled="@(!ready)" aria-describedby="gif-limit-warning" /></label>
-    <p class="helper">@L.Format("Default: {0}. The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit.", InputNumber(LibraryStore.MaxGifImportBytes / UnitBytes) + " " + Unit)</p>
+    <p class="helper">@L.Format("Default: {0}.", InputNumber(LibraryStore.MaxGifImportBytes / UnitBytes) + " " + Unit)</p>
     <p id="gif-limit-warning" class="helper">@L["Higher limits allow larger GIF files, but importing and converting can take much longer and use more memory, battery, and storage. Your phone may become hot or unresponsive. Start with a smaller GIF if processing fails. Frame and pixel safety limits still apply; WhatsApp animations remain limited to 10 seconds and 500 KB."]</p>
-    <label>@L["Sticker quality"]<select value="@quality.ToString(System.Globalization.CultureInfo.InvariantCulture)" @onchange="ChangeQuality" disabled="@(!ready)"><option value="0.9">@L["High · more detail (default)"]</option><option value="0.75">@L["Balanced"]</option><option value="0.55">@L["Smaller file · less detail"]</option></select></label>
-    <p class="helper">@L["Sets the maximum WebP quality for newly prepared images and GIFs. Higher quality preserves more detail but makes larger files and may need more compression passes. Lower quality can soften edges and text. The app still reduces quality or detail to meet WhatsApp's size limit. Saved stickers are unchanged; reimport or edit and save to convert again."]</p>
-    <p class="helper">@L["Conversion first tests a few sample frames to choose compression settings, then encodes the animation. Settings may be skipped and frame progress restarts if a smaller file is needed."]</p>
+    <SegmentedChoice Label="Sticker quality" Options="QualityChoices" Value="@quality.ToString(System.Globalization.CultureInfo.InvariantCulture)" ValueChanged="ChangeQuality" Disabled="@(!ready)" Hint="High keeps more detail. Small makes long animations fit." />
+    <HelpDisclosure Summary="More about this">
+        <p>@L["The displayed unit follows Library statistics & storage → Display units. Switching MB/MiB converts the number and keeps the same byte limit."]</p>
+        <p>@L["Sets the maximum WebP quality for newly prepared images and GIFs. Higher quality preserves more detail but makes larger files and may need more compression passes. Lower quality can soften edges and text. The app still reduces quality or detail to meet WhatsApp's size limit. Saved stickers are unchanged; reimport or edit and save to convert again."]</p>
+        <p>@L["Conversion first tests a few sample frames to choose compression settings, then encodes the animation. Settings may be skipped and frame progress restarts if a smaller file is needed."]</p>
+    </HelpDisclosure>
     @if (error is not null) { <p class="error" role="alert">@error</p> }
 </section>
 @code {
@@ -41,8 +44,9 @@
         try { await Store.SetGifImportLimitBytesAsync(decimal.ToInt32(decimal.Round(value * UnitBytes))); await SaveBrowserSettings(); error = null; }
         catch (Exception ex) when (ex is IOException or JSException) { error = L["Could not save the setting. Please try again."]; }
     }
-    private async Task ChangeQuality(ChangeEventArgs args) {
-        if (!double.TryParse(args.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value)) return;
+    private static readonly IReadOnlyList<(string, string)> QualityChoices = [("0.9", "High"), ("0.75", "Balanced"), ("0.55", "Small")];
+    private async Task ChangeQuality(string choice) {
+        if (!double.TryParse(choice, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value)) return;
         quality = value;
         try { await SaveBrowserSettings(); error = null; } catch (JSException) { error = L["Could not save the setting. Please try again."]; }
     }

@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 
 <div @ref="root" class="factory-reset-progress" role="status" aria-live="polite" aria-busy="true" data-reset-update="@(Progress.Stage + ":" + Progress.CompletedFiles + ":" + Step)">
-    <span class="feedback-spinner" aria-hidden="true"></span>
+    <img class="factory-reset-art" src="_content/StickerApp.Shared/starter/goose.webp" alt="" />
     <h3>@L[Progress.Stage]</h3>
     <p class="helper">@L.Format("Step {0} of {1}", Step, 3)</p>
     @if(Progress.TotalFiles > 0)

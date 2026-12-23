@@ -4,7 +4,7 @@
 <section class="settings-card" aria-labelledby="surprise-settings-title">
     <h2 id="surprise-settings-title">@L["Easter eggs"]</h2>
     <label class="toggle-row">
-        <input type="checkbox" checked="@enabled" @onchange="ChangeEnabled" disabled="@(!isReady)" />
+        <input type="checkbox" role="switch" checked="@enabled" @onchange="ChangeEnabled" disabled="@(!isReady)" />
         @L["Location surprises"]
     </label>
     <p class="helper">

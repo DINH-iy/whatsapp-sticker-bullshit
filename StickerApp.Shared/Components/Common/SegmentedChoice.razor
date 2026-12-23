@@ -1,0 +1,29 @@
+@* A small radio group drawn as one rounded track (the design's segmented control). Labels are English keys, translated here. *@
+<div class="segmented-field">
+    <span class="segmented-label" id="@labelId">@L[Label]</span>
+    <div class="segmented-choice segmented-choice-@Options.Count" role="radiogroup" aria-labelledby="@labelId">
+        @foreach (var (value, text) in Options)
+        {
+            <label class="@(Value == value ? "is-on" : null)"><input type="radio" name="@labelId" value="@value" checked="@(Value == value)" disabled="@Disabled" @onchange="() => Pick(value)" /><span>@L[text]</span></label>
+        }
+    </div>
+    @if (Hint is not null) { <p class="helper">@L[Hint]</p> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<(string Value, string Text)> Options { get; set; } = [];
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Hint { get; set; }
+
+    private readonly string labelId = "segmented-" + Guid.NewGuid().ToString("N");
+
+    private async Task Pick(string value)
+    {
+        if (value == Value) return;
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

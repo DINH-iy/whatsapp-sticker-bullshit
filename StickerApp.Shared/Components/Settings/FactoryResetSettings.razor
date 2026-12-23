@@ -21,16 +21,16 @@
         }
         else if (stage == 1)
         {
-            <p>@L["This permanently deletes your profile, packs, stickers, originals, layers, fonts and settings."]</p>
-            <p class="error"><strong>@L["This cannot be undone."]</strong> @L["Export any packs you want to keep before continuing."]</p>
-            <div class="dialog-actions"><button class="button" @onclick="Cancel">@L["Cancel"]</button><button class="button danger" @onclick="() => stage = 2">@L["Continue to final confirmation"]</button></div>
+            <div class="reset-warning"><strong>@L["There is no way back"]</strong><p>@L["This permanently deletes your profile, packs, stickers, originals, layers, fonts and settings."]</p></div>
+            <p>@L["Export any packs you want to keep before continuing."] <a href="">@L["Open my packs"]</a></p>
+            <div class="dialog-actions reset-actions"><button class="button danger" @onclick="() => stage = 2">@L["Continue to final confirmation"]</button><button class="button" @onclick="Cancel">@L["Keep my stickers"]</button></div>
         }
         else
         {
-            <p>@L["Everything listed will be erased."] <strong>@L["There is no undo or recovery inside the app."]</strong></p>
-            <label for="factory-reset-confirm">@L["Type RESET to confirm"]</label><input id="factory-reset-confirm" autocomplete="off" spellcheck="false" @bind="confirmation" @bind:event="oninput" disabled="@working" />
+            <div class="reset-warning"><strong>@L["There is no undo or recovery inside the app."]</strong><p>@L["Everything listed will be erased."]</p></div>
+            <label class="reset-confirm-field" for="factory-reset-confirm">@L["Type RESET to confirm"]<input id="factory-reset-confirm" placeholder="RESET" autocomplete="off" autocapitalize="characters" spellcheck="false" @bind="confirmation" @bind:event="oninput" disabled="@working" /></label>
             @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p><p class="helper">@L.Format("Reset stopped during: {0}", L[resetProgress.Stage])</p><p class="helper">@L.Error(errorDetail)</p> }
-            <div class="dialog-actions"><button class="button" @onclick="Cancel" disabled="@working">@L["Cancel"]</button><button class="button danger" @onclick="Reset" disabled="@(working || confirmation != "RESET")"><Icon Name="trash" />@L[working ? "Erasing…" : "Erase everything permanently"]</button></div>
+            <div class="dialog-actions reset-actions"><button class="button danger" @onclick="Reset" disabled="@(working || confirmation != "RESET")"><Icon Name="trash" />@L[working ? "Erasing…" : "Erase everything permanently"]</button><button class="button" @onclick="Cancel" disabled="@working">@L["Keep my stickers"]</button></div>
         }
     </dialog>
 }

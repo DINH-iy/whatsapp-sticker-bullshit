@@ -15,30 +15,8 @@
     @if (customizingStats) { <p class="helper">@L["Drag cards between Quick overview and Library details to choose what stays visible. Drag to reorder, or use the pin and arrow buttons."]</p> }
     @if (statistics is { } stats)
     {
-        @if (customizingStats) { <h3 class="settings-subheading">@L["Quick overview"]</h3> }
-        <dl class="library-statistics-grid library-quick-statistics" data-stat-zone="quick">
-            @foreach (var stat in QuickStats)
-            {
-                <StatisticTile @key="stat.Id" Stat="@stat" Quick="true" Editing="@customizingStats" Pinned="true" Disabled="@(busy || layoutSaving)"
-                               First="@(quickStats.IndexOf(stat.Id) == 0)" Last="@(quickStats.IndexOf(stat.Id) == quickStats.Count - 1)"
-                               OnToggle="ToggleQuickStat" OnMove="direction => MoveQuickStat(stat.Id, direction)" />
-            }
-        </dl>
-        @if (quickStats.Count == 0) { <p class="helper">@L["No quick stats selected. Use Customize stats to choose them."]</p> }
-        <AppDisclosure Class="storage-section" Open="@customizingStats"><Header>@L["Library details"] <small>@L["Images, originals & layers"]</small></Header><ChildContent>
-        <div class="storage-section-body">
-        <dl class="library-statistics-grid" data-stat-zone="library">
-            @foreach (var stat in AllStats)
-            {
-                <StatisticTile @key="stat.Id" Stat="@stat" Editing="@customizingStats" Pinned="@quickStats.Contains(stat.Id)" Disabled="@(busy || layoutSaving)" OnToggle="ToggleQuickStat" />
-            }
-        </dl>
-        <dl class="storage-location"><dt>@L["Library folder"]</dt><dd>@stats.Root</dd></dl>
-        <p class="helper">@L["Totals count each file once, even when an image belongs to several packs. Logs, exported downloads, and previous library folders are excluded. Originals and layers can be much larger than prepared stickers."]</p>
-        </div>
-        </ChildContent></AppDisclosure>
         <div class="total-storage-summary">
-            <div class="pack-storage-heading"><strong>@L["Total used"]</strong><span>@Size(stats.MediaBytes + stats.IndexBytes)</span></div>
+            <div class="storage-total"><span>@L["Total used"]</span><strong>@Size(stats.MediaBytes + stats.IndexBytes)</strong>@if (Store.StorageLimitBytes is { } limitShown) {<small>@L.Format("of {0} limit", Size(limitShown))</small>}</div>
             <div class="storage-view-controls" role="group" aria-label="@L["Storage chart style"]">
                 <button type="button" disabled="@busy" aria-pressed="@(!donutChart ? "true" : "false")" @onclick="() => ChangeChart(false)"><Icon Name="chart-bar" />@L["Bar"]</button>
                 <button type="button" disabled="@busy" aria-pressed="@(donutChart ? "true" : "false")" @onclick="() => ChangeChart(true)"><Icon Name="chart-donut" />@L["Donut"]</button>
@@ -80,10 +58,32 @@
                     <li class="storage-color-free"><span class="pack-storage-dot" aria-hidden="true"></span><span>@L["Remaining within limit"]</span><strong>@Size(totalBudget - stats.MediaBytes - stats.IndexBytes)</strong></li>
                 }
             </ul>
-            <p class="helper">@L["Each file counts once here. Pack colors include their images and retained sources; files used by several packs are grouped as shared. With a storage limit, the unfilled part shows remaining library budget. Your chart style is remembered."]</p>
+            <HelpDisclosure Summary="More about this"><p>@L["Each file counts once here. Pack colors include their images and retained sources; files used by several packs are grouped as shared. With a storage limit, the unfilled part shows remaining library budget. Your chart style is remembered."]</p></HelpDisclosure>
             </div>
             </div>
         </div>
+        @if (customizingStats) { <h3 class="settings-subheading">@L["Quick overview"]</h3> }
+        <dl class="library-statistics-grid library-quick-statistics" data-stat-zone="quick">
+            @foreach (var stat in QuickStats)
+            {
+                <StatisticTile @key="stat.Id" Stat="@stat" Quick="true" Editing="@customizingStats" Pinned="true" Disabled="@(busy || layoutSaving)"
+                               First="@(quickStats.IndexOf(stat.Id) == 0)" Last="@(quickStats.IndexOf(stat.Id) == quickStats.Count - 1)"
+                               OnToggle="ToggleQuickStat" OnMove="direction => MoveQuickStat(stat.Id, direction)" />
+            }
+        </dl>
+        @if (quickStats.Count == 0) { <p class="helper">@L["No quick stats selected. Use Customize stats to choose them."]</p> }
+        <AppDisclosure Class="storage-section" Open="@customizingStats"><Header>@L["Library details"] <small>@L["Images, originals & layers"]</small></Header><ChildContent>
+        <div class="storage-section-body">
+        <dl class="library-statistics-grid" data-stat-zone="library">
+            @foreach (var stat in AllStats)
+            {
+                <StatisticTile @key="stat.Id" Stat="@stat" Editing="@customizingStats" Pinned="@quickStats.Contains(stat.Id)" Disabled="@(busy || layoutSaving)" OnToggle="ToggleQuickStat" />
+            }
+        </dl>
+        <dl class="storage-location"><dt>@L["Library folder"]</dt><dd>@stats.Root</dd></dl>
+        <p class="helper">@L["Totals count each file once, even when an image belongs to several packs. Logs, exported downloads, and previous library folders are excluded. Originals and layers can be much larger than prepared stickers."]</p>
+        </div>
+        </ChildContent></AppDisclosure>
         @if (stats.Fonts.Count > 0)
         {
             <AppDisclosure><Header>@L.Format("Custom fonts · {0}", Size(stats.FontBytes))</Header><ChildContent>
@@ -135,19 +135,19 @@
         <progress id="library-storage-meter" class="library-storage-meter" max="@budget" value="@Math.Min(used, budget)"></progress>
         <p class="helper">@L[used > budget ? "The library is above its limit. Existing files are kept; clean up or raise the limit to add more." : $"{Size(Math.Max(0, budget - used))} remaining within your library budget."]</p>
     }
-    <label class="toggle-row"><input type="checkbox" @bind="limitEnabled" disabled="@busy" /> @L["Limit library storage"]</label>
+    <label class="toggle-row"><input type="checkbox" role="switch" @bind="limitEnabled" disabled="@busy" /> @L["Limit library storage"]</label>
     <label for="library-limit">@L["Maximum library size"] (@LimitUnit)</label>
     <input id="library-limit" type="number" min="@InputNumber(MinimumLimit)" max="@InputNumber(MaximumLimit)" step="any" @bind="limitAmount" disabled="@(busy || !limitEnabled)" />
     <button type="button" class="button" @onclick="SaveStorageLimit" disabled="@busy">@L["Save storage limit"]</button>
-    <p class="helper">@(decimalUnits ? "1,000 MB = 1 GB." : "1,024 MiB = 1 GiB.") @L["This limits the saved library, including sources, layers, unused media, and its index. It does not reserve device space or guarantee that much free space. Temporary imports and conversions need extra room. Logs, exported packs, and other apps are outside this budget. Cleanup and saves that reduce usage are allowed even above the limit."]</p>
+    <HelpDisclosure Summary="More about this"><p>@(decimalUnits ? "1,000 MB = 1 GB." : "1,024 MiB = 1 GiB.") @L["This limits the saved library, including sources, layers, unused media, and its index. It does not reserve device space or guarantee that much free space. Temporary imports and conversions need extra room. Logs, exported packs, and other apps are outside this budget. Cleanup and saves that reduce usage are allowed even above the limit."]</p></HelpDisclosure>
     </div>
     </ChildContent></AppDisclosure>
     <AppDisclosure Class="storage-section"><Header>@L["Original file defaults"] <small>@L[askOnImport ? "Ask per file" : "Use defaults"]</small></Header><ChildContent>
     <div class="storage-section-body">
-    <label class="toggle-row"><input type="checkbox" checked="@(!askOnImport)" @onchange="ChangeImportPrompts" disabled="@busy" /> @L["Always use these defaults; skip per-file import choices"]</label>
-    <label class="toggle-row"><input type="checkbox" checked="@keepStills" @onchange="ChangeStillRetention" disabled="@busy" /> @L["Keep originals for new still images"]</label>
-    <label class="toggle-row"><input type="checkbox" checked="@keepAnimations" @onchange="ChangeAnimationRetention" disabled="@busy" /> @L["Keep source GIFs / animations for future trimming"]</label>
-    <p class="helper">@L["Choose for each image or GIF when adding files. These defaults preselect the choices, or apply automatically if you skip them. Saved per-file choices stay with that image. You can also change the choice when saving an edit. Original GIF sources are on by default to keep trimming available."]</p>
+    <label class="toggle-row"><input type="checkbox" role="switch" checked="@(!askOnImport)" @onchange="ChangeImportPrompts" disabled="@busy" /> @L["Always use these defaults; skip per-file import choices"]</label>
+    <label class="toggle-row"><input type="checkbox" role="switch" checked="@keepStills" @onchange="ChangeStillRetention" disabled="@busy" /> @L["Keep originals for new still images"]</label>
+    <label class="toggle-row"><input type="checkbox" role="switch" checked="@keepAnimations" @onchange="ChangeAnimationRetention" disabled="@busy" /> @L["Keep source GIFs / animations for future trimming"]</label>
+    <HelpDisclosure Summary="More about this"><p>@L["Choose for each image or GIF when adding files. These defaults preselect the choices, or apply automatically if you skip them. Saved per-file choices stay with that image. You can also change the choice when saving an edit. Original GIF sources are on by default to keep trimming available."]</p></HelpDisclosure>
     @if (!keepStills || !keepAnimations)
     {
         <p class="status-info" role="note">@L["When originals are off, only the smaller prepared sticker remains after conversion succeeds. You cannot return to the previous image or uncut GIF without reimporting a copy you saved yourself. Prepared animated WebP stickers can still be trimmed and edited. Editable layer projects still keep their embedded sources."]</p>
@@ -163,7 +163,14 @@
     <button type="button" class="button" disabled="@busy" @onclick="Scan">@L["Find duplicates & unused files"]</button>
     @if (scan is not null)
     {
-        <h3 class="settings-subheading">@L["Review cleanup"]</h3>
+        @if (scan.Duplicates.Count == 0 && scan.Statistics.RemovableOriginals == 0 && scan.UnusedFiles.Count == 0)
+        {
+            <div class="cleanup-tidy"><img src="_content/StickerApp.Shared/starter/toilet-roll.webp" alt="" /><strong>@L["All tidy"]</strong><span>@L["No duplicates, no originals to remove and no unused files."]</span></div>
+        }
+        else
+        {
+        <section class="cleanup-block" aria-labelledby="cleanup-duplicates-title">
+        <h3 class="settings-subheading" id="cleanup-duplicates-title">@L["Review cleanup"]</h3>
         <p class="helper">@L["Only exact file duplicates are matched. Different originals or editable layers stay separate. Similar-looking pictures with different encodings are not matched."]</p>
         @if (scan.Duplicates.Count == 0)
         {
@@ -195,7 +202,9 @@
             <label class="toggle-row"><input type="checkbox" @bind="confirmDuplicates" disabled="@busy" /> @L["I reviewed the copies and want to remove them."]</label>
             <button type="button" class="button danger" disabled="@(busy || !confirmDuplicates)" @onclick="RemoveDuplicates">@L.Format("Remove {0} duplicate copies", DuplicateCount)</button>
         }
-        <h3 class="settings-subheading">@L["Remove retained originals"]</h3>
+        </section>
+        <section class="cleanup-block" aria-labelledby="cleanup-originals-title">
+        <h3 class="settings-subheading" id="cleanup-originals-title">@L["Remove retained originals"]</h3>
         <p>@L.Format("{0} source files · {1} reclaimable", scan.Statistics.RemovableOriginals, Size(scan.Statistics.RemovableOriginalBytes))</p>
         <p class="helper">@L["Keeps prepared stickers. Removes the saved source images and GIFs for stickers that are ready. Editable layer sources stay. You cannot restore previous images or uncut GIFs; trimmed-away frames require reimporting your own saved file. This cannot be undone."]</p>
         @if (scan.Statistics.RemovableOriginals > 0)
@@ -203,13 +212,17 @@
             <label class="toggle-row"><input type="checkbox" @bind="confirmOriginals" disabled="@busy" /> @L["I have saved any originals I need and accept losing the previous versions."]</label>
             <button type="button" class="button danger" disabled="@(busy || !confirmOriginals)" @onclick="RemoveOriginals">@L["Remove retained originals"]</button>
         }
-        <h3 class="settings-subheading">@L["Unused edit files"]</h3>
+        </section>
+        <section class="cleanup-block" aria-labelledby="cleanup-unused-title">
+        <h3 class="settings-subheading" id="cleanup-unused-title">@L["Unused edit files"]</h3>
         <p>@L.Format("{0} unused files · {1}", scan.Statistics.UnusedFiles, Size(scan.Statistics.UnusedBytes))</p>
         <p class="helper">@L["These app-generated files are no longer referenced by any image, original, or editable composition. Cleanup keeps all referenced originals and layers."]</p>
         @if (scan.UnusedFiles.Count > 0)
         {
             <label class="toggle-row"><input type="checkbox" @bind="confirmUnused" disabled="@busy" /> @L["Permanently delete these unused files."]</label>
             <button type="button" class="button danger" disabled="@(busy || !confirmUnused)" @onclick="RemoveUnused">@L["Remove unused files"]</button>
+        }
+        </section>
         }
     }
     </div>

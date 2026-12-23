@@ -4,10 +4,13 @@
 
 <section class="settings-card" id="diagnostics" aria-labelledby="diagnostics-title">
     <h2 id="diagnostics-title">@L["Diagnostics & error logs"]</h2>
-    <p class="helper">@L["Errors are saved locally with timestamps, reference IDs, and technical details. Recent logs are kept across restarts, up to about 1 MB. Nothing is uploaded automatically."]</p>
-    <p class="helper">@L["Log entries and technical diagnostics always remain in English."]</p>
-    <label class="toggle-row"><input type="checkbox" checked="@Log.PerformanceEnabled" @onchange="TogglePerformance" />@L["Record performance timings"]</label>
-    <p class="helper">@L["Turn this on, open the slow editor or GIF, then return here and refresh. Measures elapsed time for loading and conversion steps; it does not measure battery consumption or continuously monitor the phone. Timings stay on this device and are included in exported logs."]</p>
+    <p class="settings-lead">@L["Logs stay on this device until you export them."]</p>
+    <HelpDisclosure Summary="More about this">
+        <p>@L["Errors are saved locally with timestamps, reference IDs, and technical details. Recent logs are kept across restarts, up to about 1 MB. Nothing is uploaded automatically."]</p>
+        <p>@L["Log entries and technical diagnostics always remain in English."]</p>
+        <p>@L["Turn this on, open the slow editor or GIF, then return here and refresh. Measures elapsed time for loading and conversion steps; it does not measure battery consumption or continuously monitor the phone. Timings stay on this device and are included in exported logs."]</p>
+    </HelpDisclosure>
+    <label class="toggle-row"><input type="checkbox" role="switch" checked="@Log.PerformanceEnabled" @onchange="TogglePerformance" />@L["Record performance timings"]</label>
     <div class="settings-actions">
         <button class="button" type="button" @onclick="RefreshPerformance">@L["Refresh timings"]</button>
         <button class="button" type="button" @onclick="ClearPerformance">@L["Clear timings"]</button>

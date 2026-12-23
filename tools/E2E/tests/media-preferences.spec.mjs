@@ -14,12 +14,12 @@ test('GIF limit and quality persist with visible performance warnings', async ({
     await expect(limit).toHaveValue('20.97152');
     await expect(page.getByText(/Higher limits allow larger GIF files/)).toBeVisible();
     await limit.fill('50'); await limit.press('Tab');
-    await page.getByRole('combobox', { name: 'Sticker quality', exact: true }).selectOption('0.55');
+    await page.getByRole('radiogroup', { name: 'Sticker quality', exact: true }).getByRole('radio', { name: 'Small', exact: true }).check();
     // The choice is saved after the change event; reloading earlier would race the save.
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('stickers.mediaSettings') ?? '{}').quality)).toBe(.55);
     await page.reload(); await editing.click();
     await expect(limit).toHaveValue('50');
-    await expect(page.getByRole('combobox', { name: 'Sticker quality', exact: true })).toHaveValue('0.55');
+    await expect(page.getByRole('radio', { name: 'Small', exact: true })).toBeChecked();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stickers.mediaSettings')))).toEqual({ gifMiB: 50_000_000 / 1_048_576, quality: .55 });
     await assertNoOverflow(page, page.locator('.settings-card').filter({ has: limit }));
     await page.getByRole('button', { name: 'Library statistics & storage', exact: true }).click();

@@ -5,10 +5,10 @@
     <h2 id="editor-layout-title">@L["Editor layout"]</h2>
     <p class="helper">@L["Customize the image, GIF and layer editors. Changes apply the next time you open an editor and are remembered on this device."]</p>
     <div class="editor-layout-setting-fields">
-        <label>@L["Tool categories"]<select @bind="preferences.ToolsPosition" @bind:after="Save" disabled="@(!ready)"><option value="bottom">@L["Below the image"]</option><option value="top">@L["Above the image"]</option></select></label>
-        <label>@L["Active tool controls"]<select @bind="preferences.ControlsPosition" @bind:after="Save" disabled="@(!ready)"><option value="bottom">@L["Below the image"]</option><option value="right">@L["Right of the image"]</option><option value="left">@L["Left of the image"]</option></select></label>
-        <label>@L["Button size"]<select @bind="preferences.ButtonSize" @bind:after="Save" disabled="@(!ready)"><option value="comfortable">@L["Comfortable"]</option><option value="compact">@L["Compact"]</option></select></label>
-        <label class="toggle-row"><input type="checkbox" @bind="preferences.ShowTimeline" @bind:after="Save" disabled="@(!ready)" />@L["Show GIF timeline by default"]</label>
+        <SegmentedChoice Label="Tool categories" Options="ToolPositions" Value="@preferences.ToolsPosition" ValueChanged="value => Set(() => preferences.ToolsPosition = value)" Disabled="@(!ready)" />
+        <SegmentedChoice Label="Active tool controls" Options="ControlPositions" Value="@preferences.ControlsPosition" ValueChanged="value => Set(() => preferences.ControlsPosition = value)" Disabled="@(!ready)" />
+        <SegmentedChoice Label="Button size" Options="ButtonSizes" Value="@preferences.ButtonSize" ValueChanged="value => Set(() => preferences.ButtonSize = value)" Disabled="@(!ready)" />
+        <label class="toggle-row"><input type="checkbox" role="switch" @bind="preferences.ShowTimeline" @bind:after="Save" disabled="@(!ready)" />@L["Show GIF timeline by default"]</label>
     </div>
     <AppDisclosure Class="editor-details"><Header>@L["Category order"]</Header><ChildContent>
         <ol class="editor-layout-order">
@@ -46,6 +46,10 @@
         catch (JSException) { error = "Could not load editor layout preferences."; }
         if (!IsDisposed) StateHasChanged();
     }
+    private static readonly IReadOnlyList<(string, string)> ToolPositions = [("bottom", "Below the image"), ("top", "Above the image")];
+    private static readonly IReadOnlyList<(string, string)> ControlPositions = [("bottom", "Below"), ("right", "Right"), ("left", "Left")];
+    private static readonly IReadOnlyList<(string, string)> ButtonSizes = [("comfortable", "Comfortable"), ("compact", "Compact")];
+    private Task Set(Action change) { change(); return Save(); }
     private async Task Save()
     {
         if (module is null) return;
