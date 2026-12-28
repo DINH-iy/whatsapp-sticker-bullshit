@@ -14,6 +14,12 @@
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
     <MauiVersion>10.0.120</MauiVersion>
   </PropertyGroup>
+  <!-- On a Mac, use the usual JDK 17 and Android SDK folders when the build is not told where they are,
+       so a plain `dotnet publish -f net10.0-android` works. A path passed with -p: still wins. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' And Exists('$(HOME)/Library/Developer/Xamarin/jdk-17/bin/java')">$(HOME)/Library/Developer/Xamarin/jdk-17</JavaSdkDirectory>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' And Exists('$(HOME)/Library/Android/sdk/platform-tools')">$(HOME)/Library/Android/sdk</AndroidSdkDirectory>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
     <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
   </PropertyGroup>
