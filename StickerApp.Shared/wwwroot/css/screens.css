@@ -90,7 +90,7 @@
 .simple-app .pack-grid .pack-card-text { display: flex !important; flex-direction: column; gap: 2px; padding-right: 48px; color: #151719; }
 .simple-app .pack-grid .pack-card-text:hover .pack-card-name { color: inherit; text-decoration: underline; }
 .simple-app .pack-grid .pack-card-name { display: block; font-family: var(--font-heading); font-weight: 700; font-size: calc(24px * var(--app-font-scale, 1)); line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
-.simple-app .pack-grid .pack-card-publisher { font-size: calc(15px * var(--app-font-scale, 1)); color: #151719; }
+.simple-app .pack-grid .pack-card-publisher { max-width: 100%; font-size: calc(15px * var(--app-font-scale, 1)); color: #151719; }
 .simple-app .pack-grid .pack-card small { margin: 0; color: #151719cc; font-size: calc(13px * var(--app-font-scale, 1)); }
 .simple-app .pack-grid .pack-card-actions { position: absolute; right: 12px; bottom: 12px; margin: 0; }
 .simple-app .pack-grid .pack-card-actions .button { width: 44px; height: 44px; border-radius: 12px; background: #ffffff8c; color: #151719; border: 0; }

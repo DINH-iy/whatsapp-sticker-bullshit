@@ -16,6 +16,9 @@ public partial class MainPage : ContentPage
             args.Configuration.MediaTypesRequiringUserActionForPlayback = WebKit.WKAudiovisualMediaTypes.None;
         };
 #endif
+#if ANDROID
+        BackgroundColor = StickerApp.Services.AndroidNativeAppearance.Saved.Background;
+#endif
 #if ANDROID || IOS
         blazorWebView.BlazorWebViewInitialized += (_, args) => PassMicrophone(args);
 #if DEBUG

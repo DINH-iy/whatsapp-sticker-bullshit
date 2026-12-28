@@ -52,6 +52,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IInternetStatus, NativeInternetStatus>();
         builder.Services.AddSingleton(new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, "library")));
 #if ANDROID
+        builder.Services.AddSingleton<INativeAppearance, AndroidNativeAppearance>();
         builder.Services.AddSingleton<IBulkImageImporter, AndroidBulkImageImporter>();
         builder.Services.AddSingleton<IWhatsAppExporter, AndroidWhatsAppExporter>();
         builder.Services.AddSingleton<ISoundStickerExporter, AndroidSoundStickerExporter>();

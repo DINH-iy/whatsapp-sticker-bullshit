@@ -27,10 +27,12 @@ public class MainActivity : MauiAppCompatActivity
         StickerApp.Core.GroupInviteInbox.Receive(Intent?.DataString);
         ReceivePack(Intent);
         if (savedInstanceState is null) ReceiveVideo(Intent);
-        // Native system bars use the neutral app background rather than MAUI's default purple.
-        if (Window is { } window &&
-            AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView) is { } controller)
-            controller.AppearanceLightStatusBars = false;
+        // Until the page has loaded, the bars use the theme from last time.
+        if (Window is { } window)
+        {
+            var (background, dark) = StickerApp.Services.AndroidNativeAppearance.Saved;
+            StickerApp.Services.AndroidNativeAppearance.ApplyBars(window, background, dark);
+        }
     }
 
     protected override void OnNewIntent(Intent? intent)
