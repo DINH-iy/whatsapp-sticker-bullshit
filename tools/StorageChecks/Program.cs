@@ -843,6 +843,7 @@ try
     checks += await EditableBackupChecks.RunAsync(root, png, webp, animated);
     checks += await SoundVideoChecks.RunAsync(png);
     checks += await SoundStorageChecks.RunAsync(root, png, webp);
+    checks += await BackupChecks.RunAsync(root, png, webp, gif);
     Console.WriteLine($"Passed {checks} storage checks.");
 }
 finally

@@ -56,7 +56,7 @@ else
     </button>
 }
 <label class="row-item file-button">
-    <Icon Name="download" /><span><strong>@L["Pack file"]</strong><small>@(PackId is null ? L["Open a .wastickers pack file as a new pack."] : L.Format("Add its stickers to {0}", PackName ?? ""))</small></span><Icon Name="right" />
+    <Icon Name="download" /><span><strong>@L["Pack file"]</strong><small>@(PackId is null ? L["Open a .wastickers or .zip pack file as a new pack."] : L.Format("Add its stickers to {0}", PackName ?? ""))</small></span><Icon Name="right" />
     <InputFile OnChange="OnImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@Disabled" aria-label="@L["Import pack file"]" />
 </label>
 </div>

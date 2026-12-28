@@ -46,7 +46,8 @@ npm run report --prefix tools/E2E
 | Copy versus replace | Different IDs and owned files for copies; unchanged template hash; replacement keeps the existing sticker identity/count |
 | Folders | Create, bulk move, filter, rename, reload, remove, retained media and unfiled membership |
 | List / tile views | Library, pack overview and pack contents; separate preferences, reload persistence, controls within the viewport |
-| Pack files | `.wastickers` and `.wasstickers` with `application/octet-stream`, both import entry points, real ZIP validation, reload, invalid-file recovery |
+| Full backup | Exported pack ZIP imports again; full backup downloads without API keys and restores packs, profile and preferences on an empty app; wrong files are explained |
+| Pack files | `.wastickers`, `.wasstickers` and `.zip` with `application/octet-stream`, both import entry points, real ZIP validation, reload, invalid-file recovery |
 
 `fixtures/artwork.webp` is a generated red test rectangle encoded with the app's real WebP encoder. All PNG/GIF/ZIP inputs are deterministic fixtures generated locally. The older `tools/EditorChecks/browser` fixtures remain useful for detailed raster/codec checks; they are module integration checks rather than substitutes for this UI suite.
 

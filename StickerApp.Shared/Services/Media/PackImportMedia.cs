@@ -15,8 +15,20 @@ public static class PackImportMedia
         return still is null ? bytes : Convert.FromBase64String(still[(still.IndexOf(',') + 1)..]);
     }
 
-    public static string PickerAccept(object? formFactor)
+    private static readonly string[] PackExtensions = [".wastickers", ".wasstickers", ".zip"];
+
+    // Android's document picker matches MIME types only and greys out everything for bare extensions.
+    // Unknown extensions such as .wastickers are reported there as generic binary files.
+    private const string AndroidArchiveTypes = ",application/zip,application/x-zip-compressed,application/octet-stream";
+
+    public static string PickerAccept(IFormFactor formFactor) => string.Join(',', PackExtensions) + ArchiveTypes(formFactor);
+    public static string BackupPickerAccept(IFormFactor formFactor) => ".zip" + ArchiveTypes(formFactor);
+    private static string ArchiveTypes(IFormFactor formFactor) =>
+        formFactor.GetPlatform().StartsWith("Android", StringComparison.Ordinal) ? AndroidArchiveTypes : "";
+
+    public static void RequirePackFile(string fileName)
     {
-        return ".wastickers,.wasstickers";
+        if (!PackExtensions.Contains(Path.GetExtension(fileName), StringComparer.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose a .wastickers or .zip pack file.");
     }
 }

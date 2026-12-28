@@ -186,8 +186,7 @@ public partial class Home
         busyText = "Importing pack…";
         try
         {
-            if (!new[] { ".wastickers", ".wasstickers" }.Contains(Path.GetExtension(args.File.Name), StringComparer.OrdinalIgnoreCase))
-                throw new InvalidDataException("Choose a .wastickers pack file.");
+            StickerApp.Shared.Services.PackImportMedia.RequirePackFile(args.File.Name);
             await using var input = args.File.OpenReadStream(PackArchive.MaxArchiveBytes);
             var importedPack = await Store.ImportPackAsync(input, normalizeMedia: bytes => StickerApp.Shared.Services.PackImportMedia.NormalizeAsync(JS, bytes), destinationPackId: activePack);
             selected.Clear();

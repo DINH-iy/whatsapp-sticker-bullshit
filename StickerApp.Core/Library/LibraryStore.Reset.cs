@@ -49,7 +49,7 @@ public sealed partial class LibraryStore
                     files.Add(index);
                     files.Add(index + ".tmp");
                 }
-                foreach (var file in new[] { settingsFile, MediaSettingsFile, ProfileFile, Path.Combine(DefaultRoot, "profile-identity.json") })
+                foreach (var file in new[] { settingsFile, MediaSettingsFile, ProfileFile, IdentityFile })
                 {
                     files.Add(file); files.Add(file + ".tmp");
                 }

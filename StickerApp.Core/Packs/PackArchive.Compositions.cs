@@ -4,7 +4,7 @@ namespace StickerApp.Core;
 
 public static partial class PackArchive
 {
-    private static void ValidateComposition(byte[] bytes)
+    internal static void ValidateComposition(byte[] bytes)
     {
         try
         {

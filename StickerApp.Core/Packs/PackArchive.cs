@@ -145,6 +145,8 @@ public static partial class PackArchive
         temporary.Position = 0;
 
         using var archive = new ZipArchive(temporary, ZipArchiveMode.Read, leaveOpen: true);
+        if (archive.GetEntry(LibraryBackup.ManifestName) is not null)
+            throw new InvalidDataException("This is a full backup, not a single pack. Restore it in Settings → Backup & transfer.");
         if (archive.Entries.Count is < 1 or > 91 ||
             archive.Entries.Select(entry => entry.FullName).Distinct(StringComparer.Ordinal).Count() != archive.Entries.Count)
             throw new InvalidDataException("The pack archive contains unexpected or repeated files.");

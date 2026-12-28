@@ -19,7 +19,7 @@ public sealed partial class LibraryStore
             var profile = File.Exists(ProfileFile)
                 ? JsonSerializer.Deserialize<LocalProfile>(await File.ReadAllTextAsync(ProfileFile), Json) ?? new()
                 : new();
-            var identityPath = Path.Combine(DefaultRoot, "profile-identity.json");
+            var identityPath = IdentityFile;
             ProfileIdentity identity;
             if (File.Exists(identityPath))
                 identity = JsonSerializer.Deserialize<ProfileIdentity>(await File.ReadAllTextAsync(identityPath), Json)

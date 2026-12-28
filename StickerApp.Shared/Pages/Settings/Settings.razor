@@ -73,6 +73,7 @@
     <h2 class="settings-group-title">@L["Library & sharing"]</h2>
     <SettingsSection Title="@L["Library statistics & storage"]"><LibraryStatisticsSettings @ref="fontStatistics" /></SettingsSection>
 
+    <SettingsSection Title="@L["Backup & transfer"]" Anchor="backup"><BackupSettings /></SettingsSection>
     <SettingsSection Title="@L["GIF search"]" Anchor="gif-search"><GifSearchSettings /></SettingsSection>
     <SettingsSection Title="@L["Pack sharing"]" Anchor="pack-sharing"><PackSharingSettings /></SettingsSection>
     <h2 class="settings-group-title">@L["Help"]</h2>
@@ -122,7 +123,7 @@
             <p>@L["Open Settings → Developer → Diagnostics & error logs. View log shows recent entries, Close log hides them, and Export log (.txt) downloads a report or opens the phone’s share sheet. Logs are saved locally; nothing is uploaded automatically. Review a report before sharing it."]</p>
         </ChildContent></AppDisclosure>
         <AppDisclosure><Header>@L["How do I import, export, or share a pack?"]</Header><ChildContent>
-            <p>@L["Import pack opens .wastickers files and creates a new pack. Use Pack options → Share or export to export .wastickers for other sticker makers, or an editable ZIP to preserve original GIFs and metadata. Both formats support sharing links after configuring your server. On phones, exporting opens the system share sheet."]</p>
+            <p>@L["Import pack opens .wastickers files or editable ZIP backups and creates a new pack. Use Pack options → Share or export to export .wastickers for other sticker makers, or an editable ZIP to preserve original GIFs and metadata. Both formats support sharing links after configuring your server. On phones, exporting opens the system share sheet."]</p>
             <p>@L["A pack ZIP includes its images. A fingerprint identifies the file; it does not store or encrypt it. Anyone with a sharing link can download that pack."]</p>
         </ChildContent></AppDisclosure>
         <AppDisclosure><Header>@L["What works without internet?"]</Header><ChildContent>
@@ -132,6 +133,7 @@
         </ChildContent></AppDisclosure>
         <AppDisclosure><Header>@L["Do my phones sync automatically?"]</Header><ChildContent>
             <p>@L["Each installed Android/iPhone app keeps its own library. The browser and Home Screen web app use the library on the computer hosting Stik-er-in and need a connection to it. Use pack files or sharing links to move packs between native apps. Automatic syncing and separate browser libraries for each friend are planned for later."]</p>
+            <p>@L["To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there."]</p>
         </ChildContent></AppDisclosure>
     </section>
 </SettingsSection>

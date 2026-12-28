@@ -20,17 +20,23 @@ public sealed partial class LibraryStore
         finally { gate.Release(); }
     }
 
-    public async Task SaveProfileAsync(LocalProfile profile)
+    private static LocalProfile CleanProfile(LocalProfile profile)
     {
         var username = profile.Username.Trim();
         var firstName = profile.FirstName.Trim();
         if (username.Length > 40 || firstName.Length > 80 || username.Any(char.IsControl) || firstName.Any(char.IsControl))
             throw new InvalidDataException("Use a username up to 40 characters and a first name up to 80 characters.");
         if (profile.Picture is not null) PackCover.ReadBytes(profile.Picture);
+        return profile with { Username = username, FirstName = firstName };
+    }
+
+    public async Task SaveProfileAsync(LocalProfile profile)
+    {
+        profile = CleanProfile(profile);
         await gate.WaitAsync();
         try
         {
-            await File.WriteAllTextAsync(ProfileFile + ".tmp", JsonSerializer.Serialize(profile with { Username = username, FirstName = firstName }, Json));
+            await File.WriteAllTextAsync(ProfileFile + ".tmp", JsonSerializer.Serialize(profile, Json));
             File.Move(ProfileFile + ".tmp", ProfileFile, true);
         }
         finally { gate.Release(); }

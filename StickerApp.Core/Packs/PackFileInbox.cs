@@ -1,7 +1,8 @@
 namespace StickerApp.Core;
 
 // Copy granted URIs while the platform permission is valid. The staged archive
-// survives process restarts; importing always goes through PackArchive validation.
+// survives process restarts; importing always goes through archive validation.
+// Full backups arrive here too, so the size limit is the backup limit.
 public static class PackFileInbox
 {
     public static event Action? Changed;
@@ -24,7 +25,7 @@ public static class PackFileInbox
                 while ((read = await source.ReadAsync(buffer)) > 0)
                 {
                     total += read;
-                    if (total > PackArchive.MaxArchiveBytes) throw new InvalidDataException("This pack file is too large.");
+                    if (total > LibraryBackup.MaxBytes) throw new InvalidDataException("This pack file is too large.");
                     await output.WriteAsync(buffer.AsMemory(0, read));
                 }
             }

@@ -96,7 +96,7 @@ test('library and pack lists preserve their independent preferences and keep act
     await expect(page.locator('.image-grid')).not.toHaveClass(/library-list-view/);
 });
 
-for (const extension of ['wasstickers', 'wastickers']) {
+for (const extension of ['wasstickers', 'wastickers', 'zip']) {
     test(`import a generic-binary .${extension} pack through the actual file picker`, async ({ page, app }) => {
         await openLibrary(page, app);
         const name = await importImage(page, app, { buffer: png() }); await waitReady(page, app, name);
@@ -107,7 +107,7 @@ for (const extension of ['wasstickers', 'wastickers']) {
             await openAddSheet(page);
         } else await page.goto(app.url + '/');
         const picker = page.getByLabel('Import pack file', { exact: true });
-        await expect(picker).toHaveAttribute('accept', '.wastickers,.wasstickers');
+        await expect(picker).toHaveAttribute('accept', '.wastickers,.wasstickers,.zip');
         await picker.setInputFiles({ name: `Fixture.${extension}`, mimeType: 'application/octet-stream', buffer });
         await expect(page.getByRole('heading', { name: 'Imported fixture', exact: true })).toBeVisible();
         await expect(page.locator('.image-card')).toHaveCount(1);
@@ -138,7 +138,9 @@ for (const extension of ['png', 'gif', 'zip']) {
     await openLibrary(page, app);
     await page.goto(app.url + '/');
     await page.getByLabel('Import pack file', { exact: true }).setInputFiles({ name: 'wrong.' + extension, mimeType: 'application/octet-stream', buffer: png() });
-    await expect(page.getByRole('alert')).toContainText('Choose a .wastickers pack file.');
+    // A real .zip name still has to hold a real pack.
+    if (extension === 'zip') await expect(page.getByRole('alert')).toBeVisible();
+    else await expect(page.getByRole('alert')).toContainText('Choose a .wastickers or .zip pack file.');
     expect((await app.library()).Stickers).toHaveLength(0);
     expect((await app.library()).Packs).toHaveLength(0);
  });

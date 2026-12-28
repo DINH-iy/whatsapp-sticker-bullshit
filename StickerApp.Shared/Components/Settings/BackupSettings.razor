@@ -1,0 +1,235 @@
+@implements IDisposable
+@inject LibraryStore Store
+@inject AppLog Log
+@inject IJSRuntime JS
+@inject IServiceProvider Services
+@inject StickerApp.Shared.Services.IFormFactor FormFactor
+@inject StickerApp.Shared.Services.IPackFileSaver FileSaver
+<section class="settings-card sound-settings" id="backup" aria-labelledby="backup-title">
+    <h2 id="backup-title">@L["Backup & transfer"]</h2>
+    <p class="helper">@L["Move everything to a new phone or keep a safe copy. The backup is one ZIP file."]</p>
+    <label class="toggle-row sound-setting"><span><strong>@L["Packs and stickers"]</strong><small>@L["All packs, stickers, sounds, folders, favourites, kept originals and editable layers."]</small></span>
+        <input type="checkbox" role="switch" @bind="exportLibrary" disabled="@working" /></label>
+    <label class="toggle-row sound-setting"><span><strong>@L["Profile and settings"]</strong><small>@L["Your name, photo, app settings and preferences."]</small></span>
+        <input type="checkbox" role="switch" @bind="exportProfile" disabled="@working" /></label>
+    @if (exportProfile)
+    {
+        <label class="toggle-row sound-setting"><span><strong>@L["Include sharing logins and API keys"]</strong><small>@L["Lets the new phone use your friends group, pack sharing and GIF search right away. Anyone with this file can use them too, so keep it private."]</small></span>
+        <input type="checkbox" role="switch" @bind="exportConnections" disabled="@working" /></label>
+    }
+    <div class="settings-actions">
+        <button class="button primary" type="button" @onclick="Export" disabled="@(working || !exportLibrary && !exportProfile)"><Icon Name="share" />@L["Export backup"]</button>
+    </div>
+
+    <h3 class="settings-subheading">@L["Restore a backup"]</h3>
+    <p class="helper">@L["Nothing already in this app is deleted: packs and stickers are added to your library. Restoring a profile replaces your current name, photo and settings."]</p>
+    @if (info is null)
+    {
+        <div class="settings-actions">
+            <label class="button file-button"><Icon Name="folder-import" />@L["Choose backup file"]
+                <InputFile OnChange="Choose" accept="@StickerApp.Shared.Services.PackImportMedia.BackupPickerAccept(FormFactor)" disabled="@working" aria-label="@L["Choose backup file"]" />
+            </label>
+        </div>
+    }
+    else
+    {
+        <p><strong>@L.Format("Backup from {0}", info.CreatedUtc.ToLocalTime().ToString("d"))</strong></p>
+        @if (info.HasLibrary)
+        {
+            <label class="toggle-row"><input type="checkbox" role="switch" @bind="restoreLibrary" disabled="@working" />@L.Format("{0} packs and {1} stickers", info.Packs, info.Stickers)</label>
+        }
+        @if (info.HasProfile)
+        {
+            <label class="toggle-row"><input type="checkbox" role="switch" @bind="restoreProfile" disabled="@working" /><span>@L["Profile and settings"]@(info.Username.Length > 0 ? $" ({info.Username})" : "")</span></label>
+        }
+        @if (info.HasConnections && restoreProfile)
+        {
+            <label class="toggle-row"><input type="checkbox" role="switch" @bind="restoreConnections" disabled="@working" />@L["Also restore sharing logins and API keys"]</label>
+        }
+        <div class="settings-actions">
+            <button class="button primary" type="button" @onclick="Restore" disabled="@(working || !restoreLibrary && !restoreProfile)">@L["Restore backup"]</button>
+            <button class="button" type="button" @onclick="Forget" disabled="@working">@L["Cancel"]</button>
+        </div>
+    }
+
+    @if (working)
+    {
+        <div role="status">
+            <p>@L[status]</p>
+            @if (progress is { Total: > 0 } current) { <progress max="@current.Total" value="@current.Completed" aria-label="@L[status]"></progress> }
+            <p class="helper">@L["Keep the app open until this finishes."]</p>
+        </div>
+    }
+    @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+    @foreach (var line in notices) { <p class="settings-success" role="status">@line</p> }
+    @if (needsReload) { <button class="button primary" type="button" @onclick="Reload"><Icon Name="rotate" />@L["Reload app"]</button> }
+</section>
+
+@code {
+    private bool exportLibrary = true, exportProfile = true, exportConnections;
+    private bool restoreLibrary, restoreProfile, restoreConnections;
+    private bool working, needsReload, disposed;
+    private string status = "";
+    private string? error, file, inboxFile;
+    private BackupProgress? progress;
+    private BackupInfo? info;
+    private readonly List<string> notices = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        PackFileInbox.Changed += InboxChanged;
+        await ReadInbox();
+    }
+    private void InboxChanged() => _ = InvokeAsync(async () => { if (!disposed) { await ReadInbox(); StateHasChanged(); } });
+
+    // A backup opened from the phone's Files app waits in the inbox.
+    private async Task ReadInbox()
+    {
+        var pending = PackFileInbox.Peek();
+        if (inboxFile is not null && pending != inboxFile && !working) { inboxFile = null; info = null; }
+        if (working || info is not null || pending is null || !LibraryBackup.IsBackupFile(pending)) return;
+        await Run("Reading backup…", async () => { await Inspect(pending); inboxFile = pending; });
+    }
+
+    private async Task Inspect(string path)
+    {
+        await using var stream = File.OpenRead(path);
+        info = await LibraryStore.ReadBackupInfoAsync(stream);
+        restoreLibrary = info.HasLibrary;
+        restoreProfile = info.HasProfile;
+        restoreConnections = info.HasConnections;
+    }
+
+    private Task Export() => Run("Creating backup…", async () =>
+    {
+        BackupDeviceSettings? device = null;
+        if (exportProfile)
+        {
+            await using var module = await ImportModule();
+            var excluded = exportConnections ? [] : LibraryBackup.ConnectionKeys;
+            var feedback = Feedback?.Settings;
+            device = new()
+            {
+                Preferences = await module.InvokeAsync<Dictionary<string, string>>("read", (object)excluded),
+                VibrationEnabled = feedback?.Enabled, VibrationIntensity = feedback?.Intensity
+            };
+        }
+        await using var stream = new FileStream(TemporaryPath(), FileMode.CreateNew, FileAccess.ReadWrite,
+            FileShare.None, 64 * 1024, FileOptions.Asynchronous | FileOptions.DeleteOnClose);
+        var result = await Store.ExportBackupAsync(stream, exportLibrary, device, Report());
+        await FileSaver.SaveAsync(result.FileName, stream);
+        notices.Add(exportLibrary ? L.Format("Backup ready: {0} packs and {1} stickers.", result.Packs, result.Stickers) : L["Profile backup ready."]);
+        if (result.SkippedStickers > 0) notices.Add(L.Format("{0} stickers were left out because their image files are missing.", result.SkippedStickers));
+    });
+
+    private Task Choose(InputFileChangeEventArgs args) => Run("Reading backup…", async () =>
+    {
+        DeleteTemporary();
+        file = TemporaryPath();
+        await using (var input = args.File.OpenReadStream(LibraryBackup.MaxBytes))
+        await using (var output = File.Create(file))
+        {
+            var buffer = new byte[256 * 1024];
+            var updated = Environment.TickCount64;
+            long total = 0;
+            int count;
+            while ((count = await input.ReadAsync(buffer)) > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, count));
+                total += count;
+                if (Environment.TickCount64 - updated < 100) continue;
+                updated = Environment.TickCount64;
+                progress = new((int)(total * 100 / args.File.Size), 100);
+                StateHasChanged();
+            }
+        }
+        await Inspect(file);
+    });
+
+    private Task Restore() => Run("Restoring backup…", async () =>
+    {
+        var path = inboxFile ?? file ?? throw new InvalidOperationException("Choose the backup file again.");
+        BackupRestore result;
+        await using (var stream = File.OpenRead(path))
+            result = await Store.RestoreBackupAsync(stream, restoreLibrary, restoreProfile, Report());
+        if (restoreLibrary)
+        {
+            notices.Add(L.Format("Added {0} packs and {1} stickers.", result.PacksAdded, result.StickersAdded));
+            if (result.AlreadyPresent > 0) notices.Add(L.Format("{0} stickers were already here.", result.AlreadyPresent));
+        }
+        if (result.Device is { } device)
+        {
+            needsReload = true;
+            await ApplyDevice(device);
+            notices.Add(L["Your profile and settings are restored. Reload the app to apply them."]);
+        }
+        Clear();
+    });
+
+    private async Task ApplyDevice(BackupDeviceSettings device)
+    {
+        if (device.VibrationEnabled is { } enabled) Feedback?.Configure(enabled, device.VibrationIntensity ?? 25);
+        await using var module = await ImportModule();
+        await module.InvokeVoidAsync("write", device.Preferences, restoreConnections ? [] : LibraryBackup.ConnectionKeys);
+        if (await module.InvokeAsync<string?>("customFont") is not { } font) return;
+        try { await module.InvokeVoidAsync("applyFont", (await Store.ReadFontAsync(font)).Data); }
+        // Without its file the app shows the system font; everything else is restored.
+        catch (Exception exception) when (exception is JSException or IOException or InvalidOperationException) { Log.Error("Restore app font", exception); }
+    }
+
+    private async Task Run(string label, Func<Task> action)
+    {
+        if (working) return;
+        working = true; status = label; error = null; progress = null; notices.Clear();
+        StateHasChanged();
+        try { await action(); }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or InvalidOperationException
+            or UnauthorizedAccessException or System.Text.Json.JsonException or JSException or OperationCanceledException)
+        {
+            Log.Error("Backup", exception);
+            error = exception.Message;
+        }
+        finally { working = false; }
+    }
+
+    private IProgress<BackupProgress> Report()
+    {
+        var updated = 0L;
+        return new Progress<BackupProgress>(value =>
+        {
+            if (disposed || !working || value.Completed < value.Total && Environment.TickCount64 - updated < 100) return;
+            updated = Environment.TickCount64;
+            progress = value;
+            StateHasChanged();
+        });
+    }
+
+    private async Task Reload()
+    {
+        if (Services.GetService(typeof(StickerApp.Shared.Services.IAppRestart)) is StickerApp.Shared.Services.IAppRestart native)
+        {
+            await native.RestartAsync();
+            return;
+        }
+        await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/factory-reset.js");
+        try { await module.InvokeVoidAsync("restart"); } catch (JSDisconnectedException) { }
+    }
+
+    private void Forget() { notices.Clear(); error = null; Clear(); }
+    private void Clear()
+    {
+        info = null;
+        DeleteTemporary();
+        if (inboxFile is { } path) { inboxFile = null; PackFileInbox.Remove(path); }
+    }
+    private void DeleteTemporary()
+    {
+        if (file is null) return;
+        try { File.Delete(file); } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+        file = null;
+    }
+    private static string TemporaryPath() => Path.Combine(Path.GetTempPath(), $"sticker-backup-{Guid.NewGuid():N}.zip");
+    private ValueTask<IJSObjectReference> ImportModule() => JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/backup.js");
+    private StickerApp.Shared.Services.ITapFeedback? Feedback => Services.GetService(typeof(StickerApp.Shared.Services.ITapFeedback)) as StickerApp.Shared.Services.ITapFeedback;
+    public void Dispose() { disposed = true; PackFileInbox.Changed -= InboxChanged; if (!working) DeleteTemporary(); }
+}

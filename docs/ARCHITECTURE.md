@@ -116,7 +116,7 @@ The image editor's Fit artwork to maximum action scans alpha bounds across every
 
 Raster and layered editors offer Save a copy alongside replacement. White meme templates add separate background and editable caption layers above, below or both; artwork is fitted into the remaining canvas. Existing saved templates can be opened and copied; device image templates can be loaded as layers.
 
-Android VIEW intents and iOS document types register the common `.wastickers`, `.wasticker` and `.wassticker` spellings. `PackFileInbox` stages granted file streams with a 100 MB limit and a bounded durable queue. `PackFileReceiver` imports staged archives only through the existing validated archive reader. Browser file pickers request `.wastickers` and `.wasstickers` extensions. Android requests binary/archive sticker MIME types because providers frequently label custom extensions as generic binary files. Both in-app import handlers enforce those extensions before archive validation; images, GIFs and ordinary ZIP filenames are rejected. OS file pickers may still display files outside the requested types.
+Android VIEW intents and iOS document types register the common `.wastickers`, `.wasticker` and `.wassticker` spellings. `PackFileInbox` stages granted file streams with a 100 MB limit and a bounded durable queue. `PackFileReceiver` imports staged archives only through the existing validated archive reader. File pickers request `.wastickers`, `.wasstickers` and `.zip`; the app exports editable packs as `.stickerpack.zip`. Android requests binary/archive sticker MIME types because providers frequently label custom extensions as generic binary files. Both in-app import handlers enforce those extensions before archive validation; image and GIF filenames are rejected, and a ZIP must contain a valid pack. OS file pickers may still display files outside the requested types.
 
 ## Media and library performance
 
@@ -127,3 +127,12 @@ Library navigation reads metadata without constructing original-media data URLs.
 `compression-search.js` probes up to three representative frames, selects a starting quality/detail pass, and then verifies the exact final byte budget. Failed estimates fall through to lower settings without dropping frames or changing duration. Probes reuse at most three normalized frames (12 MiB maximum) and 4 MiB of encoded samples. Short animations and working-source exports skip probing. Successful final encodes have a separate 4 MiB/eight-entry, five-minute memory cache keyed by a SHA-256 digest of the input and conversion settings; failures and working exports are not cached, and no input strings are retained in that result cache. Cancellation is checked during hashing, sampling and encoding. Progress includes sampling/encoding phase and encoder-call counts for diagnostics/tests.
 
 These changes reduce unnecessary rendering, media reads and encoder calls. Physical-device power profiling is still required to establish battery savings; desktop/browser timings and counters are not energy measurements.
+
+## Full backups
+
+`LibraryStore.Backup.cs` writes and restores one ZIP (`backup.json` plus `media/`) from **Settings → Backup & transfer**. It holds the library, the profile and settings, or both. Fonts are always included because the app font is a profile preference.
+
+- Restoring merges by ID: existing packs and stickers are kept and repeating a restore adds nothing twice. Profile fields and settings are replaced. The save folder is never restored.
+- Every file is checked against its SHA-256 and gets a new name before one atomic index write, so a damaged backup changes nothing. The 10-pack limit applies.
+- `backup.js` copies browser preferences. The entries in `LibraryBackup.ConnectionKeys` hold tokens and API keys and are exported only when the user switches that on. Add new secret keys to that list.
+- When a sticker, saved sound or setting gains a new stored file or field, add it to export, restore and `tools/StorageChecks/BackupChecks.cs`.

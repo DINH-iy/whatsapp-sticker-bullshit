@@ -17,12 +17,13 @@
 <header class="page-header screen-header">
     <h1>@L["My packs"]</h1>
     <div class="header-actions">
-        <label class="button icon-button file-button" title="@L["Open a .wastickers pack file"]">
+        <label class="button icon-button file-button" title="@L["Open a .wastickers or .zip pack file"]">
             <Icon Name="download" /><span class="visually-hidden">@L["Import pack"]</span>
             <InputFile OnChange="ImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@busy" aria-label="@L["Import pack file"]" />
         </label>
         @if (library.Packs.Count > 0)
         {
+            <a class="button icon-button" href="settings#backup" title="@L["Export all"]" aria-label="@L["Export all"]"><Icon Name="share" /></a>
             <button class="button primary" type="button" disabled="@(busy || library.Packs.Count >= 10)" @onclick="() => showCreate = true">@L["New pack"]</button>
         }
     </div>
@@ -56,6 +57,7 @@
         <label class="link-button file-button">@L["Open a pack file"]
             <InputFile OnChange="ImportPack" accept="@StickerApp.Shared.Services.PackImportMedia.PickerAccept(FormFactor)" disabled="@busy" aria-label="@L["Open a pack file"]" />
         </label>
+        <a class="link-button" href="settings#backup">@L["Restore a backup"]</a>
     </section>
 }
 else if (browse is null)

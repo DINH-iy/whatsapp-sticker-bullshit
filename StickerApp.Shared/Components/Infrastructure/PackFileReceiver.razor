@@ -7,11 +7,15 @@
 {
     <div class="status-info" role="status"><p class="error">@L.Error(error)</p><button class="button" @onclick="() => { error = null; PackFileInbox.ClearError(); }">@L["Dismiss"]</button></div>
 }
-@if (pending is not null && later == pending)
+@if (pending is not null && isBackup)
+{
+    <div class="status-info" role="status"><p>@L["A full backup is ready to restore."]</p><a class="button" href="settings#backup">@L["Open Backup & transfer"]</a><button class="button" type="button" @onclick="Discard">@L["Discard"]</button></div>
+}
+else if (pending is not null && later == pending)
 {
     <div class="status-info pack-received-later" role="status"><p>@L["A sticker pack is waiting."]</p><button class="button" type="button" @onclick="() => later = null">@L["Review"]</button></div>
 }
-<BottomSheet Open="@(pending is not null && later != pending)" Title="@L["Someone sent a pack"]" CloseLabel="Later" Class="pack-received-sheet" OnClose="() => later = pending"><ChildContent>
+<BottomSheet Open="@(pending is not null && !isBackup && later != pending)" Title="@L["Someone sent a pack"]" CloseLabel="Later" Class="pack-received-sheet" OnClose="() => later = pending"><ChildContent>
     @if (pending is not null)
     {
         <section class="pack-received-card" aria-label="@(preview?.Name ?? L["Pack file"])">
@@ -41,12 +45,13 @@
     private sealed record Preview(string Name, string Publisher, int Count, int Sounds, IReadOnlyList<string> Thumbnails);
     private string? pending, error, previewFor, later;
     private Preview? preview;
-    private bool working, reading;
+    private bool working, reading, isBackup;
     protected override void OnInitialized() { PackFileInbox.Changed += Refresh; Refresh(); }
     private void Refresh() => _ = InvokeAsync(async () =>
     {
-        pending = PackFileInbox.Peek(); error = PackFileInbox.Error; StateHasChanged();
-        if (pending is not null && pending != previewFor) await ReadPreview(pending);
+        pending = PackFileInbox.Peek(); error = PackFileInbox.Error;
+        isBackup = pending is not null && LibraryBackup.IsBackupFile(pending); StateHasChanged();
+        if (pending is not null && !isBackup && pending != previewFor) await ReadPreview(pending);
     });
     // Shows what the pack holds before adding it; a pack that can't be read still offers Add pack, which reports the real error.
     private async Task ReadPreview(string path)
