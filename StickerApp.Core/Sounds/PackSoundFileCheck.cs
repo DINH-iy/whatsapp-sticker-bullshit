@@ -42,13 +42,14 @@ public static class PackSoundFileCheck
         long last = -1;
         int offset = 0, completed = 0;
         long pending = 0; // Samples in packets finished since the last page with a position.
-        var packetStart = true;
+        bool packetStart = true, ended = false;
         while (offset < bytes.Length)
         {
             if (offset + 27 > bytes.Length || !bytes.AsSpan(offset, 4).SequenceEqual("OggS"u8)) throw new InvalidDataException("The encoded Ogg file is damaged.");
             var granule = BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(offset + 6));
             int segments = bytes[offset + 26], body = offset + 27 + segments;
             if (body > bytes.Length) throw new InvalidDataException("The encoded Ogg file is incomplete.");
+            ended = (bytes[offset + 5] & 4) != 0;
             var finished = false;
             for (var i = 0; i < segments; i++)
             {
@@ -70,11 +71,12 @@ public static class PackSoundFileCheck
             }
             offset = body;
         }
+        if (!ended) throw new InvalidDataException("The encoded Opus sound has no end-of-stream mark.");
         return (last - preSkip) * 1000.0 / OpusRate;
     }
 
     /// <summary>Length of one Opus packet at 48 kHz (RFC 6716, section 3.1).</summary>
-    private static int PacketSamples(ReadOnlySpan<byte> packet)
+    internal static int PacketSamples(ReadOnlySpan<byte> packet)
     {
         var config = packet[0] >> 3;
         var frame = config < 12 ? new[] { 480, 960, 1920, 2880 }[config & 3] : config < 16 ? 480 << (config & 1) : 120 << (config & 3);

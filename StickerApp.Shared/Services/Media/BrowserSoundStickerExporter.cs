@@ -33,7 +33,7 @@ public sealed class BrowserSoundStickerExporter(IJSRuntime js, IPackFileSaver sa
         return DeviceAccess.Granted;
     }
 
-    public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default) =>
+    public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, bool m4a = false, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("Open the Android or iPhone app to add packs with sound to WhatsApp.");
 
     public bool CanOpenWhatsApp => false;

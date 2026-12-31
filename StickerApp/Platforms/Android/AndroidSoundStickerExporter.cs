@@ -83,12 +83,12 @@ public sealed class AndroidSoundStickerExporter : ISoundStickerExporter
         finally { TryDelete(path); }
     }
 
-    public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default) =>
+    public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, bool m4a = false, CancellationToken cancellationToken = default) =>
         Task.Run(() =>
         {
             var limit = (long)sampleRate * SoundRules.MaxPackSoundMs / 1000;
             if (samples.Length == 0 || samples.Length > limit) throw new InvalidDataException("Pack sounds must be between 0 and 10 seconds.");
-            return OperatingSystem.IsAndroidVersionAtLeast(29) ? EncodeOpus(samples, sampleRate, cancellationToken) : EncodeM4a(samples, sampleRate, cancellationToken);
+            return !m4a && OperatingSystem.IsAndroidVersionAtLeast(29) ? EncodeOpus(samples, sampleRate, cancellationToken) : EncodeM4a(samples, sampleRate, cancellationToken);
         }, cancellationToken);
 
     [System.Runtime.Versioning.SupportedOSPlatform("android29.0")]
@@ -97,19 +97,18 @@ public sealed class AndroidSoundStickerExporter : ISoundStickerExporter
         // Opus works at 48 kHz.
         var resampled = Resample(samples, sampleRate, 48000);
         var encoded = EncodeAudio(MediaFormat.MimetypeAudioOpus, resampled, 48000, 32_000, cancellationToken);
-        var path = TempFile(".opus");
-        try
+        // The encoder's OpusHead says how many samples to skip; some phones wrap it in Android's own header.
+        var preSkip = 312;
+        if (encoded.Format.GetByteBuffer("csd-0") is { } header)
         {
-            using (var muxer = new MediaMuxer(path, MuxerOutputType.Ogg))
-            {
-                var track = muxer.AddTrack(encoded.Format);
-                muxer.Start();
-                foreach (var sample in encoded.Samples) WriteSample(muxer, track, sample);
-                muxer.Stop();
-            }
-            return new PackSoundFile(File.ReadAllBytes(path), ".opus", "Android MediaCodec Opus + MediaMuxer Ogg");
+            var bytes = new byte[header.Remaining()];
+            header.Duplicate()!.Get(bytes);
+            var at = bytes.AsSpan().IndexOf("OpusHead"u8);
+            if (at >= 0 && bytes.Length >= at + 12) preSkip = bytes[at + 10] | bytes[at + 11] << 8;
         }
-        finally { TryDelete(path); }
+        var packets = encoded.Samples.Select(sample => sample.Data)
+            .Where(data => !data.AsSpan().StartsWith("OpusHead"u8) && !data.AsSpan().StartsWith("AOPUS"u8)).ToList();
+        return new PackSoundFile(OggOpusWriter.Write(packets, preSkip, resampled.Length), ".opus", "Android MediaCodec Opus + app Ogg writer");
     }
 
     private static PackSoundFile EncodeM4a(short[] samples, int sampleRate, CancellationToken cancellationToken)

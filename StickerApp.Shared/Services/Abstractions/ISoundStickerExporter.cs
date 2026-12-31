@@ -46,7 +46,7 @@ public interface ISoundStickerExporter
     Task<DeviceAccess> SaveVideoAsync(byte[] mp4, string fileName, CancellationToken cancellationToken = default);
 
     /// <summary>Encodes mono PCM for a WhatsApp pack: Opus in Ogg where available, otherwise AAC in M4A without an edit list.</summary>
-    Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default);
+    Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, bool m4a = false, CancellationToken cancellationToken = default);
 
     /// <summary>Whether this host can open WhatsApp after saving a video.</summary>
     bool CanOpenWhatsApp { get; }

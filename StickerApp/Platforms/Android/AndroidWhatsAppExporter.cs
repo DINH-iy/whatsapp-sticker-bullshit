@@ -22,10 +22,26 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExp
     {
         var errors = PackRules.Validate(pack, stickers);
         if (errors.Count > 0) throw new InvalidOperationException(string.Join(" ", errors));
+        // WhatsApp refuses a whole pack over one sound, before it asks the person anything. Its real checks are stricter than
+        // the published ones, so try the recommended format, then the other one, and at worst add the pack without sounds.
+        foreach (var format in new[] { SoundFormat.Opus, SoundFormat.M4a })
+        {
+            var (sounds, lost) = await PackSounds.EncodeAsync(store, soundEncoder, stickers, log, format == SoundFormat.M4a);
+            if (await SendAsync(pack, stickers, sounds, lost, mayRetry: sounds.Count > 0) is { } result) return result;
+            // Let this app come back to the front before opening WhatsApp again.
+            await Task.Delay(500);
+        }
+        return (await SendAsync(pack, stickers, [], stickers.Count(sticker => sticker.HasSound), mayRetry: false))!;
+    }
+
+    private enum SoundFormat { Opus, M4a }
+
+    /// <summary>Exports the pack and offers it to WhatsApp. Null when WhatsApp refused its sounds and another try makes sense.</summary>
+    private async Task<PackExportResult?> SendAsync(StickerPack pack, IReadOnlyList<Sticker> stickers, List<PackSounds.Encoded> sounds, int lost, bool mayRetry)
+    {
         // Keep immutable snapshots so WhatsApp never reads a half-edited pack.
-        var (sounds, lost) = await PackSounds.EncodeAsync(store, soundEncoder, stickers, log);
         // A new version whenever the sounds change, so WhatsApp reads the pack again.
-        var exportVersion = pack.Version + "-animated-v2" + (sounds.Count > 0 ? "-sound-" + SoundVersion(sounds) : "");
+        var exportVersion = pack.Version + "-animated-v2" + (sounds.Count > 0 ? "-sound-v2-" + SoundVersion(sounds) : "");
         var folder = Path.Combine(ExportRoot, pack.Id.ToString("N"), exportVersion);
         Directory.CreateDirectory(folder);
         foreach (var s in stickers)
@@ -68,6 +84,7 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExp
         if (!result.Added)
         {
             log.Write("Warning", "WhatsApp pack", $"Refused pack {pack.Id:N}; {stickers.Count} stickers; {sounds.Count} with sound; {lost} sounds left out; result {result.ResultCode}; {WhatsAppVersions()}; reason: {result.Error ?? "none given"}");
+            if (mayRetry && result.Error?.Contains("sound", StringComparison.OrdinalIgnoreCase) == true) return null;
             throw new InvalidOperationException(result.Error is { } reason
                 ? $"WhatsApp refused the sticker pack: {reason}"
                 : "WhatsApp closed without adding the sticker pack and gave no reason.");
@@ -90,7 +107,7 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExp
 
     private static string SoundVersion(IEnumerable<PackSounds.Encoded> sounds)
     {
-        var text = string.Join("|", sounds.Select(sound => sound.Sticker.SoundFileName));
+        var text = string.Join("|", sounds.Select(sound => sound.Sticker.SoundFileName + sound.File.Extension));
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..8].ToLowerInvariant();
     }
 

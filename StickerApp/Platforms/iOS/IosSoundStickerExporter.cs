@@ -88,7 +88,7 @@ public sealed class IosSoundStickerExporter : ISoundStickerExporter
         }
     }
 
-    public async Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default)
+    public async Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, bool m4a = false, CancellationToken cancellationToken = default)
     {
         var limit = (long)sampleRate * SoundRules.MaxPackSoundMs / 1000;
         if (samples.Length == 0 || samples.Length > limit) throw new InvalidDataException("Pack sounds must be between 0 and 10 seconds.");

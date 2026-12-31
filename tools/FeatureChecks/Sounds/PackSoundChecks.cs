@@ -42,6 +42,10 @@ internal static class PackSoundChecks
 
             Require(Math.Abs(PackSoundFileCheck.Validate(OggOpus(50), ".opus") - 993.5) < 1, "A good Opus sound has the wrong length");
             Rejects(OggOpus(50, gapAt: 20), ".opus", "gap");
+            Rejects(OggOpus(50, ends: false), ".opus", "end-of-stream");
+            // The app's own writer: exact length, an end mark, several pages and packets over 255 bytes.
+            var written = OggOpusWriter.Write(Enumerable.Range(0, 130).Select(i => { var packet = new byte[200 + i]; packet[0] = 31 << 3; return packet; }).ToArray(), 312, 48000 * 2);
+            Require(Math.Abs(PackSoundFileCheck.Validate(written, ".opus") - 2000) < 0.01, "The written Opus sound is not trimmed to the original length");
             Rejects(OggOpus(520), ".opus", "10000 ms");
             Rejects(OggOpus(50, header: "AOPUSHDR"), ".opus", "not Opus");
             Rejects(OggOpus(50)[..^5], ".opus", "incomplete");
@@ -66,14 +70,15 @@ internal static class PackSoundChecks
     private sealed class ForeignException(string message) : Exception(message);
 
     /// <summary>An Ogg Opus file of 20 ms packets, one per page, as Android writes it.</summary>
-    private static byte[] OggOpus(int packets, int gapAt = -1, string header = "OpusHead", int packetBytes = 80)
+    private static byte[] OggOpus(int packets, int gapAt = -1, bool ends = true, string header = "OpusHead", int packetBytes = 80)
     {
         using var output = new MemoryStream();
-        void Page(long position, byte[] packet)
+        void Page(long position, byte[] packet, bool last = false)
         {
             var page = new byte[27];
             "OggS"u8.CopyTo(page);
             BitConverter.TryWriteBytes(page.AsSpan(6), position);
+            page[5] = (byte)(last ? 4 : 0);
             page[26] = (byte)(packet.Length / 255 + 1);
             output.Write(page);
             for (var i = 0; i < packet.Length / 255; i++) output.WriteByte(255);
@@ -92,7 +97,7 @@ internal static class PackSoundChecks
             at += i == gapAt ? 4800 : 960;
             var packet = new byte[packetBytes];
             packet[0] = 31 << 3; // 20 ms, one frame.
-            Page(at, packet);
+            Page(at, packet, ends && i == packets - 1);
         }
         return output.ToArray();
     }
@@ -107,7 +112,7 @@ internal static class PackSoundChecks
         public Task<bool> OpenWhatsAppAsync() => Task.FromResult(false);
         public Task<byte[]> CreateVideoAsync(SoundVideoRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<DeviceAccess> SaveVideoAsync(byte[] mp4, string fileName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, CancellationToken cancellationToken = default)
+        public Task<PackSoundFile> EncodePackSoundAsync(short[] samples, int sampleRate, bool m4a = false, CancellationToken cancellationToken = default)
         {
             if (failure is not null) throw failure;
             if (fail) throw new InvalidOperationException("No encoder.");

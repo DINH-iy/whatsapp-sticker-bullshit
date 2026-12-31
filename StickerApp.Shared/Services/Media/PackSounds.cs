@@ -12,7 +12,7 @@ public static class PackSounds
     public sealed record Encoded(Sticker Sticker, PackSoundFile File);
 
     public static async Task<(List<Encoded> Sounds, int Lost)> EncodeAsync(LibraryStore store, ISoundStickerExporter encoder, IEnumerable<Sticker> stickers,
-        AppLog? log = null, CancellationToken cancellationToken = default)
+        AppLog? log = null, bool m4a = false, CancellationToken cancellationToken = default)
     {
         var sounds = new List<Encoded>();
         var lost = 0;
@@ -23,7 +23,7 @@ public static class PackSounds
             {
                 var wav = await store.ReadStickerSoundAsync(sticker) ?? throw new InvalidDataException("The sound file is missing.");
                 var pcm = WavReader.Read(wav);
-                var file = await encoder.EncodePackSoundAsync(pcm.Samples, pcm.SampleRate, cancellationToken);
+                var file = await encoder.EncodePackSoundAsync(pcm.Samples, pcm.SampleRate, m4a, cancellationToken);
                 var ms = PackSoundFileCheck.Validate(file.Bytes, file.Extension);
                 log?.Info("WhatsApp pack", $"Sound of sticker {sticker.Id}: {file.Extension}; {file.Bytes.Length} bytes; {ms:0} ms; {file.Encoder}.");
                 sounds.Add(new Encoded(sticker, file));

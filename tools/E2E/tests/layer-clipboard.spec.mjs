@@ -23,11 +23,12 @@ test('images are pasted into and copied out of the layer editor, by button and k
     await paste.last().click();
     await count(layers, 1);
     await expect(layers.getByRole('alert')).toHaveCount(0);
-    await expect(layers.getByRole('button', { name: /Pasted image/ }).first()).toBeVisible();
+    await openTools();
+    await expect(layers.locator('.layer-stack-item', { hasText: 'Pasted image' })).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('pasted.png') });
 
     // Copy replaces the clipboard with the layer's own PNG, which pastes back with the keyboard.
     await page.evaluate(() => navigator.clipboard.writeText('replaced'));
-    await openTools();
     await layers.getByRole('button', { name: 'Copy image', exact: true }).click();
     await expect(layers.getByText('Image copied.', { exact: true })).toBeVisible();
     expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain('image/png');
