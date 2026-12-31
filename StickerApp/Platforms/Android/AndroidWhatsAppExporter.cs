@@ -65,8 +65,13 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExp
         await File.WriteAllTextAsync(manifest + ".tmp", JsonSerializer.Serialize(new ExportedPack(exportedPack, stickers.ToList(), folder, soundFiles)));
         File.Move(manifest + ".tmp", manifest, true);
         var result = await global::StickerApp.MainActivity.AddStickerPackAsync(pack.Id.ToString("N"), Authority, pack.Name);
-        if (!result)
-            throw new InvalidOperationException("WhatsApp did not add the sticker pack.");
+        if (!result.Added)
+        {
+            log.Write("Warning", "WhatsApp pack", $"Refused pack {pack.Id:N}; {stickers.Count} stickers; {sounds.Count} with sound; {lost} sounds left out; result {result.ResultCode}; {WhatsAppVersions()}; reason: {result.Error ?? "none given"}");
+            throw new InvalidOperationException(result.Error is { } reason
+                ? $"WhatsApp refused the sticker pack: {reason}"
+                : "WhatsApp closed without adding the sticker pack and gave no reason.");
+        }
 
         var added = await MainThread.InvokeOnMainThreadAsync(() => IsWhitelisted(pack.Id.ToString("N")));
         if (!added)
@@ -87,6 +92,17 @@ public sealed class AndroidWhatsAppExporter(LibraryStore store, ISoundStickerExp
     {
         var text = string.Join("|", sounds.Select(sound => sound.Sticker.SoundFileName));
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..8].ToLowerInvariant();
+    }
+
+    private static string WhatsAppVersions()
+    {
+        var found = new List<string>();
+        foreach (var package in new[] { "com.whatsapp", "com.whatsapp.w4b" })
+        {
+            try { found.Add(package + " " + global::Android.App.Application.Context.PackageManager?.GetPackageInfo(package, 0)?.VersionName); }
+            catch (global::Android.Content.PM.PackageManager.NameNotFoundException) { }
+        }
+        return found.Count > 0 ? string.Join(", ", found) : "WhatsApp not found";
     }
 
     private static bool IsWhitelisted(string identifier)

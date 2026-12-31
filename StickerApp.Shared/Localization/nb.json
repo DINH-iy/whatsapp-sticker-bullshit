@@ -2734,5 +2734,7 @@
   "The backup is incomplete: a file is missing. Export it again.": "Sikkerhetskopien er ufullstendig: en fil mangler. Eksporter den på nytt.",
   "The library is too large for one backup file.": "Biblioteket er for stort for én sikkerhetskopifil.",
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Denne sikkerhetskopien legger til {added} pakker, men appen har allerede {existing} og støtter høyst 10. Slett noen pakker først.",
-  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "For å flytte alt til en ny telefon, eksporter en sikkerhetskopi i Innstillinger → Sikkerhetskopi og overføring, send filen til telefonen og gjenopprett den samme sted der."
+  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "For å flytte alt til en ny telefon, eksporter en sikkerhetskopi i Innstillinger → Sikkerhetskopi og overføring, send filen til telefonen og gjenopprett den samme sted der.",
+  "WhatsApp refused the sticker pack: {0}": "WhatsApp avviste klistremerkepakken: {0}",
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp ble lukket uten å legge til klistremerkepakken og oppga ingen grunn."
 }

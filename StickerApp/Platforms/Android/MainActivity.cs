@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using System.Threading.Tasks;
+using StickerApp.Core;
 
 namespace StickerApp;
 
@@ -14,10 +15,16 @@ namespace StickerApp;
 [Activity(Exported = true, LaunchMode = LaunchMode.SingleTop, Theme = "@style/Maui.MainTheme.NoActionBar", MainLauncher = true, ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
+    /// <summary>WhatsApp's answer to a sticker pack; <paramref name="Error"/> is its own reason for refusing one, when it gives any.</summary>
+    internal sealed record AddPackResult(bool Added, string? Error, string ResultCode);
+
+    /// <summary>The app's log, or null while the app is still starting.</summary>
+    internal static AppLog? Log => IPlatformApplication.Current?.Services.GetService<AppLog>();
+
     private const int AddStickerPackRequestCode = 200;
     private const int PickFolderRequestCode = 201;
     private static MainActivity? current;
-    private static TaskCompletionSource<bool>? addStickerPackResult;
+    private static TaskCompletionSource<AddPackResult>? addStickerPackResult;
     private static TaskCompletionSource<Android.Net.Uri>? pickFolderResult;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -61,8 +68,8 @@ public class MainActivity : MauiAppCompatActivity
             using var stream = ContentResolver?.OpenInputStream(uri) ?? throw new IOException("Could not open the shared video.");
             await StickerApp.Core.VideoShareInbox.ReceiveAsync(stream, name, type);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or Java.Lang.SecurityException or Java.IO.IOException or InvalidOperationException)
-        { StickerApp.Core.VideoShareInbox.ReportError(ex.Message); }
+        catch (Exception ex)
+        { Log?.Error("Receive shared video", ex); StickerApp.Core.VideoShareInbox.ReportError(ex.Message); }
     }
 
     private string? DisplayName(Android.Net.Uri uri)
@@ -84,18 +91,18 @@ public class MainActivity : MauiAppCompatActivity
                 ?? throw new IOException("Could not open this pack file.");
             await StickerApp.Core.PackFileInbox.ReceiveAsync(stream);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or Java.Lang.SecurityException or Java.IO.IOException or InvalidOperationException)
-        { StickerApp.Core.PackFileInbox.ReportError(ex.Message); }
+        catch (Exception ex)
+        { Log?.Error("Open pack file", ex); StickerApp.Core.PackFileInbox.ReportError(ex.Message); }
     }
 
-    internal static Task<bool> AddStickerPackAsync(string identifier, string authority, string name)
+    internal static Task<AddPackResult> AddStickerPackAsync(string identifier, string authority, string name)
     {
         if (current is null)
             throw new InvalidOperationException("The Android activity is not available.");
         if (addStickerPackResult is not null)
             throw new InvalidOperationException("Another WhatsApp sticker-pack request is already in progress.");
 
-        var result = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var result = new TaskCompletionSource<AddPackResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         addStickerPackResult = result;
         var intent = new Intent("com.whatsapp.intent.action.ENABLE_STICKER_PACK");
         intent.PutExtra("sticker_pack_id", identifier);
@@ -109,6 +116,12 @@ public class MainActivity : MauiAppCompatActivity
         {
             addStickerPackResult = null;
             throw new InvalidOperationException("Install WhatsApp or WhatsApp Business to add sticker packs.");
+        }
+        catch
+        {
+            // Otherwise every later attempt would report a request still in progress.
+            addStickerPackResult = null;
+            throw;
         }
         return result.Task;
     }
@@ -158,7 +171,10 @@ public class MainActivity : MauiAppCompatActivity
 
         var result = addStickerPackResult;
         addStickerPackResult = null;
-        result?.TrySetResult(resultCode == Result.Ok);
+        string? error = null;
+        try { error = data?.GetStringExtra("validation_error"); }
+        catch (Exception exception) { Log?.Error("WhatsApp pack result", exception); }
+        result?.TrySetResult(new AddPackResult(resultCode == Result.Ok, string.IsNullOrWhiteSpace(error) ? null : error, resultCode.ToString()));
     }
 
     protected override void OnDestroy()

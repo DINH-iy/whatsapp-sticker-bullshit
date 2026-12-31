@@ -204,6 +204,16 @@
 .simple-app .sticker-grid:not(.library-list-view) .sticker-problem-summary { font-size: 12px; }
 .sticker-failure-badge { position: absolute; top: 4px; right: 4px; z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--danger); color: var(--on-danger); font-weight: 800; }
 
+/* Preparing: only the progress fits on a tile; tapping it opens the details sheet */
+.simple-app .sticker-card .sticker-processing-tile { box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 8px; gap: 6px; border: 0; border-radius: 18px; overflow: hidden; color: var(--text); font: inherit; cursor: pointer; }
+.sticker-processing-tile .feedback-spinner { flex: none; margin: 0; }
+.sticker-processing-tile progress { flex: none; width: 80%; height: 6px; margin: 0; }
+.processing-percent { font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.simple-app .sticker-card .sticker-processing-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.sticker-info-progress { display: grid; gap: 8px; margin-bottom: 12px; }
+.sticker-info-progress progress { width: 100%; }
+.sticker-info-progress small { color: var(--muted); }
+
 /* Selection: corner checkbox over the tile */
 .simple-app .sticker-card .sticker-selection-target { position: absolute; top: 6px; left: 6px; z-index: 3; width: 28px; height: 28px; }
 .simple-app .sticker-card .sticker-selection-target .image-select { position: absolute; inset: -8px; width: 44px; height: 44px; margin: 0; opacity: 0; cursor: pointer; }

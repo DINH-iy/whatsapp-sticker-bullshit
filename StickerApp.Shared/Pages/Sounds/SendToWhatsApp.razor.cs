@@ -100,7 +100,8 @@ public partial class SendToWhatsApp
         if (busy) return;
         busy = true; notice = error = null; photosBlocked = false;
         try { await action(); }
-        catch (Exception exception) when (exception is JSException or InvalidOperationException or InvalidDataException or IOException or NotSupportedException or OperationCanceledException)
+        // Everything: phone encoders and WhatsApp also raise Java exceptions.
+        catch (Exception exception)
         {
             Log.Error("Send to WhatsApp", exception);
             error = exception is JSException ? exception.Message.Split('\n')[0] : exception.Message;

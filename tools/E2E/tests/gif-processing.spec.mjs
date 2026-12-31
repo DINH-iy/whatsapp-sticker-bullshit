@@ -41,15 +41,30 @@ for (const fallback of [false, true]) {
     });
 }
 
-test('stopping GIF preparation keeps its source and can resume to completion', async ({ page, app }) => {
+test('stopping GIF preparation keeps its source and can resume to completion', async ({ page, app }, testInfo) => {
     await openLibrary(page, app);
     await importImage(page, app, { name: 'Stopped.gif', mimeType: 'image/gif', buffer: noisyGif() });
-    const stop = page.getByRole('button', { name: 'Stop processing', exact: true });
-    await expect(stop).toBeVisible(); await stop.click();
-    await expect(page.getByRole('button', { name: 'Resume processing', exact: true })).toBeVisible();
+    const tile = page.locator('.sticker-processing-tile');
+    await expect(tile.locator('progress')).toBeVisible();
+    // The tile's progress stays inside its own card: nothing spills over the header or the stickers below.
+    const layout = await tile.evaluate(element => {
+        const card = element.closest('.image-card').getBoundingClientRect();
+        const parts = [element, ...element.querySelectorAll(':scope > :not(.visually-hidden)')].map(part => part.getBoundingClientRect());
+        return { width: card.width, contained: parts.every(part => part.left >= card.left - 1 && part.right <= card.right + 1 && part.top >= card.top - 1 && part.bottom <= card.bottom + 1) };
+    });
+    expect(layout.contained, JSON.stringify(layout)).toBe(true);
+    await testInfo.attach('processing-tile', { body: await page.screenshot({ path: testInfo.outputPath('tile.png') }), contentType: 'image/png' });
+    await tile.click();
+    const sheet = page.getByRole('dialog', { name: 'Stopped', exact: true });
+    const stop = sheet.getByRole('button', { name: 'Stop processing', exact: true });
+    await expect(stop).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('sheet.png') });
+    await stop.click();
+    await expect(sheet.getByRole('button', { name: 'Resume processing', exact: true })).toBeVisible();
     const stopped = (await app.library()).Stickers[0];
     expect(stopped.MimeType).toBe('image/gif'); expect((await app.bytes(stopped.FileName)).length).toBeGreaterThan(0);
-    await page.getByRole('button', { name: 'Resume processing', exact: true }).click();
+    await sheet.getByRole('button', { name: 'Resume processing', exact: true }).click();
+    await sheet.getByRole('button', { name: 'Close sticker details', exact: true }).click();
     await waitReady(page, app, 'Stopped');
     expect((await app.library()).Stickers[0].DurationMs).toBe(960);
 });

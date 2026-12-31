@@ -26,7 +26,14 @@ public sealed class StickerContentProvider : ContentProvider
         }
     }
 
+    /// <summary>WhatsApp sees only a general failure when this provider throws, so the cause goes in the app's log first.</summary>
     public override ICursor? Query(Uri uri, string[]? projection, string? selection, string[]? selectionArgs, string? sortOrder)
+    {
+        try { return ReadCursor(uri); }
+        catch (Exception exception) { MainActivity.Log?.Error("WhatsApp reads pack " + uri.Path, exception); throw; }
+    }
+
+    private static MatrixCursor ReadCursor(Uri uri)
     {
         var segments = uri.PathSegments;
         if (segments is null || segments.Count == 0) throw new Java.Lang.IllegalArgumentException("Missing path.");
@@ -50,7 +57,7 @@ public sealed class StickerContentProvider : ContentProvider
                 foreach (var s in pack.Stickers)
                 {
                     var row = cursor.NewRow() ?? throw new InvalidOperationException("Cannot create cursor row.");
-                    row.Add(new Java.Lang.String(s.FileName)); row.Add(new Java.Lang.String("\U0001F642")); row.Add(new Java.Lang.String(s.Name));
+                    row.Add(new Java.Lang.String(s.FileName)); row.Add(new Java.Lang.String("\U0001F642")); row.Add(new Java.Lang.String(AccessibilityText(s.Name)));
                     row.Add(new Java.Lang.String(pack.Sounds?.GetValueOrDefault(s.FileName) ?? ""));
                 }
             return cursor;
@@ -58,7 +65,25 @@ public sealed class StickerContentProvider : ContentProvider
         throw new Java.Lang.IllegalArgumentException("Unknown sticker URI.");
     }
 
+    /// <summary>WhatsApp rejects a pack when an animated sticker's description is over 255 characters.</summary>
+    private static string AccessibilityText(string? name)
+    {
+        if (name is null || name.Length <= 255) return name ?? "";
+        return name[..(char.IsHighSurrogate(name[254]) ? 254 : 255)];
+    }
+
     public override AssetFileDescriptor? OpenAssetFile(Uri uri, string mode)
+    {
+        try
+        {
+            var file = OpenPackFile(uri, mode);
+            if (file is null) MainActivity.Log?.Write("Warning", "WhatsApp reads pack " + uri.Path, "The requested file is not in the exported pack.");
+            return file;
+        }
+        catch (Exception exception) { MainActivity.Log?.Error("WhatsApp reads pack " + uri.Path, exception); throw; }
+    }
+
+    private static AssetFileDescriptor? OpenPackFile(Uri uri, string mode)
     {
         if (mode != "r") throw new Java.Lang.SecurityException("Read access only.");
         var s = uri.PathSegments;

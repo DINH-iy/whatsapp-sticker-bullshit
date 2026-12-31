@@ -239,7 +239,8 @@ public partial class Home
             if (reload) await Reload();
             Log.Info(operation, "Completed.");
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or InvalidOperationException or NotSupportedException or JSException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        // Everything: Android also throws Java exceptions here, and an error that escapes is not shown next to its action.
+        catch (Exception e)
         {
             var reference = Log.Error(operation, e);
             notice = (e is JSException ? e.Message.Split('\n')[0] : e.Message) + $" Reference: {reference}.";

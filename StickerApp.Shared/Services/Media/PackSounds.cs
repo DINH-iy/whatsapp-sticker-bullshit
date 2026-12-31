@@ -24,12 +24,14 @@ public static class PackSounds
                 var wav = await store.ReadStickerSoundAsync(sticker) ?? throw new InvalidDataException("The sound file is missing.");
                 var pcm = WavReader.Read(wav);
                 var file = await encoder.EncodePackSoundAsync(pcm.Samples, pcm.SampleRate, cancellationToken);
-                if (file.Bytes.Length > SoundRules.MaxPackSoundBytes) throw new InvalidDataException("The encoded sound is larger than 256 KB.");
+                var ms = PackSoundFileCheck.Validate(file.Bytes, file.Extension);
+                log?.Info("WhatsApp pack", $"Sound of sticker {sticker.Id}: {file.Extension}; {file.Bytes.Length} bytes; {ms:0} ms; {file.Encoder}.");
                 sounds.Add(new Encoded(sticker, file));
             }
-            catch (Exception exception) when (exception is InvalidDataException or IOException or InvalidOperationException or NotSupportedException)
+            // Phone encoders also throw Java exceptions, which share no .NET type with the usual ones.
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                log?.Write("Warning", "WhatsApp pack", $"The sound of one sticker could not be sent and it goes silent.", exception);
+                log?.Write("Warning", "WhatsApp pack", $"The sound of sticker {sticker.Id} could not be sent and it goes silent. {exception.Message}", exception);
                 lost++;
             }
         }

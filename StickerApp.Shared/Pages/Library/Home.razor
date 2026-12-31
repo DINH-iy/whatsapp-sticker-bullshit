@@ -322,7 +322,20 @@ else
                 else if (failure is null && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(image)) { <small class="sticker-preparation-status">@L["Preparing…"]</small> }
                 @if (listView && !selectionMode) { <Icon Name="right" Class="sticker-row-chevron" /> }
                 </div>
-                @if (processing && !selectionMode)
+                @if (processing && !selectionMode && !listView)
+                {
+                    @* A tile only has room for the progress itself; its details sheet has the explanation and the actions. *@
+                    var tileProgress = Preparation.GetStatus(image)?.Progress;
+                    <button type="button" class="sticker-processing-overlay sticker-processing-tile" @onclick:stopPropagation @onclick="() => infoImageId = image.Id" aria-label="@($"{L["Preparing sticker…"]} {L.Format("Details for {0}", image.Name)}")">
+                        <span class="feedback-spinner" aria-hidden="true"></span>
+                        @if (tileProgress is not null) {
+                            <progress max="100" value="@(tileProgress.Stage == "sampling" ? null : (int?)tileProgress.Percent)" data-stage="@tileProgress.Stage" data-encoded-frames="@tileProgress.EncodedFrames" data-skipped-attempts="@tileProgress.SkippedAttempts" aria-hidden="true"></progress>
+                            @if (tileProgress.Stage != "sampling") { <span class="processing-percent">@((int)tileProgress.Percent)%</span> }
+                            <span class="visually-hidden">@tileProgress.Detail</span>
+                        }
+                    </button>
+                }
+                else if (processing && !selectionMode)
                 {
                     <div class="sticker-processing-overlay" role="status" @onclick:stopPropagation>
                         <span class="feedback-spinner" aria-hidden="true"></span>

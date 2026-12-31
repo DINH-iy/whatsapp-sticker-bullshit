@@ -2734,5 +2734,7 @@
   "The backup is incomplete: a file is missing. Export it again.": "The backup is incomplete: a file is missing. Export it again.",
   "The library is too large for one backup file.": "The library is too large for one backup file.",
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.",
-  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there."
+  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.",
+  "WhatsApp refused the sticker pack: {0}": "WhatsApp refused the sticker pack: {0}",
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp closed without adding the sticker pack and gave no reason."
 }

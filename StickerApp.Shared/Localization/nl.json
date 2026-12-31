@@ -2734,5 +2734,7 @@
   "The backup is incomplete: a file is missing. Export it again.": "De back-up is onvolledig: er ontbreekt een bestand. Exporteer hem opnieuw.",
   "The library is too large for one backup file.": "De bibliotheek is te groot voor één back-upbestand.",
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Deze back-up voegt {added} pakketten toe, maar deze app heeft er al {existing} en ondersteunt er maximaal 10. Verwijder eerst wat pakketten.",
-  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Wil je alles overzetten naar een nieuwe telefoon? Exporteer een back-up via Instellingen → Back-up en overzetten, stuur het bestand naar die telefoon en zet het daar op dezelfde plek terug."
+  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Wil je alles overzetten naar een nieuwe telefoon? Exporteer een back-up via Instellingen → Back-up en overzetten, stuur het bestand naar die telefoon en zet het daar op dezelfde plek terug.",
+  "WhatsApp refused the sticker pack: {0}": "WhatsApp heeft het stickerpakket geweigerd: {0}",
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp is gesloten zonder het stickerpakket toe te voegen en gaf geen reden."
 }

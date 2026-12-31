@@ -2734,5 +2734,7 @@
   "The backup is incomplete: a file is missing. Export it again.": "Copia de rezervă este incompletă: lipsește un fișier. Export-o din nou.",
   "The library is too large for one backup file.": "Biblioteca este prea mare pentru un singur fișier.",
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Această copie adaugă {added} pachete, dar aplicația are deja {existing} și acceptă maximum 10. Șterge mai întâi câteva pachete.",
-  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Pentru a muta totul pe un telefon nou, exportă o copie din Setări → Copie de rezervă și transfer, trimite fișierul pe acel telefon și restaurează-l din același loc."
+  "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Pentru a muta totul pe un telefon nou, exportă o copie din Setări → Copie de rezervă și transfer, trimite fișierul pe acel telefon și restaurează-l din același loc.",
+  "WhatsApp refused the sticker pack: {0}": "WhatsApp a refuzat pachetul de stickere: {0}",
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp s-a închis fără să adauge pachetul de stickere și nu a dat niciun motiv."
 }

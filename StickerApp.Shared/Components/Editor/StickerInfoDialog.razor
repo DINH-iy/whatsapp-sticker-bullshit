@@ -37,6 +37,18 @@
             </div>
         </div>
         <p class="helper" role="status">@L.Message(StatusText)</p>
+        @if (Preparing)
+        {
+            <div class="sticker-info-progress">
+                @if (State?.Progress is { } progress)
+                {
+                    <progress max="100" value="@(progress.Stage == "sampling" ? null : (int?)progress.Percent)" aria-label="@L["Processing progress"]"></progress>
+                    <small>@progress.Detail</small>
+                }
+                <small>@L["Ready to edit when processing finishes."]</small>
+                <button class="button" type="button" @onclick="() => Change(() => Preparation.CancelAsync(Image.Id))" disabled="@busy">@L["Stop processing"]</button>
+            </div>
+        }
         @if (soundError is not null) { <p class="helper error" role="alert">@L[soundError]</p> }
         @if (State?.Cancelled == true)
         {
@@ -104,6 +116,7 @@
     }
     private void PreparationChanged(bool mediaChanged) { if (!disposed) _ = InvokeAsync(() => { if (!disposed) StateHasChanged(); }); }
     private StickerApp.Shared.Services.StickerPreparationService.Status? State => Preparation.GetStatus(Image);
+    private bool Preparing => State is not { Cancelled: true } && StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image);
     private string StatusText => !StickerApp.Shared.Services.StickerPreparationService.NeedsPreparation(Image)
         ? "Ready for WhatsApp."
         : State?.Cancelled == true ? "Processing stopped. Resume when you are ready, or remove this sticker." : State?.Working == true ? "Preparing in the background…" : State?.Error is not null ? "Needs attention. Your image is kept." : "Queued for automatic preparation…";
