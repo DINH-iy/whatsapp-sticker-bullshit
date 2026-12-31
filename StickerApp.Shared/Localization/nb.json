@@ -2736,5 +2736,20 @@
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Denne sikkerhetskopien legger til {added} pakker, men appen har allerede {existing} og støtter høyst 10. Slett noen pakker først.",
   "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "For å flytte alt til en ny telefon, eksporter en sikkerhetskopi i Innstillinger → Sikkerhetskopi og overføring, send filen til telefonen og gjenopprett den samme sted der.",
   "WhatsApp refused the sticker pack: {0}": "WhatsApp avviste klistremerkepakken: {0}",
-  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp ble lukket uten å legge til klistremerkepakken og oppga ingen grunn."
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp ble lukket uten å legge til klistremerkepakken og oppga ingen grunn.",
+  "Paste image": "Lim inn bilde",
+  "Copy image": "Kopier bilde",
+  "Pasted image": "Innlimt bilde",
+  "Image copied.": "Bildet er kopiert.",
+  "Pasting image…": "Limer inn bilde…",
+  "Copying image…": "Kopierer bilde…",
+  "Copy the selected image to the clipboard": "Kopier det valgte bildet til utklippstavlen",
+  "Add the copied image as a layer": "Legg til det kopierte bildet som et lag",
+  "There is no copied image. Copy an image first, then paste it here.": "Det finnes ikke noe kopiert bilde. Kopier et bilde først, og lim det inn her.",
+  "The copied image is too large.": "Det kopierte bildet er for stort.",
+  "The copied image could not be read. Copy it again, or add it as a file.": "Det kopierte bildet kunne ikke leses. Kopier det på nytt, eller legg det til som en fil.",
+  "This image could not be copied.": "Dette bildet kunne ikke kopieres.",
+  "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.": "Gi siden tilgang til utklippstavlen, eller trykk Ctrl+V eller Cmd+V.",
+  "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.": "Denne nettleseren kan ikke lime inn med en knapp. Trykk Ctrl+V eller Cmd+V.",
+  "This browser cannot copy images.": "Denne nettleseren kan ikke kopiere bilder."
 }

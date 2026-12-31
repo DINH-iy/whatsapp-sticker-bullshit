@@ -2736,5 +2736,20 @@
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Această copie adaugă {added} pachete, dar aplicația are deja {existing} și acceptă maximum 10. Șterge mai întâi câteva pachete.",
   "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Pentru a muta totul pe un telefon nou, exportă o copie din Setări → Copie de rezervă și transfer, trimite fișierul pe acel telefon și restaurează-l din același loc.",
   "WhatsApp refused the sticker pack: {0}": "WhatsApp a refuzat pachetul de stickere: {0}",
-  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp s-a închis fără să adauge pachetul de stickere și nu a dat niciun motiv."
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp s-a închis fără să adauge pachetul de stickere și nu a dat niciun motiv.",
+  "Paste image": "Lipește imaginea",
+  "Copy image": "Copiază imaginea",
+  "Pasted image": "Imagine lipită",
+  "Image copied.": "Imagine copiată.",
+  "Pasting image…": "Se lipește imaginea…",
+  "Copying image…": "Se copiază imaginea…",
+  "Copy the selected image to the clipboard": "Copiază imaginea selectată în clipboard",
+  "Add the copied image as a layer": "Adaugă imaginea copiată ca strat",
+  "There is no copied image. Copy an image first, then paste it here.": "Nu există nicio imagine copiată. Copiază mai întâi o imagine, apoi lipește-o aici.",
+  "The copied image is too large.": "Imaginea copiată este prea mare.",
+  "The copied image could not be read. Copy it again, or add it as a file.": "Imaginea copiată nu a putut fi citită. Copiaz-o din nou sau adaug-o ca fișier.",
+  "This image could not be copied.": "Această imagine nu a putut fi copiată.",
+  "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.": "Permite paginii accesul la clipboard sau apasă Ctrl+V ori Cmd+V.",
+  "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.": "Acest browser nu poate lipi cu un buton. Apasă Ctrl+V sau Cmd+V.",
+  "This browser cannot copy images.": "Acest browser nu poate copia imagini."
 }

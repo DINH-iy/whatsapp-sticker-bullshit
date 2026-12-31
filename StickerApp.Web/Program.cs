@@ -39,6 +39,7 @@ builder.Services.AddScoped<StickerApp.Shared.Services.Media.BundledSounds>();
 builder.Services.AddScoped<StickerApp.Shared.Services.Media.StarterStickers>();
 builder.Services.AddScoped<ISoundStickerExporter, BrowserSoundStickerExporter>();
 builder.Services.AddScoped<IMicrophoneAccess, BrowserMicrophoneAccess>();
+builder.Services.AddScoped<IImageClipboard, BrowserImageClipboard>();
 builder.Services.AddScoped<PackSharingService>();
         builder.Services.AddScoped<StickerApp.Shared.Services.AppLanguage>();
 builder.Services.AddScoped<ConnectionState>();

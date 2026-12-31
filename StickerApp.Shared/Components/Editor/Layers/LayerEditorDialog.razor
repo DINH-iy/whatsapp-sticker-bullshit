@@ -3,6 +3,7 @@
 @inject IJSRuntime JS
 @inject LibraryStore Store
 @inject AppLog Log
+@inject StickerApp.Shared.Services.IImageClipboard Clipboard
 @inject StickerApp.Shared.Services.IFormFactor FormFactor
 
 <dialog @ref="dialog" class="folder-dialog layer-editor-dialog live-layer-editor live-editor live-tools-@(layout.ToolsPosition) live-controls-@(layout.ControlsPosition) live-size-@(layout.ButtonSize) @(Selected?.Text is not null ? "text-layer-selected" : "")" data-editor-labels="@L.EditorLabels()" aria-labelledby="layers-title" @onkeydown="HandleKey" aria-busy="@(working || layerEditSource is not null ? "true" : "false")">
@@ -29,6 +30,7 @@
     }
     @if (loading) { <p class="status-info" role="status"><span class="feedback-spinner" aria-hidden="true"></span> @L.Message(progress)</p> }
     @if (error is not null) { <p class="error" role="alert">@L.Error(error)</p> }
+    @if (copied) { <p class="status-info" role="status">@L["Image copied."]</p> }
     <div class="layer-workspace">
         <div class="layer-stage">
             <div class="layer-preview-dock" hidden="@(layerEditSource is not null)">
@@ -61,6 +63,7 @@
                     <label class="button file-button"><Icon Name="plus" /> @L["Add images"]
                         <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" multiple disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Add layer images from device"]" />
                     </label>
+                    <button class="button" type="button" @onclick="PasteImage" disabled="@(working || layerEditSource is not null || quickPanel != "" || state.Layers.Count >= 10)"><Icon Name="copy" />@L["Paste image"]</button>
                     <label class="button file-button"><Icon Name="image" /> @L["Load meme template"]
                         <InputFile OnChange="AddFiles" accept="image/png,image/jpeg,image/webp,image/gif" disabled="@(working || layerEditSource is not null || state.Layers.Count >= 10)" aria-label="@L["Load meme template"]" />
                     </label>
@@ -114,6 +117,8 @@
                             <button class="button" type="button" @onclick="GroupLayers" disabled="@(working || quickPanel != "" || state.MarkedCount < 2)"><Icon Name="layers" /><span>@L["Group selected"]</span></button>
                             <button class="button" type="button" @onclick="UngroupLayers" disabled="@(working || quickPanel != "" || Selected?.IsGroup != true)"><Icon Name="layers" /><span>@L["Ungroup"]</span></button>
                             <button class="button" type="button" @onclick='() => Action("duplicate")' disabled="@(working || layerEditSource is not null || Selected is null || state.Layers.Count >= 10)" title="@L["Duplicate selected layer"]"><Icon Name="copy" /><span>@L["Duplicate"]</span></button>
+                            <button class="button" type="button" @onclick="CopyImage" disabled="@(working || layerEditSource is not null || quickPanel != "" || !CanCopyImage)" title="@L["Copy the selected image to the clipboard"]"><Icon Name="copy" /><span>@L["Copy image"]</span></button>
+                            <button class="button" type="button" @onclick="PasteImage" disabled="@(working || layerEditSource is not null || quickPanel != "" || state.Layers.Count >= 10)" title="@L["Add the copied image as a layer"]"><Icon Name="plus" /><span>@L["Paste image"]</span></button>
                             <button class="button" type="button" @onclick='() => Action("front")' disabled="@(working || layerEditSource is not null || Selected is null || state.Selected == state.Layers.Count - 1)" title="@L["Bring selected layer forward"]"><Icon Name="up" /><span>@L["Forward"]</span></button>
                             <button class="button" type="button" @onclick='() => Action("back")' disabled="@(working || layerEditSource is not null || Selected is null || state.Selected == 0)" title="@L["Send selected layer backward"]"><Icon Name="down" /><span>@L["Backward"]</span></button>
                             <button class="button" type="button" @onclick='() => Action("center")' disabled="@(working || layerEditSource is not null || Selected is null)" title="@L["Center selected layer"]"><Icon Name="center" /><span>@L["Center"]</span></button>

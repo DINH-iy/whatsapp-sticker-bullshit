@@ -53,12 +53,14 @@ public static class MauiProgram
         builder.Services.AddSingleton(new LibraryStore(Path.Combine(FileSystem.AppDataDirectory, "library")));
 #if ANDROID
         builder.Services.AddSingleton<INativeAppearance, AndroidNativeAppearance>();
+        builder.Services.AddSingleton<IImageClipboard, AndroidImageClipboard>();
         builder.Services.AddSingleton<IBulkImageImporter, AndroidBulkImageImporter>();
         builder.Services.AddSingleton<IWhatsAppExporter, AndroidWhatsAppExporter>();
         builder.Services.AddSingleton<ISoundStickerExporter, AndroidSoundStickerExporter>();
 #elif IOS
         builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<MainPage, ThemedPageHandler>());
         builder.Services.AddSingleton<INativeAppearance, IosNativeAppearance>();
+        builder.Services.AddSingleton<IImageClipboard, IosImageClipboard>();
         builder.Services.AddSingleton<IBulkImageImporter, IosBulkImageImporter>();
         builder.Services.AddSingleton<IWhatsAppExporter, IosWhatsAppExporter>();
         builder.Services.AddSingleton<ISoundStickerExporter, IosSoundStickerExporter>();

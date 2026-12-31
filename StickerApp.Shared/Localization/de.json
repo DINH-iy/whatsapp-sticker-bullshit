@@ -2736,5 +2736,20 @@
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Diese Sicherung fügt {added} Pakete hinzu, aber diese App hat bereits {existing} und unterstützt höchstens 10. Lösche zuerst einige Pakete.",
   "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Um alles auf ein neues Telefon zu übertragen, exportiere unter Einstellungen → Sicherung & Übertragung eine Sicherung, sende die Datei an das Telefon und stelle sie dort an derselben Stelle wieder her.",
   "WhatsApp refused the sticker pack: {0}": "WhatsApp hat das Stickerpaket abgelehnt: {0}",
-  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp wurde geschlossen, ohne das Stickerpaket hinzuzufügen, und hat keinen Grund genannt."
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp wurde geschlossen, ohne das Stickerpaket hinzuzufügen, und hat keinen Grund genannt.",
+  "Paste image": "Bild einfügen",
+  "Copy image": "Bild kopieren",
+  "Pasted image": "Eingefügtes Bild",
+  "Image copied.": "Bild kopiert.",
+  "Pasting image…": "Bild wird eingefügt…",
+  "Copying image…": "Bild wird kopiert…",
+  "Copy the selected image to the clipboard": "Ausgewähltes Bild in die Zwischenablage kopieren",
+  "Add the copied image as a layer": "Kopiertes Bild als Ebene hinzufügen",
+  "There is no copied image. Copy an image first, then paste it here.": "Es ist kein Bild kopiert. Kopiere zuerst ein Bild und füge es dann hier ein.",
+  "The copied image is too large.": "Das kopierte Bild ist zu groß.",
+  "The copied image could not be read. Copy it again, or add it as a file.": "Das kopierte Bild konnte nicht gelesen werden. Kopiere es erneut oder füge es als Datei hinzu.",
+  "This image could not be copied.": "Dieses Bild konnte nicht kopiert werden.",
+  "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.": "Erlaube dieser Seite den Zugriff auf die Zwischenablage oder drücke Strg+V bzw. Cmd+V.",
+  "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.": "Dieser Browser kann nicht per Schaltfläche einfügen. Drücke Strg+V oder Cmd+V.",
+  "This browser cannot copy images.": "Dieser Browser kann keine Bilder kopieren."
 }

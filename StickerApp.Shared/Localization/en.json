@@ -2736,5 +2736,20 @@
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.",
   "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.",
   "WhatsApp refused the sticker pack: {0}": "WhatsApp refused the sticker pack: {0}",
-  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp closed without adding the sticker pack and gave no reason."
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp closed without adding the sticker pack and gave no reason.",
+  "Paste image": "Paste image",
+  "Copy image": "Copy image",
+  "Pasted image": "Pasted image",
+  "Image copied.": "Image copied.",
+  "Pasting image…": "Pasting image…",
+  "Copying image…": "Copying image…",
+  "Copy the selected image to the clipboard": "Copy the selected image to the clipboard",
+  "Add the copied image as a layer": "Add the copied image as a layer",
+  "There is no copied image. Copy an image first, then paste it here.": "There is no copied image. Copy an image first, then paste it here.",
+  "The copied image is too large.": "The copied image is too large.",
+  "The copied image could not be read. Copy it again, or add it as a file.": "The copied image could not be read. Copy it again, or add it as a file.",
+  "This image could not be copied.": "This image could not be copied.",
+  "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.": "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.",
+  "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.": "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.",
+  "This browser cannot copy images.": "This browser cannot copy images."
 }

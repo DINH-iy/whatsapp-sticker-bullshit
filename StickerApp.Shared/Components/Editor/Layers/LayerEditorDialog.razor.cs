@@ -34,7 +34,7 @@ public partial class LayerEditorDialog
     [Parameter] public EventCallback OnCancel { get; set; }
     [Parameter] public EventCallback<Guid> OnSaved { get; set; }
     private ElementReference dialog, canvas;
-    private IJSObjectReference? module, controller, dialogs, gifTools, gifSession;
+    private IJSObjectReference? module, controller, dialogs, gifTools, gifSession, clipboardModule, clipboardKeys;
     private DotNetObjectReference<LayerEditorDialog>? reference;
     private LayerEditorState state = new();
     private bool showAddMenu;
@@ -98,6 +98,10 @@ public partial class LayerEditorDialog
             if (IsDisposed) return;
             reference = DotNetObjectReference.Create(this);
             controller = await module.InvokeAsync<IJSObjectReference>("create", canvas, reference);
+            if (IsDisposed) return;
+            clipboardModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/StickerApp.Shared/js/ui/image-clipboard.js");
+            if (IsDisposed) return;
+            clipboardKeys = await clipboardModule.InvokeAsync<IJSObjectReference>("watch", dialog, reference, MaxPasteBytes);
             if (IsDisposed) return;
             nsfw = InitialNsfw ?? Images.FirstOrDefault(image => image.Id == StickerId)?.Nsfw ?? false;
             LayerComposition? composition = null;
@@ -306,6 +310,46 @@ public partial class LayerEditorDialog
             state = await controller!.InvokeAsync<LayerEditorState>("add", Path.GetFileNameWithoutExtension(file.Name), source);
         }
     }, showProgress: true);
+    private bool copied;
+    private bool CanCopyImage => Selected is { Text: null, IsGroup: false };
+    private long MaxPasteBytes => Math.Max(LibraryStore.MaxImportBytes, Store.GifImportLimitBytes);
+    private Task PasteImage() => Run("Pasting image…", async () =>
+    {
+        showAddMenu = false;
+        await AddPastedImage(await Clipboard.ReadAsync(MaxPasteBytes)
+            ?? throw new InvalidOperationException("There is no copied image. Copy an image first, then paste it here."));
+    }, showProgress: true);
+    private async Task AddPastedImage(byte[] bytes)
+    {
+        if (state.Layers.Count >= 10) throw new InvalidOperationException("A composition supports up to 10 layers.");
+        await FlushText();
+        var info = LibraryStore.InspectImport(bytes, Store.GifImportLimitBytes, Store.DecimalStorageUnits);
+        state = await controller!.InvokeAsync<LayerEditorState>("add", L["Pasted image"], $"data:{info.MimeType};base64,{Convert.ToBase64String(bytes)}");
+        layerCategory = "adjust";
+    }
+    private Task CopyImage() => Run("Copying image…", async () =>
+    {
+        if (Selected is not { } layer || !CanCopyImage) return;
+        var source = await controller!.InvokeAsync<string>(layer.IsGif && Clipboard.KeepsAnimation ? "source" : "poster");
+        var comma = source.IndexOf(";base64,", StringComparison.Ordinal);
+        if (comma < 0 || !source.StartsWith("data:image/", StringComparison.Ordinal)) throw new InvalidOperationException(StickerApp.Shared.Services.ImageClipboardMessages.WriteFailed);
+        await Clipboard.WriteAsync(Convert.FromBase64String(source[(comma + 8)..]), source[5..comma]);
+        copied = true;
+    });
+    private bool ShortcutsAllowed => !IsDisposed && !working && layerEditSource is null && quickPanel == "";
+    /// <summary>Ctrl/Cmd+V: the page already has the picture's bytes; null means it is over the size limit.</summary>
+    [JSInvokable] public Task PasteImageBytes(byte[]? bytes) => InvokeAsync(async () =>
+    {
+        if (!ShortcutsAllowed) return;
+        await Run("Pasting image…", () => AddPastedImage(bytes ?? throw new InvalidDataException(StickerApp.Shared.Services.ImageClipboardMessages.TooLarge)), showProgress: true);
+        StateHasChanged();
+    });
+    [JSInvokable] public Task CopySelectedImage() => InvokeAsync(async () =>
+    {
+        if (!ShortcutsAllowed || !CanCopyImage) return;
+        await CopyImage();
+        StateHasChanged();
+    });
     private Task Save() => SaveLayered(false);
     private Task SaveCopy() => SaveLayered(true);
     private Task SaveLayered(bool copy) => Run("Rendering sticker and saving layers…", async () =>
@@ -322,7 +366,7 @@ public partial class LayerEditorDialog
     private Task Run(string message, Func<Task> action, bool showProgress = false) => RunInteropAsync(async () =>
     {
         if (working || controller is null) return;
-        working = true; loading = showOperationProgress = showProgress; error = null; progress = message; operationPercent = null;
+        working = true; loading = showOperationProgress = showProgress; error = null; copied = false; progress = message; operationPercent = null;
         operationDetail = message == "Rendering sticker and saving layers…"
             ? "Rendering the finished artwork and saving its editable layers."
             : "Preparing the layer artwork and its preview.";
@@ -346,6 +390,7 @@ public partial class LayerEditorDialog
     }
     protected override async ValueTask StopInteropAsync()
     {
+        if (clipboardKeys is not null) await clipboardKeys.InvokeVoidAsync("dispose");
         if (controller is not null) await controller.InvokeVoidAsync("dispose");
     }
     protected override async ValueTask DisposeInteropAsync()
@@ -353,6 +398,8 @@ public partial class LayerEditorDialog
         preparationLease?.Dispose(); preparationLease = null;
         try
         {
+            if (clipboardKeys is not null) { await clipboardKeys.InvokeVoidAsync("dispose"); await clipboardKeys.DisposeAsync(); }
+            if (clipboardModule is not null) await clipboardModule.DisposeAsync();
             if (controller is not null) { await controller.InvokeVoidAsync("dispose"); await controller.DisposeAsync(); }
             if (gifSession is not null) { await gifSession.InvokeVoidAsync("release"); await gifSession.DisposeAsync(); }
             if (gifTools is not null) await gifTools.DisposeAsync();

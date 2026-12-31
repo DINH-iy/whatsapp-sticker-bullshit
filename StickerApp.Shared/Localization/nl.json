@@ -2736,5 +2736,20 @@
   "This backup adds {added} packs, but this app already has {existing} and supports up to 10. Delete some packs first.": "Deze back-up voegt {added} pakketten toe, maar deze app heeft er al {existing} en ondersteunt er maximaal 10. Verwijder eerst wat pakketten.",
   "To move everything to a new phone, export a backup in Settings → Backup & transfer, send the file to that phone, and restore it in the same place there.": "Wil je alles overzetten naar een nieuwe telefoon? Exporteer een back-up via Instellingen → Back-up en overzetten, stuur het bestand naar die telefoon en zet het daar op dezelfde plek terug.",
   "WhatsApp refused the sticker pack: {0}": "WhatsApp heeft het stickerpakket geweigerd: {0}",
-  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp is gesloten zonder het stickerpakket toe te voegen en gaf geen reden."
+  "WhatsApp closed without adding the sticker pack and gave no reason.": "WhatsApp is gesloten zonder het stickerpakket toe te voegen en gaf geen reden.",
+  "Paste image": "Afbeelding plakken",
+  "Copy image": "Afbeelding kopiëren",
+  "Pasted image": "Geplakte afbeelding",
+  "Image copied.": "Afbeelding gekopieerd.",
+  "Pasting image…": "Afbeelding plakken…",
+  "Copying image…": "Afbeelding kopiëren…",
+  "Copy the selected image to the clipboard": "Kopieer de gekozen afbeelding naar het klembord",
+  "Add the copied image as a layer": "Voeg de gekopieerde afbeelding toe als laag",
+  "There is no copied image. Copy an image first, then paste it here.": "Er is geen gekopieerde afbeelding. Kopieer eerst een afbeelding en plak die hier.",
+  "The copied image is too large.": "De gekopieerde afbeelding is te groot.",
+  "The copied image could not be read. Copy it again, or add it as a file.": "De gekopieerde afbeelding kon niet worden gelezen. Kopieer die opnieuw of voeg een bestand toe.",
+  "This image could not be copied.": "Deze afbeelding kon niet worden gekopieerd.",
+  "Allow clipboard access for this page, or press Ctrl+V or Cmd+V instead.": "Geef deze pagina toegang tot het klembord, of druk op Ctrl+V of Cmd+V.",
+  "This browser cannot paste with a button. Press Ctrl+V or Cmd+V instead.": "Deze browser kan niet plakken met een knop. Druk op Ctrl+V of Cmd+V.",
+  "This browser cannot copy images.": "Deze browser kan geen afbeeldingen kopiëren."
 }
